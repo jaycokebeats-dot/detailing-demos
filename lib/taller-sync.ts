@@ -27,6 +27,7 @@ export type Trabajo = {
   servicios: string[];
   serviciosDetalle?: TrabajoServicioDetalle[];
   monto: number;
+  senia?: number; // Monto entregado de seña / anticipo
   medioPago: MedioPago;
   chequeData?: ChequeInfo;
   estadoPago: "cobrado" | "pendiente";
@@ -45,6 +46,7 @@ export type PresupuestoGuardado = {
   tamanio?: string;
   servicios: string[];
   monto: number;
+  senia?: number; // Seña prevista o acordada
   estado: "pendiente" | "agendado" | "descartado";
   notas?: string;
   trabajoId?: string;

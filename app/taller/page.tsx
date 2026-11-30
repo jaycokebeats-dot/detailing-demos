@@ -260,6 +260,7 @@ function getInitialData(slug: string): { trabajos: Trabajo[]; gastos: Gasto[]; p
       telefono: "1155443322",
       servicios: ["Tratamiento Cerámico 9H", "Lavado Técnico"],
       monto: 350000,
+      senia: 100000,
       medioPago: "transferencia",
       estadoPago: "pendiente",
       estadoTrabajo: "agendado",
@@ -431,6 +432,7 @@ export default function TallerGestionPage() {
   const [modalAgendarPresupuesto, setModalAgendarPresupuesto] = useState<PresupuestoGuardado | null>(null);
   const [agendarFecha, setAgendarFecha] = useState<string>("");
   const [agendarHora, setAgendarHora] = useState<string>("09:00");
+  const [agendarSenia, setAgendarSenia] = useState<string>("");
   const [agendarMedioPago, setAgendarMedioPago] = useState<MedioPago>("efectivo");
   const [agendarEstadoPago, setAgendarEstadoPago] = useState<"pendiente" | "cobrado">("pendiente");
   const [agendarNotas, setAgendarNotas] = useState<string>("");
@@ -502,6 +504,7 @@ export default function TallerGestionPage() {
   const [formTrabajoTelefono, setFormTrabajoTelefono] = useState<string>("");
   const [formServiciosList, setFormServiciosList] = useState<ServicioFormItem[]>([]);
   const [formTrabajoMonto, setFormTrabajoMonto] = useState<string>("");
+  const [formTrabajoSenia, setFormTrabajoSenia] = useState<string>("");
   const [formTrabajoMedioPago, setFormTrabajoMedioPago] = useState<MedioPago>("efectivo");
   const [formTrabajoChequeNro, setFormTrabajoChequeNro] = useState<string>("");
   const [formTrabajoChequeBanco, setFormTrabajoChequeBanco] = useState<string>("");
@@ -640,17 +643,22 @@ export default function TallerGestionPage() {
     }
   }, [presupuestos, currentSlug]);
 
-  // Generadores de Mensajes de WhatsApp con Desglose Individual de Servicios
+  // Generadores de Mensajes de WhatsApp con Desglose Individual de Servicios y Señas
   const getMensajeConfirmacionTurno = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
     const serviciosTexto = formatServiciosWhatsApp(t);
+    const seniaTexto =
+      t.senia && t.senia > 0
+        ? `• *Total presupuestado:* ${formatPesos(t.monto)}\n• *Seña entregada:* - ${formatPesos(t.senia)}\n• *Saldo a abonar al retirar:* *${formatPesos(Math.max(0, t.monto - t.senia))}*`
+        : `• *Total:* ${formatPesos(t.monto)}`;
+
     return `${saludo} Te confirmamos el turno para tu *${t.vehiculo}* en *${biz.nombre}*.
 
 • *Fecha de ingreso:* ${formatFechaConDia(t.fecha)}
 • *Horario:* ${t.horaTurno || "09:00"} hs
 • *Trabajos a realizar:*
 ${serviciosTexto}
-• *Total:* ${formatPesos(t.monto)}
+${seniaTexto}
 ${biz.direccion ? `• *Taller:* ${biz.direccion}, ${biz.ciudad}\n` : ""}
 ¡Te esperamos! Cualquier consulta podés escribirnos por acá.`;
   };
@@ -658,38 +666,65 @@ ${biz.direccion ? `• *Taller:* ${biz.direccion}, ${biz.ciudad}\n` : ""}
   const getMensajeRecordatorioTurno = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
     const serviciosTexto = formatServiciosWhatsApp(t);
+    const seniaTexto =
+      t.senia && t.senia > 0
+        ? `• *Total:* ${formatPesos(t.monto)}\n• *Seña entregada:* - ${formatPesos(t.senia)}\n• *Saldo al retirar:* *${formatPesos(Math.max(0, t.monto - t.senia))}*`
+        : `• *Total:* ${formatPesos(t.monto)}`;
+
     return `${saludo} Te recordamos que mañana ${formatFechaConDia(t.fecha)} a las *${t.horaTurno || "09:00"} hs* ingresa tu *${t.vehiculo}* a *${biz.nombre}*.
 
 • *Trabajos:*
 ${serviciosTexto}
-• *Total:* ${formatPesos(t.monto)}
+${seniaTexto}
 ${biz.direccion ? `• *Taller:* ${biz.direccion}, ${biz.ciudad}\n` : ""}
 Por favor avisanos con un "SÍ" para confirmar la recepción del vehículo. ¡Muchas gracias!`;
   };
 
   const getMensajeAutoListo = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    const estado = t.estadoPago === "cobrado" ? "Abonado" : "Pendiente de pago";
     const serviciosTexto = formatServiciosWhatsApp(t);
+    const estado = t.estadoPago === "cobrado" ? "Abonado" : "Pendiente de pago";
+
+    let detalleCobro = `• *Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})`;
+    if (t.senia && t.senia > 0) {
+      const resta = Math.max(0, t.monto - t.senia);
+      if (t.estadoPago === "cobrado") {
+        detalleCobro = `• *Total:* ${formatPesos(t.monto)}\n• *Seña entregada:* - ${formatPesos(t.senia)}\n• *Estado:* Totalmente abonado (${t.medioPago.toUpperCase()})`;
+      } else {
+        detalleCobro = `• *Total:* ${formatPesos(t.monto)}\n• *Seña entregada:* - ${formatPesos(t.senia)}\n• *Saldo a abonar al retirar:* *${formatPesos(resta)}* (${t.medioPago.toUpperCase()})`;
+      }
+    }
+
     return `${saludo} Te avisamos que tu *${t.vehiculo}* ya está terminado y listo para retirar en *${biz.nombre}*.
 
 • *Trabajos realizados:*
 ${serviciosTexto}
-• *Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})
+${detalleCobro}
 ${biz.direccion ? `• *Taller:* ${biz.direccion}, ${biz.ciudad}\n` : ""}
 ¡Quedó impecable! Podés pasar a retirarlo cuando gustes. ¡Muchas gracias!`;
   };
 
   const getMensajeDetalleTrabajo = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    const estado = t.estadoPago === "cobrado" ? "Abonado" : "Pendiente de pago";
     const serviciosTexto = formatServiciosWhatsApp(t);
+    const estado = t.estadoPago === "cobrado" ? "Abonado" : "Pendiente de pago";
+
+    let detalleCobro = `*Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})`;
+    if (t.senia && t.senia > 0) {
+      const resta = Math.max(0, t.monto - t.senia);
+      if (t.estadoPago === "cobrado") {
+        detalleCobro = `*Total:* ${formatPesos(t.monto)}\n*Seña abonada:* - ${formatPesos(t.senia)}\n*Estado:* Totalmente abonado (${t.medioPago.toUpperCase()})`;
+      } else {
+        detalleCobro = `*Total:* ${formatPesos(t.monto)}\n*Seña abonada:* - ${formatPesos(t.senia)}\n*Saldo a abonar al retirar:* *${formatPesos(resta)}* (${t.medioPago.toUpperCase()})`;
+      }
+    }
+
     return `${saludo} Te escribimos desde *${biz.nombre}*.
 
 *Vehículo:* ${t.vehiculo}
 *Trabajos:*
 ${serviciosTexto}
-*Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})
+${detalleCobro}
 ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.direccion}, ${biz.ciudad}\n` : ""}
 ¡Quedamos a tu disposición por cualquier consulta! Muchas gracias.`;
   };
@@ -717,6 +752,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     const manianaStr = `${maniana.getFullYear()}-${String(maniana.getMonth() + 1).padStart(2, "0")}-${String(maniana.getDate()).padStart(2, "0")}`;
     setAgendarFecha(manianaStr);
     setAgendarHora("09:00");
+    setAgendarSenia(p.senia ? p.senia.toString() : "");
     setAgendarMedioPago("efectivo");
     setAgendarEstadoPago("pendiente");
     setAgendarNotas(p.notas || "");
@@ -725,6 +761,8 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
   const handleConfirmarTurnoPresupuesto = (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalAgendarPresupuesto) return;
+
+    const seniaNum = parseFloat(agendarSenia.replace(/[^\d]/g, "")) || 0;
 
     const nuevoTrabajo: Trabajo = {
       id: `trabajo-${Date.now()}`,
@@ -739,6 +777,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
           ? [{ nombre: modalAgendarPresupuesto.servicios[0], precio: modalAgendarPresupuesto.monto }]
           : undefined,
       monto: modalAgendarPresupuesto.monto,
+      senia: seniaNum > 0 ? seniaNum : undefined,
       medioPago: agendarMedioPago,
       estadoPago: agendarEstadoPago,
       estadoTrabajo: "agendado",
@@ -1175,15 +1214,19 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     return todosCheques.filter((c) => !c.cheque.cobrado);
   }, [todosCheques]);
 
-  // Métricas financieras del mes (Diferenciando Cobrado en Mano vs. Pendiente de Cobro)
+  // Métricas financieras del mes (Diferenciando Cobrado en Mano vs. Pendiente de Cobro, considerando señas)
   const metricas = useMemo(() => {
     const totalFacturado = trabajosMes.reduce((acc, t) => acc + t.monto, 0);
-    const totalCobrado = trabajosMes
-      .filter((t) => t.estadoPago === "cobrado")
-      .reduce((acc, t) => acc + t.monto, 0);
-    const totalPendiente = trabajosMes
-      .filter((t) => t.estadoPago === "pendiente")
-      .reduce((acc, t) => acc + t.monto, 0);
+    const totalCobrado = trabajosMes.reduce((acc, t) => {
+      if (t.estadoPago === "cobrado") return acc + t.monto;
+      if (t.senia && t.senia > 0) return acc + t.senia;
+      return acc;
+    }, 0);
+    const totalPendiente = trabajosMes.reduce((acc, t) => {
+      if (t.estadoPago === "cobrado") return acc;
+      const seniaVal = t.senia || 0;
+      return acc + Math.max(0, t.monto - seniaVal);
+    }, 0);
     const totalGastos = gastosMes.reduce((acc, g) => acc + g.monto, 0);
 
     // Ganancia real en mano (lo efectivamente cobrado menos los gastos)
@@ -1250,6 +1293,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     setFormTrabajoTelefono("");
     setFormTrabajoNotas("");
     setFormTrabajoMonto("");
+    setFormTrabajoSenia("");
     setFormTrabajoMedioPago("efectivo");
     setFormTrabajoChequeBanco("");
     setFormTrabajoChequeNro("");
@@ -1269,6 +1313,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     setFormTrabajoCliente(t.cliente || "");
     setFormTrabajoTelefono(t.telefono || "");
     setFormTrabajoMonto(t.monto ? t.monto.toString() : "");
+    setFormTrabajoSenia(t.senia ? t.senia.toString() : "");
     setFormTrabajoMedioPago(t.medioPago);
     setFormTrabajoNotas(t.notas || "");
 
@@ -1497,6 +1542,8 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
       };
     }
 
+    const seniaNum = parseFloat(formTrabajoSenia.replace(/[^\d]/g, "")) || 0;
+
     let trabajoFinal: Trabajo;
 
     if (formTrabajoId) {
@@ -1512,6 +1559,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
         servicios: serviciosFinales,
         serviciosDetalle: serviciosDetalle.length > 0 ? serviciosDetalle : undefined,
         monto: montoNum,
+        senia: seniaNum > 0 ? seniaNum : undefined,
         medioPago: formTrabajoMedioPago,
         chequeData: chequeFinal || trabajoExistente?.chequeData,
         estadoPago: formTrabajoMedioPago === "cheque" ? (trabajoExistente?.estadoPago || "pendiente") : formTrabajoEstadoPago,
@@ -1538,6 +1586,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
         servicios: serviciosFinales,
         serviciosDetalle: serviciosDetalle.length > 0 ? serviciosDetalle : undefined,
         monto: montoNum,
+        senia: seniaNum > 0 ? seniaNum : undefined,
         medioPago: formTrabajoMedioPago,
         chequeData: chequeFinal,
         estadoPago: formTrabajoMedioPago === "cheque" ? "pendiente" : formTrabajoEstadoPago,
@@ -2467,6 +2516,11 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                             <span>Avisado</span>
                           </span>
                         )}
+                        {t.senia && t.senia > 0 && (
+                          <span className="text-[10px] font-bold text-cyan-300 px-2 py-0.5 rounded-md bg-cyan-950/80 border border-cyan-400/40 flex items-center gap-1 font-mono">
+                            <span>Seña: {formatPesos(t.senia, ocultarMontos)}</span>
+                          </span>
+                        )}
                         {/* Botón interactivo de cobro directo en cabecera */}
                         <button
                           type="button"
@@ -2581,15 +2635,33 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     </div>
 
                     {/* BARRA INFERIOR DE ACCIÓN: PRECIO + MEDIO + BOTONES (WHATSAPP, CHEQUE, BORRAR) */}
-                    <div className="pt-2.5 border-t border-white/5 flex items-center justify-between gap-2 w-full">
-                      {/* Monto & Medio de pago */}
-                      <div className="flex items-center gap-2 min-w-0">
-                        <p className="text-base sm:text-lg font-black text-sky-400 font-mono tracking-tight shrink-0">
-                          {formatPesos(t.monto, ocultarMontos)}
-                        </p>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider px-1.5 py-0.5 rounded bg-white/5 border border-white/5 shrink-0">
-                          {t.medioPago.toUpperCase()}
-                        </span>
+                    <div className="pt-2.5 border-t border-white/5 flex items-center justify-between gap-2 w-full flex-wrap">
+                      {/* Monto & Medio de pago con Seña / Saldo */}
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <p className="text-base sm:text-lg font-black text-sky-400 font-mono tracking-tight shrink-0">
+                            {formatPesos(t.monto, ocultarMontos)}
+                          </p>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider px-1.5 py-0.5 rounded bg-white/5 border border-white/5 shrink-0">
+                            {t.medioPago.toUpperCase()}
+                          </span>
+                        </div>
+                        {t.senia && t.senia > 0 && (
+                          <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold shrink-0">
+                            <span className="text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-1.5 py-0.5 rounded-md">
+                              Seña: {formatPesos(t.senia, ocultarMontos)}
+                            </span>
+                            {t.estadoPago === "pendiente" ? (
+                              <span className="text-amber-400 bg-amber-950/60 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
+                                Resta: {formatPesos(Math.max(0, t.monto - t.senia), ocultarMontos)}
+                              </span>
+                            ) : (
+                              <span className="text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-1.5 py-0.5 rounded-md">
+                                ✓ Saldado
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Botones de acción (WhatsApp, Cheque, Eliminar) - SIEMPRE VISIBLES Y ACCESIBLES */}
@@ -3514,6 +3586,62 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 </div>
               </div>
 
+              {/* Sección de Seña / Anticipo entregado */}
+              <div className="p-3.5 rounded-2xl bg-[#111c2e] border border-cyan-500/30 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">💵</span>
+                    <label className="font-bold text-cyan-300 text-xs">
+                      ¿Dejó Seña / Anticipo? <span className="text-slate-400 font-normal">(Opcional)</span>
+                    </label>
+                  </div>
+                  {(() => {
+                    const montoTot = parseFloat(formTrabajoMonto.replace(/[^\d]/g, "")) || 0;
+                    const seniaVal = parseFloat(formTrabajoSenia.replace(/[^\d]/g, "")) || 0;
+                    if (seniaVal > 0) {
+                      const resta = Math.max(0, montoTot - seniaVal);
+                      return (
+                        <span className="text-xs font-bold font-mono text-amber-300 bg-amber-950/70 border border-amber-500/40 px-2 py-0.5 rounded-lg shadow-sm">
+                          Resta cobrar al retirar: {formatPesos(resta)}
+                        </span>
+                      );
+                    }
+                    return null;
+                  })()}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Monto de la seña (ej. 300000)"
+                      value={formTrabajoSenia}
+                      onChange={(e) => setFormTrabajoSenia(e.target.value)}
+                      className="w-full bg-[#141f33] border border-cyan-500/35 rounded-xl px-3 py-2 text-sm font-bold text-cyan-300 placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono"
+                    />
+                  </div>
+                  <div className="text-xs text-slate-300 leading-snug">
+                    {(() => {
+                      const montoTot = parseFloat(formTrabajoMonto.replace(/[^\d]/g, "")) || 0;
+                      const seniaVal = parseFloat(formTrabajoSenia.replace(/[^\d]/g, "")) || 0;
+                      if (seniaVal > 0) {
+                        const resta = Math.max(0, montoTot - seniaVal);
+                        return (
+                          <p>
+                            Seña de <strong className="text-cyan-300 font-mono">{formatPesos(seniaVal)}</strong> descontada automáticamente del total ({formatPesos(montoTot)}). Saldo restante a cobrar: <strong className="text-amber-400 font-mono">{formatPesos(resta)}</strong>.
+                          </p>
+                        );
+                      }
+                      return (
+                        <p className="text-slate-400 text-[11px]">
+                          Si el cliente te dejó una seña, cargala acá para que el sistema te calcule solo lo que resta cobrar y salga desglosado en WhatsApp.
+                        </p>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
+
               {/* Si es CHEQUE, pedir datos de cobro */}
               {formTrabajoMedioPago === "cheque" && (
                 <div className="p-3.5 rounded-2xl bg-amber-950/20 border border-amber-500/30 space-y-3">
@@ -4143,9 +4271,36 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     className="w-full bg-[#121c2e] border border-sky-500/30 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-400 cursor-pointer"
                   >
                     <option value="pendiente">Pendiente de pago</option>
-                    <option value="cobrado">Ya cobrado / Seña paga</option>
+                    <option value="cobrado">Ya cobrado / Totalmente saldado</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold text-slate-300 text-xs">
+                    ¿Dejó Seña / Anticipo? <span className="text-slate-400 font-normal">(Opcional)</span>
+                  </label>
+                  {(() => {
+                    const montoTot = modalAgendarPresupuesto.monto || 0;
+                    const seniaVal = parseFloat(agendarSenia.replace(/[^\d]/g, "")) || 0;
+                    if (seniaVal > 0) {
+                      return (
+                        <span className="text-xs font-bold font-mono text-amber-300 bg-amber-950/70 border border-amber-500/40 px-2 py-0.5 rounded-lg">
+                          Resta: {formatPesos(Math.max(0, montoTot - seniaVal))}
+                        </span>
+                      );
+                    }
+                    return null;
+                  })()}
+                </div>
+                <input
+                  type="text"
+                  value={agendarSenia}
+                  onChange={(e) => setAgendarSenia(e.target.value)}
+                  placeholder="Monto de la seña (ej. 300000)"
+                  className="w-full bg-[#121c2e] border border-cyan-500/35 rounded-xl px-3 py-2 text-cyan-300 font-mono font-bold focus:outline-none focus:border-cyan-400 text-sm"
+                />
               </div>
 
               <div>
