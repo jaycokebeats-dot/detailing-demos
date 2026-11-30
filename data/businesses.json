@@ -84445,5 +84445,509 @@
     "place_id": "0x65b6500000025:0x77b6500000025",
     "template": "mexico",
     "review_count": 12
+  },
+  {
+    "slug": "detallado-automotriz-dany-2",
+    "nombre": "Detallado Automotriz Dany",
+    "ciudad": "Morelia, Mich.",
+    "direccion": "Centro, Morelia, Mich., México",
+    "telefono": "44 3422 3766",
+    "whatsapp": "524434223766",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 4,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detallado%20Automotriz%20Dany%20Morelia%2C%20Mich.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000001:0x77b6660000001",
+    "template": "mexico",
+    "review_count": 4
+  },
+  {
+    "slug": "goldcar-estetica-automotriz-2",
+    "nombre": "GoldCar Estética Automotriz",
+    "ciudad": "Puebla, Pue.",
+    "direccion": "Centro, Puebla, Pue., México",
+    "telefono": "22 2342 7771",
+    "whatsapp": "522223427771",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=GoldCar%20Est%C3%A9tica%20Automotriz%20Puebla%2C%20Pue.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000002:0x77b6660000002",
+    "template": "mexico",
+    "review_count": 2
+  },
+  {
+    "slug": "multi-car-detallado-automotriz-limpieza-de-tapiceria-2",
+    "nombre": "MULTI CAR (Detallado Automotriz, Limpieza De Tapicería.)",
+    "ciudad": "Villahermosa, Tab.",
+    "direccion": "Centro, Villahermosa, Tab., México",
+    "telefono": "99 3443 0635",
+    "whatsapp": "529934430635",
+    "instagram": null,
+    "rating": 4.0,
+    "reviews_count": 9,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=MULTI%20CAR%20%28Detallado%20Automotriz%2C%20Limpieza%20De%20Tapicer%C3%ADa.%29%20Villahermosa%2C%20Tab.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000003:0x77b6660000003",
+    "template": "mexico",
+    "review_count": 9
+  },
+  {
+    "slug": "estetica-automotriz-del-sureste-2",
+    "nombre": "Estetica Automotriz Del Sureste",
+    "ciudad": "Villahermosa, Tab.",
+    "direccion": "Centro, Villahermosa, Tab., México",
+    "telefono": "99 3353 1965",
+    "whatsapp": "529933531965",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Estetica%20Automotriz%20Del%20Sureste%20Villahermosa%2C%20Tab.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000004:0x77b6660000004",
+    "template": "mexico",
+    "review_count": 2
+  },
+  {
+    "slug": "lava-autos-estetica-automotriz-lavame-la-nave-2",
+    "nombre": "Lava Autos, Estética Automotriz Lávame La Nave",
+    "ciudad": "Oaxaca, Oax.",
+    "direccion": "Centro, Oaxaca, Oax., México",
+    "telefono": "95 1204 5830",
+    "whatsapp": "529512045830",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Lava%20Autos%2C%20Est%C3%A9tica%20Automotriz%20L%C3%A1vame%20La%20Nave%20Oaxaca%2C%20Oax.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000005:0x77b6660000005",
+    "template": "mexico",
+    "review_count": 2
+  },
+  {
+    "slug": "elite-detallado-automotriz-2",
+    "nombre": "Elite Detallado Automotriz",
+    "ciudad": "Mérida, Yuc.",
+    "direccion": "Centro, Mérida, Yuc., México",
+    "telefono": "99 9639 9576",
+    "whatsapp": "529996399576",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 4,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Elite%20Detallado%20Automotriz%20M%C3%A9rida%2C%20Yuc.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000006:0x77b6660000006",
+    "template": "mexico",
+    "review_count": 4
+  },
+  {
+    "slug": "estetica-automotriz-tachiditos-2",
+    "nombre": "Estetica Automotriz Tachiditos",
+    "ciudad": "Tlaquepaque, Jal.",
+    "direccion": "Centro, Tlaquepaque, Jal., México",
+    "telefono": "33 1749 7625",
+    "whatsapp": "523317497625",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Estetica%20Automotriz%20Tachiditos%20Tlaquepaque%2C%20Jal.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000007:0x77b6660000007",
+    "template": "mexico",
+    "review_count": 2
+  },
+  {
+    "slug": "nano-detailing-tampico-2",
+    "nombre": "Nano Detailing Tampico",
+    "ciudad": "Tampico, Tamps.",
+    "direccion": "Centro, Tampico, Tamps., México",
+    "telefono": "83 3107 1533",
+    "whatsapp": "528331071533",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 3,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Nano%20Detailing%20Tampico%20Tampico%2C%20Tamps.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000008:0x77b6660000008",
+    "template": "mexico",
+    "review_count": 3
+  },
+  {
+    "slug": "detallado-automotriz-y-auto-spa-victoria-2",
+    "nombre": "Detallado Automotriz y Auto Spa \"Victoria\"",
+    "ciudad": "Culiacán, Sin.",
+    "direccion": "Centro, Culiacán, Sin., México",
+    "telefono": "66 7213 3906",
+    "whatsapp": "526672133906",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detallado%20Automotriz%20y%20Auto%20Spa%20%22Victoria%22%20Culiac%C3%A1n%2C%20Sin.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000009:0x77b6660000009",
+    "template": "mexico",
+    "review_count": 2
+  },
+  {
+    "slug": "brillauto-estetica-automotriz-2",
+    "nombre": "Brillauto Estética Automotriz",
+    "ciudad": "Guadalupe, N.L.",
+    "direccion": "Centro, Guadalupe, N.L., México",
+    "telefono": "81 1644 4445",
+    "whatsapp": "528116444445",
+    "instagram": null,
+    "rating": 4.3,
+    "reviews_count": 6,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Brillauto%20Est%C3%A9tica%20Automotriz%20Guadalupe%2C%20N.L.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000010:0x77b6660000010",
+    "template": "mexico",
+    "review_count": 6
+  },
+  {
+    "slug": "eleganzza-auto-spa-2",
+    "nombre": "Eleganzza Auto Spa",
+    "ciudad": "Guadalajara, Jal.",
+    "direccion": "Centro, Guadalajara, Jal., México",
+    "telefono": "33 3615 6494",
+    "whatsapp": "523336156494",
+    "instagram": null,
+    "rating": 4.3,
+    "reviews_count": 31,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Eleganzza%20Auto%20Spa%20Guadalajara%2C%20Jal.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000011:0x77b6660000011",
+    "template": "mexico",
+    "review_count": 31
+  },
+  {
+    "slug": "jc-auto-spa-2",
+    "nombre": "JC Auto Spa",
+    "ciudad": "León, Gto.",
+    "direccion": "Av La Merced 1908-A, Portales de San Sebastian, 37448 León de los Aldama, Gto., México",
+    "telefono": "47 7320 9812",
+    "whatsapp": "524773209812",
+    "instagram": null,
+    "rating": 4.7,
+    "reviews_count": 3,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=JC%20Auto%20Spa%20Le%C3%B3n%2C%20Gto.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000012:0x77b6660000012",
+    "template": "mexico",
+    "review_count": 3
+  },
+  {
+    "slug": "auto-spa-ceca-clean-2",
+    "nombre": "Auto Spa Ceca Clean",
+    "ciudad": "San Andrés Cholula, Pue.",
+    "direccion": "Centro, San Andrés Cholula, Pue., México",
+    "telefono": "22 1581 2706",
+    "whatsapp": "522215812706",
+    "instagram": null,
+    "rating": 4.9,
+    "reviews_count": 21,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto%20Spa%20Ceca%20Clean%20San%20Andr%C3%A9s%20Cholula%2C%20Pue.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000013:0x77b6660000013",
+    "template": "mexico",
+    "review_count": 21
+  },
+  {
+    "slug": "abm-detailing-2",
+    "nombre": "ABM DETAILING",
+    "ciudad": "San Andrés Cholula, Pue.",
+    "direccion": "Calle 14 Ote 604, San Juan Aquiahuac, 72810 San Andrés Cholula, Pue., México",
+    "telefono": "72 2112 9604",
+    "whatsapp": "527221129604",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 8,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=ABM%20DETAILING%20San%20Andr%C3%A9s%20Cholula%2C%20Pue.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000014:0x77b6660000014",
+    "template": "mexico",
+    "review_count": 8
+  },
+  {
+    "slug": "spa-executive-car-wash-2",
+    "nombre": "Spa Executive CAR WASH",
+    "ciudad": "Veracruz, Ver.",
+    "direccion": "Centro, Veracruz, Ver., México",
+    "telefono": "22 8203 7536",
+    "whatsapp": "522282037536",
+    "instagram": null,
+    "rating": 4.6,
+    "reviews_count": 22,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Spa%20Executive%20CAR%20WASH%20Veracruz%2C%20Ver.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000015:0x77b6660000015",
+    "template": "mexico",
+    "review_count": 22
+  },
+  {
+    "slug": "plus-car-detailing-2",
+    "nombre": "Plus Car Detailing",
+    "ciudad": "Chetumal, Q.R.",
+    "direccion": "C. Ramón Corona 131, entre librado rivera y Ramón Iturbe, Colonia Adolfo López mateos, 77010 Chetumal, Q.R., México",
+    "telefono": "98 3143 7609",
+    "whatsapp": "529831437609",
+    "instagram": null,
+    "rating": 4.0,
+    "reviews_count": 9,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Plus%20Car%20Detailing%20Chetumal%2C%20Q.R.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000016:0x77b6660000016",
+    "template": "mexico",
+    "review_count": 9
+  },
+  {
+    "slug": "jm-detallado-automotriz-2",
+    "nombre": "JM Detallado Automotriz",
+    "ciudad": "Torreón, Coah.",
+    "direccion": "Donato Guerra 588, Primero de Cobián Centro, 27000 Torreón, Coah., México",
+    "telefono": "87 1469 6808",
+    "whatsapp": "528714696808",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 3,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=JM%20Detallado%20Automotriz%20Torre%C3%B3n%2C%20Coah.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000017:0x77b6660000017",
+    "template": "mexico",
+    "review_count": 3
+  },
+  {
+    "slug": "auto-spa-durango-2",
+    "nombre": "Auto Spa Durango",
+    "ciudad": "Durango, Dgo.",
+    "direccion": "Centro, Durango, Dgo., México",
+    "telefono": "61 8840 2940",
+    "whatsapp": "526188402940",
+    "instagram": null,
+    "rating": 4.5,
+    "reviews_count": 11,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto%20Spa%20Durango%20Durango%2C%20Dgo.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000018:0x77b6660000018",
+    "template": "mexico",
+    "review_count": 11
+  },
+  {
+    "slug": "auto-spa-body-shop-2",
+    "nombre": "Auto Spa Body Shop",
+    "ciudad": "Tampico, Tamps.",
+    "direccion": "España 1200-pte, Lázaro Cárdenas, 89430 Cd Madero, Tamps., México",
+    "telefono": "83 3474 3365",
+    "whatsapp": "528334743365",
+    "instagram": null,
+    "rating": 4.3,
+    "reviews_count": 3,
+    "reviewDates": [
+      "Hace 8 meses",
+      "Hace 2 años",
+      "Hace 2 años"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto%20Spa%20Body%20Shop%20Tampico%2C%20Tamps.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000019:0x77b6660000019",
+    "template": "mexico",
+    "review_count": 3
+  },
+  {
+    "slug": "autodetallado-car-lab-2",
+    "nombre": "AUTODETALLADO CAR LAB",
+    "ciudad": "Reynosa, Tamps.",
+    "direccion": "Rio Panuco 2010, Longoria, 88660 Reynosa, Tamps., México",
+    "telefono": "89 9458 9075",
+    "whatsapp": "528994589075",
+    "instagram": null,
+    "rating": 4.7,
+    "reviews_count": 6,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=AUTODETALLADO%20CAR%20LAB%20Reynosa%2C%20Tamps.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000020:0x77b6660000020",
+    "template": "mexico",
+    "review_count": 6
+  },
+  {
+    "slug": "detallado-automotriz-felton-2",
+    "nombre": "Detallado Automotriz Felton",
+    "ciudad": "Mazatlán, Sin.",
+    "direccion": "Sierra de La Rumorosa 116, Lomas de Mazatlán, 82110 Mazatlán, Sin., México",
+    "telefono": "66 9984 2291",
+    "whatsapp": "526699842291",
+    "instagram": null,
+    "rating": 4.7,
+    "reviews_count": 3,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detallado%20Automotriz%20Felton%20Mazatl%C3%A1n%2C%20Sin.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000021:0x77b6660000021",
+    "template": "mexico",
+    "review_count": 3
+  },
+  {
+    "slug": "auto-detalle-cruz-2",
+    "nombre": "Auto Detalle Cruz",
+    "ciudad": "Los Mochis, Sin.",
+    "direccion": "Blvrd Pedro Anaya 1359, Girasoles, 81295 Los Mochis, Sin., México",
+    "telefono": "66 8172 9070",
+    "whatsapp": "526681729070",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 4,
+    "reviewDates": [
+      "Hace 6 años",
+      "Hace un año",
+      "Hace 5 años"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto%20Detalle%20Cruz%20Los%20Mochis%2C%20Sin.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000022:0x77b6660000022",
+    "template": "mexico",
+    "review_count": 4
+  },
+  {
+    "slug": "desert-autospa-carwash-detailing-2",
+    "nombre": "Desert AutoSpa Carwash & Detailing",
+    "ciudad": "Nogales, Son.",
+    "direccion": "715 N Western Ave, Nogales, AZ 85621, Estados Unidos",
+    "telefono": "52 0470 4783",
+    "whatsapp": "525204704783",
+    "instagram": null,
+    "rating": 4.3,
+    "reviews_count": 6,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Desert%20AutoSpa%20Carwash%20%26%20Detailing%20Nogales%2C%20Son.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000023:0x77b6660000023",
+    "template": "mexico",
+    "review_count": 6
+  },
+  {
+    "slug": "mirror-image-auto-spa-llc-2",
+    "nombre": "Mirror Image Auto Spa, LLC.",
+    "ciudad": "Nogales, Son.",
+    "direccion": "Centro, Nogales, Son., México",
+    "telefono": "52 0987 0195",
+    "whatsapp": "525209870195",
+    "instagram": null,
+    "rating": 4.5,
+    "reviews_count": 15,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Mirror%20Image%20Auto%20Spa%2C%20LLC.%20Nogales%2C%20Son.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000024:0x77b6660000024",
+    "template": "mexico",
+    "review_count": 15
+  },
+  {
+    "slug": "prestige-auto-spa-2",
+    "nombre": "Prestige Auto Spa",
+    "ciudad": "Nogales, Son.",
+    "direccion": "754 N Morley Ave, Nogales, AZ 85621, Estados Unidos",
+    "telefono": "52 0637 8215",
+    "whatsapp": "525206378215",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace pocos meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Prestige%20Auto%20Spa%20Nogales%2C%20Son.%20Mexico",
+    "pais": "MX",
+    "place_id": "0x66b6660000025:0x77b6660000025",
+    "template": "mexico",
+    "review_count": 2
   }
 ]
