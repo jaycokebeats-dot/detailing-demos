@@ -10,6 +10,7 @@ import CompareSlider from "@/components/CompareSlider";
 import PpfColorVisualizer from "@/components/PpfColorVisualizer";
 import CotizadorPlatinum from "./CotizadorPlatinum";
 import CotizadorShalom from "./CotizadorShalom";
+import CotizadorTheZone from "./CotizadorTheZone";
 import { LuSparkles } from "react-icons/lu";
 
 // Servicios estándar para México con precios de referencia en Pesos Mexicanos ($ MXN) y modismos de México
@@ -309,7 +310,13 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                   Cotizador
                 </a>
               )}
-              <a href="#servicios" className="hover:text-white transition-colors">{isPlatinum ? "Resultados" : "Servicios"}</a>
+              {isTheZone && (
+                <a href="#cotizador" className="text-sky-400 font-bold hover:text-sky-300 transition-colors flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
+                  Tarifas & Cotizador
+                </a>
+              )}
+              <a href="#servicios" className="hover:text-white transition-colors">{isPlatinum || isTheZone ? "Resultados" : "Servicios"}</a>
               <a href="#garantia" className="hover:text-white transition-colors">Compromiso</a>
               <a href="#nosotros" className="hover:text-white transition-colors">Nosotros</a>
               <a href="#ubicacion" className="hover:text-white transition-colors">Ubicación</a>
@@ -327,6 +334,13 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                 className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 text-neutral-950 hover:brightness-110 text-xs font-extrabold uppercase tracking-wider transition-all shadow-[0_2px_12px_rgba(16,185,129,0.3)] active:scale-95 shrink-0"
               >
                 <span>Cotizar en Vivo</span>
+              </a>
+            ) : isTheZone ? (
+              <a
+                href="#cotizador"
+                className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 text-white hover:brightness-110 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_2px_14px_rgba(0,102,255,0.45)] active:scale-95 shrink-0"
+              >
+                <span>Cotizar Servicios</span>
               </a>
             ) : (
               <a
@@ -507,20 +521,36 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                     <span>VER SERVICIOS</span>
                   </a>
                 </>
+              ) : isTheZone ? (
+                <>
+                  <a
+                    href="#cotizador"
+                    className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 min-h-[44px] rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 hover:brightness-110 text-white active:scale-95 transition-all flex items-center justify-center gap-2 shadow-[0_4px_25px_rgba(0,102,255,0.5)] hover:scale-105 cursor-pointer"
+                  >
+                    <LuSparkles className="size-4 text-sky-100" />
+                    <span>Ver Tarifas & Cotizador</span>
+                  </a>
+                  <a
+                    href="#servicios"
+                    className="btn-outline-thezone group flex-1 sm:flex-initial px-5 sm:px-8 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 flex items-center justify-center whitespace-nowrap"
+                  >
+                    <span>Resultados Reales</span>
+                  </a>
+                </>
               ) : (
                 <>
                   <a
                     href={waHref(biz, msgPresupuesto)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${isTheZone ? "btn-thezone" : "btn-gold"} group flex-1 sm:flex-initial px-4 sm:px-7 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wide active:scale-95 transition-[transform,filter,box-shadow] duration-150 flex items-center justify-center gap-2 ${isTheZone ? "shadow-[0_4px_20px_rgba(0,102,255,0.35)]" : ""}`}
+                    className="btn-gold group flex-1 sm:flex-initial px-4 sm:px-7 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wide active:scale-95 transition-[transform,filter,box-shadow] duration-150 flex items-center justify-center gap-2"
                   >
                     <FaWhatsapp aria-hidden className="size-4 shrink-0" />
                     <span className="whitespace-nowrap">Cotizar por WhatsApp</span>
                   </a>
                   <a
                     href="#servicios"
-                    className={`${isTheZone ? "btn-outline-thezone" : "btn-outline-gold"} group flex-1 sm:flex-initial px-5 sm:px-8 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 flex items-center justify-center whitespace-nowrap`}
+                    className="btn-outline-gold group flex-1 sm:flex-initial px-5 sm:px-8 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 flex items-center justify-center whitespace-nowrap"
                   >
                     <span>VER SERVICIOS</span>
                   </a>
@@ -593,6 +623,10 @@ export default function LandingMexico({ biz }: { biz: Business }) {
         <CotizadorShalom biz={biz} onCotizacionChange={setHasCotizacionActiva} />
       )}
 
+      {isTheZone && (
+        <CotizadorTheZone biz={biz} onCotizacionChange={setHasCotizacionActiva} />
+      )}
+
       {/* 4. SERVICIOS CON SLIDERS INTERACTIVOS DE ANTES Y DESPUÉS ($ MXN) */}
       <section id="servicios" className="relative px-5 sm:px-8 py-24 bg-black overflow-hidden">
         {/* Marca de agua de fondo premium para Shalom */}
@@ -609,22 +643,32 @@ export default function LandingMexico({ biz }: { biz: Business }) {
         <div className="relative z-10 max-w-7xl mx-auto">
           <div className="text-center mb-14 max-w-2xl mx-auto">
             <span className={`${badgeClass} mb-5`}>
-              {isPlatinum ? "Resultados Reales" : "Nuestros servicios"}
+              {isPlatinum || isTheZone ? "Resultados Reales" : "Nuestros servicios"}
             </span>
             <h2 className={`text-3xl md:text-5xl font-medium ${isTheZone ? "text-thezone" : "text-gold"} mb-4`}>
-              {isPlatinum ? "Transformaciones Reales en Querétaro" : isShalom ? `Servicios Profesionales en ${biz.ciudad}` : `Servicios & Tarifas en ${biz.ciudad}`}
+              {isPlatinum ? "Transformaciones Reales en Querétaro" : isTheZone ? `Resultados Reales en ${biz.ciudad}` : isShalom ? `Servicios Profesionales en ${biz.ciudad}` : `Servicios & Tarifas en ${biz.ciudad}`}
             </h2>
             <p className="text-slate-400">
               {isPlatinum
                 ? "Desliza el comparador interactivo para comprobar el acabado de nuestros tratamientos a domicilio: pintura espejo, faros restaurados, vapor en interiores y motor."
-                : isShalom
-                  ? "Desliza sobre cada trabajo para comparar los resultados reales: corrección de pintura y cerámico, lavado de vestiduras, motor, PPF XPEL, pulido de faros, hojalatería y más."
-                  : "Desliza sobre cada trabajo para comparar los resultados reales. Estética de motor, tratamiento cerámico, protección PPF, vestiduras y más."}
+                : isTheZone
+                  ? "Desliza sobre cada trabajo para comprobar el acabado: brillo espejo, corrección de pintura, detallado a vapor de motor, interiores y protección de pintura."
+                  : isShalom
+                    ? "Desliza sobre cada trabajo para comparar los resultados reales: corrección de pintura y cerámico, lavado de vestiduras, motor, PPF XPEL, pulido de faros, hojalatería y más."
+                    : "Desliza sobre cada trabajo para comparar los resultados reales. Estética de motor, tratamiento cerámico, protección PPF, vestiduras y más."}
             </p>
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto">
-            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_MEXICO).map((s, idx) => {
+            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_MEXICO).map((sRaw, idx) => {
+              const s = isTheZone && sRaw.nombre.includes("9H")
+                ? {
+                    ...sRaw,
+                    nombre: "Recubrimiento Cerámico",
+                    precio: "Desde $6,000 MXN",
+                    proteccion: "Brillo Espejo & Repelencia Duradera",
+                  }
+                : sRaw;
               const reservaMsg = `Hola! Me gustaría pedir información o cotización para el servicio: ${s.nombre} en ${biz.nombre}.`;
               const imgSource = s.img ?? "/servicios/exterior.jpg";
               const isPpfColor = s.nombre.toLowerCase().includes("ppf color");
@@ -689,7 +733,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                           </span>
                         )}
                       </div>
-                      {!isPlatinum && !isShalom && Boolean(s.precio) && <p className={`text-base font-extrabold ${isTheZone ? "text-thezone" : "text-gold"}`}>{s.precio}</p>}
+                      {!isPlatinum && !isShalom && !isTheZone && Boolean(s.precio) && <p className="text-base font-extrabold text-gold">{s.precio}</p>}
                       <p className="text-xs text-slate-300 leading-relaxed">{s.descripcion}</p>
 
                       {s.ideal_si && (
@@ -748,6 +792,52 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                         >
                           <LuSparkles className="size-3.5 text-black" />
                           <span>Cotizar este servicio</span>
+                        </a>
+                      </div>
+                    ) : isTheZone ? (
+                      <div className="mt-4">
+                        <a
+                          href="#cotizador"
+                          onClick={() => {
+                            if (typeof window !== "undefined") {
+                              let cat: "ceramico" | "lavado" | "interiores" | "peliculas" | "detallado" = "ceramico";
+                              const nameLower = (s.nombre || "").toLowerCase();
+                              if (
+                                nameLower.includes("polarizado") ||
+                                nameLower.includes("película") ||
+                                nameLower.includes("pelicula") ||
+                                nameLower.includes("antiasalto") ||
+                                nameLower.includes("xpel")
+                              ) {
+                                cat = "peliculas";
+                              } else if (nameLower.includes("interior") || nameLower.includes("vestidura") || nameLower.includes("tapiceria")) {
+                                cat = "interiores";
+                              } else if (nameLower.includes("lavado")) {
+                                cat = "lavado";
+                              } else if (
+                                nameLower.includes("motor") ||
+                                nameLower.includes("faros") ||
+                                nameLower.includes("vidrios") ||
+                                nameLower.includes("rines") ||
+                                nameLower.includes("pulido") ||
+                                nameLower.includes("corrección") ||
+                                nameLower.includes("correccion") ||
+                                nameLower.includes("ppf") ||
+                                nameLower.includes("varillaje")
+                              ) {
+                                cat = "detallado";
+                              } else if (nameLower.includes("cerámico") || nameLower.includes("ceramico")) {
+                                cat = "ceramico";
+                              }
+                              window.dispatchEvent(
+                                new CustomEvent("thezone:set-categoria", { detail: { categoria: cat } })
+                              );
+                            }
+                          }}
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 hover:brightness-110 text-white transition-all shadow-md shadow-blue-950/40 hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
+                        >
+                          <LuSparkles className="size-3.5 text-sky-100" />
+                          <span>Cotizar este trabajo</span>
                         </a>
                       </div>
                     ) : (
@@ -1007,7 +1097,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
       </footer>
 
       {/* 10. BOTÓN FLOTANTE DE WHATSAPP */}
-      {((!isPlatinum && !isShalom) || !hasCotizacionActiva) && (
+      {((!isPlatinum && !isShalom && !isTheZone) || !hasCotizacionActiva) && (
         <div className="fixed bottom-6 right-6 z-50 animate-fade-in">
         <a
           href={waHref(biz, "¡Hola! Vi su página web y quería hacerles una consulta.")}
