@@ -10,16 +10,6 @@ import { XPEL_COLORS, type CarType, type ColorOption } from "@/components/PpfCol
 
 export const SERVICIOS_WRAPPING: ServiceItem[] = [
   {
-    nombre: "Cambio de Color (Wrap Completo)",
-    descripcion:
-      "Transforma el color de tu auto con vinil automotriz o PPF de color de alta gama (gloss, satinado, mate o metálico). 100% reversible y sin tocar la pintura original de agencia.",
-    ideal_si: "Estrenar color único, renovar el look del auto y proteger la pintura original.",
-    precio: "Cotiza por WhatsApp",
-    proteccion: "100% Reversible · Acabado Uniforme",
-    antes_img: "/servicios/ppf-color-antes.png",
-    despues_img: "/servicios/ppf-color-despues.png",
-  },
-  {
     nombre: "PPF Brillante | Paint Protection Film",
     descripcion:
       "Película de poliuretano transparente autorregenerable con el calor. Absorbe impactos de grava en carretera, rayones, portazos y radiación UV sin alterar el brillo de fábrica.",
@@ -48,16 +38,6 @@ export const SERVICIOS_WRAPPING: ServiceItem[] = [
     proteccion: "Control Solar · Seguridad Antiasalto",
     antes_img: "/servicios/polarizado-antes.png",
     despues_img: "/servicios/polarizado-despues.png",
-  },
-  {
-    nombre: "Chrome Delete & Detalles Negro Piano",
-    descripcion:
-      "Eliminación de cromos en parrilla, marcos de ventanas, espejos y emblemas con vinil negro brillante, satinado o fibra de carbono para una estética más deportiva.",
-    ideal_si: "Modernizar la línea exterior del auto en un solo día.",
-    precio: "Cotiza por WhatsApp",
-    proteccion: "Estética Deportiva · Bordes Sellados",
-    antes_img: "/servicios/ploteo.jpg",
-    despues_img: "/servicios/ppf.jpg",
   },
   {
     nombre: "Sellado Cerámico para Wrap & PPF",
@@ -404,7 +384,7 @@ export default function LandingMexicoWrapping({ biz }: { biz: Business }) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
             {servicios.map((s, idx) => {
               const msgServ = `Hola! Me interesa cotizar el servicio: ${s.nombre} en ${biz.nombre}.`;
               return (
