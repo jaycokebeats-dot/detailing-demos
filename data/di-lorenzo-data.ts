@@ -1,15 +1,40 @@
 import type { Business, ServiceItem } from "./business-helpers";
 
-export const DI_LORENZO_SERVICIOS: ServiceItem[] = [
+export type DiLorenzoServiceItem = ServiceItem & {
+  opciones?: {
+    titulo: string;
+    precio: string;
+    trabajo: string;
+    duracion: string;
+  }[];
+  nota?: string;
+};
+
+export const DI_LORENZO_SERVICIOS: DiLorenzoServiceItem[] = [
   {
     nombre: "Pulido Exterior de Ópticas",
     descripcion:
       "Micro-lijado y sellado UV para eliminar opacidad y recuperar máxima transparencia y luminosidad.",
     ideal_si: "Ópticas amarillentas, opacas o con visibilidad reducida.",
-    precio: "Consultar Presupuesto",
+    precio: "Desde $30.000 c/u",
     proteccion: "Sellado UV Polimérico de Alta Duración",
     img: "/ec-detail/opticas_full.jpg",
     video: "/videos/di-lorenzo/opticas.mp4",
+    opciones: [
+      {
+        titulo: "1. Pulido convencional",
+        precio: "$30.000 c/u",
+        trabajo: "1 hora",
+        duracion: "6 a 8 meses (ideal VTV o venta)",
+      },
+      {
+        titulo: "2. Sellado con polímero líquido (calidad alemana)",
+        precio: "$40.000 c/u",
+        trabajo: "3 horas",
+        duracion: "2 años o más (máx. protección)",
+      },
+    ],
+    nota: "🚚 Servicio a domicilio sin cargo, consultar zonas",
   },
   {
     nombre: "Abrillantado Premium",

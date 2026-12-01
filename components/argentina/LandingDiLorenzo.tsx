@@ -21,6 +21,7 @@ import {
 import type { Business, ServiceItem } from "@/data/business-helpers";
 import { waHref, mapsHref } from "@/data/business-helpers";
 import PpfColorVisualizer from "@/components/PpfColorVisualizer";
+import type { DiLorenzoServiceItem } from "@/data/di-lorenzo-data";
 import { DI_LORENZO_SERVICIOS } from "@/data/di-lorenzo-data";
 
 // Comparador Antes/Después optimizado para carrusel táctil (con touchAction: none y stopPropagation para no trabar el carrusel)
@@ -1268,7 +1269,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                 </div>
 
                 {/* Indicador de puntitos 100% centrado abajo */}
-                <div className="flex items-center justify-center pt-5">
+                <div className="flex items-center justify-center pt-4">
                   <div className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-black/70 border border-white/10 backdrop-blur-md shadow-lg">
                     {serviciosList.map((_, i) => (
                       <button
@@ -1284,6 +1285,58 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                     ))}
                   </div>
                 </div>
+
+                {/* Ficha técnica compacta sincronizada con el servicio activo */}
+                {(() => {
+                  const activeSvc = serviciosList[activeSlide] as DiLorenzoServiceItem | undefined;
+                  if (!activeSvc) return null;
+                  return (
+                    <div className="max-w-2xl mx-auto mt-4 rounded-2xl border border-amber-400/20 bg-zinc-950/90 px-4 py-3.5 shadow-xl backdrop-blur-md">
+                      {activeSvc.opciones && activeSvc.opciones.length > 0 ? (
+                        <div className="space-y-2.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {activeSvc.opciones.map((op, idx) => (
+                              <div
+                                key={idx}
+                                className="rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2.5 flex flex-col gap-1"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-amber-300 leading-tight">
+                                    {op.titulo}
+                                  </span>
+                                  <span className="text-xs font-extrabold text-white bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full shrink-0">
+                                    {op.precio}
+                                  </span>
+                                </div>
+                                <div className="text-[11px] text-slate-300 leading-snug flex flex-wrap gap-x-2 gap-y-0.5">
+                                  <span>⏱ {op.trabajo}</span>
+                                  <span className="text-slate-500">·</span>
+                                  <span>🛡 {op.duracion}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          {activeSvc.nota && (
+                            <p className="text-[11px] sm:text-xs text-center text-emerald-300 font-medium pt-0.5">
+                              {activeSvc.nota}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-center space-y-1">
+                          <p className="text-xs sm:text-sm text-slate-200 leading-snug">
+                            {activeSvc.descripcion}
+                          </p>
+                          {activeSvc.proteccion && (
+                            <p className="text-[11px] text-amber-300/90 font-medium">
+                              {activeSvc.proteccion}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* BANNER INSTAGRAM: VER TRABAJOS REALES (SIN ESPACIO NEGRO RESIDUAL ABAJO) */}
