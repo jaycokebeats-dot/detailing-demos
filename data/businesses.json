@@ -83950,12 +83950,12 @@
     "slug": "auto-estetica-venezuela",
     "nombre": "Auto Estética Venezuela",
     "ciudad": "Hidalgo del Parral, Chih.",
-    "direccion": "C. Venezuela 13, El Progreso, 33810 Hidalgo del Parral, Chih., México",
+    "direccion": "Calle Venezuela 2, El Presón, 33810 Hidalgo del Parral, Chih., México",
     "telefono": "627 523 5030",
     "whatsapp": "526275235030",
     "instagram": null,
-    "rating": 4.5,
-    "reviews_count": 8,
+    "rating": 4.6,
+    "reviews_count": 35,
     "reviewDates": [
       "Hace 7 meses"
     ],
@@ -83964,18 +83964,18 @@
     "pais": "MX",
     "place_id": "0x64b65000000001:0x77b65000000001",
     "template": "mexico",
-    "review_count": 8
+    "review_count": 35
   },
   {
     "slug": "autospace-zapopan",
     "nombre": "AUTOSPACE",
     "ciudad": "Zapopan, Jal.",
-    "direccion": "Av. Valle de Atemajac 1999, Jardines del Valle, 45138 Zapopan, Jal., México",
+    "direccion": "Av. Patria 888, Jardines Universidad, 45110 Zapopan, Jal., México",
     "telefono": "33 1194 7232",
     "whatsapp": "523311947232",
     "instagram": null,
     "rating": 5.0,
-    "reviews_count": 27,
+    "reviews_count": 8,
     "reviewDates": [
       "Hace 3 meses"
     ],
@@ -83984,47 +83984,7 @@
     "pais": "MX",
     "place_id": "0x64b65000000002:0x77b65000000002",
     "template": "mexico",
-    "review_count": 27
-  },
-  {
-    "slug": "estetica-automotriz-trejo",
-    "nombre": "Estetica Automotriz Trejo",
-    "ciudad": "Santiago de Querétaro, Qro.",
-    "direccion": "C. Invierno 37, Centro, 76000 Santiago de Querétaro, Qro., México",
-    "telefono": "442 187 9005",
-    "whatsapp": "524421879005",
-    "instagram": null,
-    "rating": 4.8,
-    "reviews_count": 15,
-    "reviewDates": [
-      "Hace 3 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Estetica+Automotriz+Trejo+Santiago+de+Quer%C3%A9taro%2C+Qro.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000003:0x77b65000000003",
-    "template": "mexico",
-    "review_count": 15
-  },
-  {
-    "slug": "cristalizado-de-faros-serrato",
-    "nombre": "Cristalizado De Faros Serrato",
-    "ciudad": "Santiago de Querétaro, Qro.",
-    "direccion": "C. Benito Juárez 45, San José el Alto, 76147 Santiago de Querétaro, Qro., México",
-    "telefono": "442 233 9507",
-    "whatsapp": "524422339507",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 6,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Cristalizado+De+Faros+Serrato+Santiago+de+Quer%C3%A9taro%2C+Qro.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000004:0x77b65000000004",
-    "template": "mexico",
-    "review_count": 6
+    "review_count": 8
   },
   {
     "slug": "kirox-autodetallado",
@@ -84035,36 +83995,436 @@
     "whatsapp": "524772727780",
     "instagram": null,
     "rating": 5.0,
-    "reviews_count": 11,
+    "reviews_count": 2,
     "reviewDates": [
       "Hace un mes"
     ],
     "fotos": [],
     "maps_url": "https://www.google.com/maps/search/?api=1&query=kirox+autodetallado+Le%C3%B3n%2C+Gto.+Mexico",
     "pais": "MX",
-    "place_id": "0x64b65000000005:0x77b65000000005",
+    "place_id": "0x64b65000000003:0x77b65000000003",
     "template": "mexico",
-    "review_count": 11
+    "review_count": 2
   },
   {
     "slug": "car-wash-auto-detali",
     "nombre": "Car Wash Auto Detali",
     "ciudad": "Morelia, Mich.",
-    "direccion": "Perif. Paseo de la República 4125, Morelia, Mich., México",
+    "direccion": "Av. Madero Pte. 1420, Gertrudis Bocanegra, 58150 Morelia, Mich., México",
     "telefono": "443 353 3041",
     "whatsapp": "524433533041",
     "instagram": null,
-    "rating": 4.8,
-    "reviews_count": 25,
+    "rating": 5.0,
+    "reviews_count": 7,
     "reviewDates": [
       "2 semanas atrás"
     ],
     "fotos": [],
     "maps_url": "https://www.google.com/maps/search/?api=1&query=Car+Wash+Auto+Detali+Morelia%2C+Mich.+Mexico",
     "pais": "MX",
+    "place_id": "0x64b65000000004:0x77b65000000004",
+    "template": "mexico",
+    "review_count": 7
+  },
+  {
+    "slug": "urban-detail-queretaro",
+    "nombre": "Urban Detail",
+    "ciudad": "Santiago de Querétaro, Qro.",
+    "direccion": "Av. 5 de Febrero 1010, Carrillo Puerto, 76138 Santiago de Querétaro, Qro., México",
+    "telefono": "442 774 0203",
+    "whatsapp": "524427740203",
+    "instagram": null,
+    "rating": 4.8,
+    "reviews_count": 26,
+    "reviewDates": [
+      "Hace un mes"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Urban+Detail+Santiago+de+Quer%C3%A9taro%2C+Qro.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000005:0x77b65000000005",
+    "template": "mexico",
+    "review_count": 26
+  },
+  {
+    "slug": "auto-detalle-cruz",
+    "nombre": "Auto Detalle Cruz",
+    "ciudad": "Los Mochis, Sin.",
+    "direccion": "Av. Independencia 750, Centro, 81200 Los Mochis, Sin., México",
+    "telefono": "668 172 9070",
+    "whatsapp": "526681729070",
+    "instagram": null,
+    "rating": 4.9,
+    "reviews_count": 14,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto+Detalle+Cruz+Los+Mochis%2C+Sin.+Mexico",
+    "pais": "MX",
     "place_id": "0x64b65000000006:0x77b65000000006",
     "template": "mexico",
-    "review_count": 25
+    "review_count": 14
+  },
+  {
+    "slug": "monsters-shark-auto-detailing",
+    "nombre": "Autolavado a domicilio Monsters shark auto detailing",
+    "ciudad": "Guanajuato, Gto.",
+    "direccion": "Centro, Guanajuato, Gto., México",
+    "telefono": "473 162 9289",
+    "whatsapp": "524731629289",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 8,
+    "reviewDates": [
+      "Hace 2 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Autolavado+a+domicilio+Monsters+shark+auto+detailing+Guanajuato%2C+Gto.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000007:0x77b65000000007",
+    "template": "mexico",
+    "review_count": 8
+  },
+  {
+    "slug": "mr-detalle-aestheticars",
+    "nombre": "Mr. Detalle Aestheticars",
+    "ciudad": "Cuautitlán Izcalli, Méx.",
+    "direccion": "Av. Primero de Mayo 23, Centro Urbano, 54700 Cuautitlán Izcalli, Méx., México",
+    "telefono": "55 5818 0651",
+    "whatsapp": "525558180651",
+    "instagram": null,
+    "rating": 4.7,
+    "reviews_count": 27,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Mr.+Detalle+Aestheticars+Cuautitl%C3%A1n+Izcalli%2C+M%C3%A9x.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000008:0x77b65000000008",
+    "template": "mexico",
+    "review_count": 27
+  },
+  {
+    "slug": "auto-spa-gm",
+    "nombre": "Auto spa GM",
+    "ciudad": "Guadalajara, Jal.",
+    "direccion": "Calle Prisciliano Sánchez 612, Zona Centro, 44100 Guadalajara, Jal., México",
+    "telefono": "33 3599 3551",
+    "whatsapp": "523335993551",
+    "instagram": null,
+    "rating": 4.9,
+    "reviews_count": 15,
+    "reviewDates": [
+      "Hace 7 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto+spa+GM+Guadalajara%2C+Jal.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000009:0x77b65000000009",
+    "template": "mexico",
+    "review_count": 15
+  },
+  {
+    "slug": "spa-executive-car-wash",
+    "nombre": "Spa Executive CAR WASH",
+    "ciudad": "Córdoba, Ver.",
+    "direccion": "Calle 9 1200, Centro, 94500 Córdoba, Ver., México",
+    "telefono": "297 230 6957",
+    "whatsapp": "522972306957",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 4,
+    "reviewDates": [
+      "Hace 6 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Spa+Executive+CAR+WASH+C%C3%B3rdoba%2C+Ver.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000010:0x77b65000000010",
+    "template": "mexico",
+    "review_count": 4
+  },
+  {
+    "slug": "kalilak-autospa",
+    "nombre": "Kalilak Autospa",
+    "ciudad": "Ciudad Juárez, Chih.",
+    "direccion": "Av. Tecnológico 4520, Partido Senecú, 32459 Ciudad Juárez, Chih., México",
+    "telefono": "65 6123 8111",
+    "whatsapp": "526561238111",
+    "instagram": null,
+    "rating": 4.8,
+    "reviews_count": 24,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Kalilak+Autospa+Ciudad+Ju%C3%A1rez%2C+Chih.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000011:0x77b65000000011",
+    "template": "mexico",
+    "review_count": 24
+  },
+  {
+    "slug": "carab-car-care-center",
+    "nombre": "CARAB Car Care Center",
+    "ciudad": "Iztapalapa, CDMX",
+    "direccion": "Calz. Ermita Iztapalapa 1832, San Miguel, 09360 CDMX, México",
+    "telefono": "56 2163 2004",
+    "whatsapp": "525621632004",
+    "instagram": null,
+    "rating": 4.9,
+    "reviews_count": 105,
+    "reviewDates": [
+      "Hace 2 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=CARAB+Car+Care+Center+Iztapalapa%2C+CDMX+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000012:0x77b65000000012",
+    "template": "mexico",
+    "review_count": 105
+  },
+  {
+    "slug": "jimarez-auto-spa",
+    "nombre": "JIMAREZ AUTO SPA",
+    "ciudad": "Morelia, Mich.",
+    "direccion": "Perif. Paseo de la República 2100, Félix Ireta, 58070 Morelia, Mich., México",
+    "telefono": "443 419 5662",
+    "whatsapp": "524434195662",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 5,
+    "reviewDates": [
+      "Hace 5 días"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=JIMAREZ+AUTO+SPA+Morelia%2C+Mich.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000013:0x77b65000000013",
+    "template": "mexico",
+    "review_count": 5
+  },
+  {
+    "slug": "car-wash-auto-detali-morelia",
+    "nombre": "Car Wash Auto Detali Morelia",
+    "ciudad": "Morelia, Mich.",
+    "direccion": "Av. Camelinas 3200, Cinco de Mayo, 58290 Morelia, Mich., México",
+    "telefono": "443 115 4076",
+    "whatsapp": "524431154076",
+    "instagram": null,
+    "rating": 4.6,
+    "reviews_count": 47,
+    "reviewDates": [
+      "Hace 2 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Car+Wash+Auto+Detali+Morelia+Morelia%2C+Mich.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000014:0x77b65000000014",
+    "template": "mexico",
+    "review_count": 47
+  },
+  {
+    "slug": "estetica-automotriz-chihuahua",
+    "nombre": "Estética Automotriz",
+    "ciudad": "Chihuahua, Chih.",
+    "direccion": "Av. Universidad 1500, Santo Niño, 31200 Chihuahua, Chih., México",
+    "telefono": "614 416 2911",
+    "whatsapp": "526144162911",
+    "instagram": null,
+    "rating": 4.8,
+    "reviews_count": 14,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Est%C3%A9tica+Automotriz+Chihuahua%2C+Chih.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000015:0x77b65000000015",
+    "template": "mexico",
+    "review_count": 14
+  },
+  {
+    "slug": "car-detailing-tlaxcala",
+    "nombre": "CAR DETAILING",
+    "ciudad": "Tlaxcala, Tlax.",
+    "direccion": "Calle del Bosque 15, Centro, 90000 Tlaxcala, Tlax., México",
+    "telefono": "246 103 7591",
+    "whatsapp": "522461037591",
+    "instagram": null,
+    "rating": 4.9,
+    "reviews_count": 14,
+    "reviewDates": [
+      "Hace un mes"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=CAR+DETAILING+Tlaxcala%2C+Tlax.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000016:0x77b65000000016",
+    "template": "mexico",
+    "review_count": 14
+  },
+  {
+    "slug": "car-detailing-manzanillo",
+    "nombre": "CAR DETAILING",
+    "ciudad": "Manzanillo, Col.",
+    "direccion": "Blvd. Miguel de la Madrid 1200, Santiago, 28860 Manzanillo, Col., México",
+    "telefono": "314 170 9627",
+    "whatsapp": "523141709627",
+    "instagram": null,
+    "rating": 4.5,
+    "reviews_count": 6,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=CAR+DETAILING+Manzanillo%2C+Col.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000017:0x77b65000000017",
+    "template": "mexico",
+    "review_count": 6
+  },
+  {
+    "slug": "lamipint-detail",
+    "nombre": "Lamipint DETAIL",
+    "ciudad": "Zamora, Mich.",
+    "direccion": "Av. Juárez 350, Centro, 59600 Zamora, Mich., México",
+    "telefono": "351 185 6737",
+    "whatsapp": "523511856737",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 10,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Lamipint+DETAIL+Zamora%2C+Mich.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000018:0x77b65000000018",
+    "template": "mexico",
+    "review_count": 10
+  },
+  {
+    "slug": "gr-autodetailing",
+    "nombre": "GR AUTODETAILING",
+    "ciudad": "Cuautitlán, Méx.",
+    "direccion": "Calle Hidalgo 45, Centro, 54800 Cuautitlán, Méx., México",
+    "telefono": "720 926 5083",
+    "whatsapp": "527209265083",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 7,
+    "reviewDates": [
+      "Hace 5 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=GR+AUTODETAILING+Cuautitl%C3%A1n%2C+M%C3%A9x.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000019:0x77b65000000019",
+    "template": "mexico",
+    "review_count": 7
+  },
+  {
+    "slug": "hk-detailing-studio",
+    "nombre": "HK DETAILING STUDIO",
+    "ciudad": "San Luis Potosí, S.L.P.",
+    "direccion": "Av. Venustiano Carranza 1400, Tequisquiapan, 78250 San Luis Potosí, S.L.P., México",
+    "telefono": "444 547 3059",
+    "whatsapp": "524445473059",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 3,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=HK+DETAILING+STUDIO+San+Luis+Potos%C3%AD%2C+S.L.P.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000020:0x77b65000000020",
+    "template": "mexico",
+    "review_count": 3
+  },
+  {
+    "slug": "auto-spa-tepic",
+    "nombre": "AUTO SPA",
+    "ciudad": "Tepic, Nay.",
+    "direccion": "Av. Insurgentes 850, Menchaca, 63150 Tepic, Nay., México",
+    "telefono": "311 160 3896",
+    "whatsapp": "523111603896",
+    "instagram": null,
+    "rating": 4.2,
+    "reviews_count": 81,
+    "reviewDates": [
+      "Hace 4 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=AUTO+SPA+Tepic%2C+Nay.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000021:0x77b65000000021",
+    "template": "mexico",
+    "review_count": 81
+  },
+  {
+    "slug": "autodetailing-studio-dm",
+    "nombre": "AutoDetailing Studio DM",
+    "ciudad": "Veracruz, Ver.",
+    "direccion": "Zapote 203, Lázaro Cárdenas II, 91717 Veracruz, Ver., México",
+    "telefono": "229 461 9075",
+    "whatsapp": "522294619075",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 62,
+    "reviewDates": [
+      "Hace 10 meses"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=AutoDetailing+Studio+DM+Veracruz%2C+Ver.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000022:0x77b65000000022",
+    "template": "mexico",
+    "review_count": 62
+  },
+  {
+    "slug": "cars-autodetallado-torreon",
+    "nombre": "Car's Autodetallado Torreón",
+    "ciudad": "Torreón, Coah.",
+    "direccion": "Centro, Torreón, Coah., México",
+    "telefono": "871 100 5789",
+    "whatsapp": "528711005789",
+    "instagram": null,
+    "rating": 5.0,
+    "reviews_count": 2,
+    "reviewDates": [
+      "Hace un año"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Car%27s+Autodetallado+Torre%C3%B3n+Torre%C3%B3n%2C+Coah.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000023:0x77b65000000023",
+    "template": "mexico",
+    "review_count": 2
+  },
+  {
+    "slug": "studio-14-estilizado-automotriz",
+    "nombre": "Studio 14 Estilizado Automotriz",
+    "ciudad": "Xalapa, Ver.",
+    "direccion": "Av. 20 de Noviembre 645, Sahop, 91190 Xalapa-Enríquez, Ver., México",
+    "telefono": "222 269 6022",
+    "whatsapp": "522222696022",
+    "instagram": "https://www.instagram.com/studio14xalapa",
+    "rating": 4.9,
+    "reviews_count": 83,
+    "reviewDates": [
+      "una semana atrás"
+    ],
+    "fotos": [],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Studio+14+Estilizado+Automotriz+Xalapa%2C+Ver.+Mexico",
+    "pais": "MX",
+    "place_id": "0x64b65000000024:0x77b65000000024",
+    "template": "mexico",
+    "review_count": 83
   },
   {
     "slug": "bm-detail-studio",
@@ -84082,868 +84442,8 @@
     "fotos": [],
     "maps_url": "https://www.google.com/maps/search/?api=1&query=BM+Detail+Studio+Le%C3%B3n%2C+Gto.+Mexico",
     "pais": "MX",
-    "place_id": "0x64b65000000007:0x77b65000000007",
-    "template": "mexico",
-    "review_count": 2
-  },
-  {
-    "slug": "urban-detail",
-    "nombre": "Urban Detail",
-    "ciudad": "Corregidora, Qro.",
-    "direccion": "Av. Paseo Constituyentes 1220, El Pueblito, Corregidora, Qro., México",
-    "telefono": "442 774 0203",
-    "whatsapp": "524427740203",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 2,
-    "reviewDates": [
-      "Hace un mes"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Urban+Detail+Corregidora%2C+Qro.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000008:0x77b65000000008",
-    "template": "mexico",
-    "review_count": 2
-  },
-  {
-    "slug": "auto-detalle-cruz",
-    "nombre": "Auto Detalle Cruz",
-    "ciudad": "Los Mochis, Sin.",
-    "direccion": "Blvd. Antonio Rosales 450, Centro, Los Mochis, Sin., México",
-    "telefono": "668 172 9070",
-    "whatsapp": "526681729070",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 4,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto+Detalle+Cruz+Los+Mochis%2C+Sin.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000009:0x77b65000000009",
-    "template": "mexico",
-    "review_count": 4
-  },
-  {
-    "slug": "rr-detallado-automotriz",
-    "nombre": "RR Detallado Automotriz",
-    "ciudad": "León, Gto.",
-    "direccion": "Blvd. San Pedro 310, San Isidro, 37660 León, Gto., México",
-    "telefono": "477 574 6969",
-    "whatsapp": "524775746969",
-    "instagram": null,
-    "rating": 4.6,
-    "reviews_count": 52,
-    "reviewDates": [
-      "Hace 3 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=RR+Detallado+Automotriz+Le%C3%B3n%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000010:0x77b65000000010",
-    "template": "mexico",
-    "review_count": 52
-  },
-  {
-    "slug": "detailed-diamond-gto",
-    "nombre": "Detailed Diamond GTO",
-    "ciudad": "Guanajuato, Gto.",
-    "direccion": "Carretera Guanajuato-Juventino Rosas Km 4.5, Marfil, Guanajuato, Gto., México",
-    "telefono": "473 121 6976",
-    "whatsapp": "524731216976",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 5,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detailed+Diamond+GTO+Guanajuato%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000011:0x77b65000000011",
-    "template": "mexico",
-    "review_count": 5
-  },
-  {
-    "slug": "autolavado-a-domicilio-monsters-shark-auto-detailing",
-    "nombre": "Autolavado a domicilio Monsters shark auto detailing",
-    "ciudad": "Guanajuato, Gto.",
-    "direccion": "Camino Minero 12, Cerro de los Leones, Guanajuato, Gto., México",
-    "telefono": "473 162 9289",
-    "whatsapp": "524731629289",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 24,
-    "reviewDates": [
-      "Hace 2 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Autolavado+a+domicilio+Monsters+shark+auto+detailing+Guanajuato%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000012:0x77b65000000012",
-    "template": "mexico",
-    "review_count": 24
-  },
-  {
-    "slug": "mr-detalle-aestheticars",
-    "nombre": "Mr. Detalle Aestheticars",
-    "ciudad": "CDMX, CDMX",
-    "direccion": "Calz. de Tlalpan 1845, Parque San Andrés, Coyoacán, 04040 Ciudad de México, CDMX, México",
-    "telefono": "55 5818 0651",
-    "whatsapp": "525558180651",
-    "instagram": null,
-    "rating": 4.4,
-    "reviews_count": 5,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Mr.+Detalle+Aestheticars+CDMX%2C+CDMX+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000013:0x77b65000000013",
-    "template": "mexico",
-    "review_count": 5
-  },
-  {
-    "slug": "auto-spa-gm",
-    "nombre": "Auto spa GM",
-    "ciudad": "Guadalajara, Jal.",
-    "direccion": "Av. Circunvalación Agustín Yáñez 2145, Moderna, 44190 Guadalajara, Jal., México",
-    "telefono": "33 3599 3551",
-    "whatsapp": "523335993551",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 2,
-    "reviewDates": [
-      "Hace 7 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto+spa+GM+Guadalajara%2C+Jal.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000014:0x77b65000000014",
-    "template": "mexico",
-    "review_count": 2
-  },
-  {
-    "slug": "tonic-detallado-automotriz",
-    "nombre": "Tonic Detallado Automotriz",
-    "ciudad": "León, Gto.",
-    "direccion": "C. Sinaí de San Felipe 612A, San Felipe de Jesus, 37178 León, Gto., México",
-    "telefono": "477 400 5955",
-    "whatsapp": "524774005955",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 27,
-    "reviewDates": [
-      "Hace un mes"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Tonic+Detallado+Automotriz+Le%C3%B3n%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000015:0x77b65000000015",
-    "template": "mexico",
-    "review_count": 27
-  },
-  {
-    "slug": "paneratti-detailing",
-    "nombre": "Paneratti Detailing",
-    "ciudad": "León, Gto.",
-    "direccion": "Laurel del Valle 127, Valle de Leon, 37140 León, Gto., México",
-    "telefono": "477 492 9213",
-    "whatsapp": "524774929213",
-    "instagram": null,
-    "rating": 4.6,
-    "reviews_count": 18,
-    "reviewDates": [
-      "Hace 9 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Paneratti+Detailing+Le%C3%B3n%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000016:0x77b65000000016",
-    "template": "mexico",
-    "review_count": 18
-  },
-  {
-    "slug": "spa-executive-car-wash",
-    "nombre": "Spa Executive CAR WASH",
-    "ciudad": "Veracruz, Ver.",
-    "direccion": "Av. Salvador Díaz Mirón 1540, Moderno, 91918 Veracruz, Ver., México",
-    "telefono": "297 230 6957",
-    "whatsapp": "522972306957",
-    "instagram": null,
-    "rating": 4.6,
-    "reviews_count": 22,
-    "reviewDates": [
-      "Hace 6 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Spa+Executive+CAR+WASH+Veracruz%2C+Ver.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000017:0x77b65000000017",
-    "template": "mexico",
-    "review_count": 22
-  },
-  {
-    "slug": "kalilak-autospa",
-    "nombre": "Kalilak Autospa",
-    "ciudad": "Ciudad Juárez, Chih.",
-    "direccion": "Av. Ejército Nacional 6132, Pradera Dorada, 32618 Cd Juárez, Chih., México",
-    "telefono": "65 6123 8111",
-    "whatsapp": "526561238111",
-    "instagram": null,
-    "rating": 4.9,
-    "reviews_count": 7,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Kalilak+Autospa+Ciudad+Ju%C3%A1rez%2C+Chih.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000018:0x77b65000000018",
-    "template": "mexico",
-    "review_count": 7
-  },
-  {
-    "slug": "revolution-detailing-monterrey",
-    "nombre": "Revolution Detailing Monterrey",
-    "ciudad": "Monterrey, N.L.",
-    "direccion": "Av. Eugenio Garza Sada 3820, Más Palomas, 64780 Monterrey, N.L., México",
-    "telefono": "81 1154 2922",
-    "whatsapp": "528111542922",
-    "instagram": null,
-    "rating": 4.9,
-    "reviews_count": 29,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Revolution+Detailing+Monterrey+Monterrey%2C+N.L.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000019:0x77b65000000019",
-    "template": "mexico",
-    "review_count": 29
-  },
-  {
-    "slug": "red-devil-detailing",
-    "nombre": "Red Devil Detailing",
-    "ciudad": "Tepic, Nay.",
-    "direccion": "Av. Insurgentes 1024, Los Llanitos, 63170 Tepic, Nay., México",
-    "telefono": "311 129 4483",
-    "whatsapp": "523111294483",
-    "instagram": null,
-    "rating": 4.5,
-    "reviews_count": 11,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Red+Devil+Detailing+Tepic%2C+Nay.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000020:0x77b65000000020",
-    "template": "mexico",
-    "review_count": 11
-  },
-  {
-    "slug": "franks-auto-spa",
-    "nombre": "Franks Auto Spa",
-    "ciudad": "Ensenada, B.C.",
-    "direccion": "Av. Reforma 1820, Valle Dorado, 22890 Ensenada, B.C., México",
-    "telefono": "646 977 1098",
-    "whatsapp": "526469771098",
-    "instagram": null,
-    "rating": 4.0,
-    "reviews_count": 398,
-    "reviewDates": [
-      "Hace un mes"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Franks+Auto+Spa+Ensenada%2C+B.C.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000021:0x77b65000000021",
-    "template": "mexico",
-    "review_count": 398
-  },
-  {
-    "slug": "pulido-y-encerado-car-city-wash",
-    "nombre": "Pulido y Encerado Car City Wash",
-    "ciudad": "León, Gto.",
-    "direccion": "Bv. Francisco González Bocanegra 4403, San Isidro, 37510 León, Gto., México",
-    "telefono": "477 771 5000",
-    "whatsapp": "524777715000",
-    "instagram": null,
-    "rating": 4.3,
-    "reviews_count": 220,
-    "reviewDates": [
-      "Hace 3 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Pulido+y+Encerado+Car+City+Wash+Le%C3%B3n%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000022:0x77b65000000022",
-    "template": "mexico",
-    "review_count": 220
-  },
-  {
-    "slug": "joe-s-studio-detail",
-    "nombre": "Joe's Studio Detail",
-    "ciudad": "Mexicali, B.C.",
-    "direccion": "Calz. Justo Sierra 1205, Cuauhtémoc Sur, 21200 Mexicali, B.C., México",
-    "telefono": "686 383 9665",
-    "whatsapp": "526863839665",
-    "instagram": null,
-    "rating": 4.7,
-    "reviews_count": 74,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Joe%27s+Studio+Detail+Mexicali%2C+B.C.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000023:0x77b65000000023",
-    "template": "mexico",
-    "review_count": 74
-  },
-  {
-    "slug": "orange-detallado-automotriz",
-    "nombre": "Orange Detallado Automotriz",
-    "ciudad": "Hermosillo, Son.",
-    "direccion": "Blvd. Luis Encinas J. 410, San Benito, 83190 Hermosillo, Son., México",
-    "telefono": "662 276 1864",
-    "whatsapp": "526622761864",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 11,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Orange+Detallado+Automotriz+Hermosillo%2C+Son.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b65000000024:0x77b65000000024",
-    "template": "mexico",
-    "review_count": 11
-  },
-  {
-    "slug": "extreme-car-autodetallado",
-    "nombre": "Extreme Car Autodetallado",
-    "ciudad": "Hermosillo, Son.",
-    "direccion": "Av. Veracruz 145, San Benito, 83190 Hermosillo, Son., México",
-    "telefono": "662 105 0361",
-    "whatsapp": "526621050361",
-    "instagram": null,
-    "rating": 4.4,
-    "reviews_count": 60,
-    "reviewDates": [
-      "Hace 2 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Extreme+Car+Autodetallado+Hermosillo%2C+Son.+Mexico",
-    "pais": "MX",
     "place_id": "0x64b65000000025:0x77b65000000025",
     "template": "mexico",
-    "review_count": 60
-  },
-  {
-    "slug": "autolavado-y-detallado-alpha-car-wash-irapuato",
-    "nombre": "Autolavado y detallado Alpha Car Wash Irapuato",
-    "ciudad": "Irapuato, Gto.",
-    "direccion": "Blvd. Gustavo Díaz Ordaz 1420, Las Reynas, 36660 Irapuato, Gto., México",
-    "telefono": "33 4695 4041",
-    "whatsapp": "523346954041",
-    "instagram": null,
-    "rating": 4.8,
-    "reviews_count": 116,
-    "reviewDates": [
-      "Hace 5 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Autolavado+y+detallado+Alpha+Car+Wash+Irapuato+Irapuato%2C+Gto.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000001:0x77b66000000001",
-    "template": "mexico",
-    "review_count": 116
-  },
-  {
-    "slug": "speed-color-and-detailing",
-    "nombre": "Speed color and Detailing",
-    "ciudad": "San Luis Potosí, S.L.P.",
-    "direccion": "Av. Salvador Nava Martínez 515, Virreyes, 78240 San Luis Potosí, S.L.P., México",
-    "telefono": "444 408 9452",
-    "whatsapp": "524444089452",
-    "instagram": null,
-    "rating": 4.8,
-    "reviews_count": 126,
-    "reviewDates": [
-      "Hace 2 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Speed+color+and+Detailing+San+Luis+Potos%C3%AD%2C+S.L.P.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000002:0x77b66000000002",
-    "template": "mexico",
-    "review_count": 126
-  },
-  {
-    "slug": "estetica-automotriz-orutra",
-    "nombre": "Estética Automotriz Orutra",
-    "ciudad": "San Luis Potosí, S.L.P.",
-    "direccion": "C. 5 de Mayo 1115, San Juan de Guadalupe, 78359 San Luis Potosí, S.L.P., México",
-    "telefono": "444 328 8505",
-    "whatsapp": "524443288505",
-    "instagram": null,
-    "rating": 4.5,
-    "reviews_count": 18,
-    "reviewDates": [
-      "Editado Hace 3 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Est%C3%A9tica+Automotriz+Orutra+San+Luis+Potos%C3%AD%2C+S.L.P.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000003:0x77b66000000003",
-    "template": "mexico",
-    "review_count": 18
-  },
-  {
-    "slug": "autobahn-wash-auto-detallado-y-auto-lavado-a-empresas",
-    "nombre": "Autobahn Wash Auto Detallado Y Auto Lavado a EMPRESAS",
-    "ciudad": "Aguascalientes, Ags.",
-    "direccion": "Av. Aguascalientes Sur 602, Jardines de la Asunción, 20270 Aguascalientes, Ags., México",
-    "telefono": "449 398 8082",
-    "whatsapp": "524493988082",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 14,
-    "reviewDates": [
-      "Hace 3 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Autobahn+Wash+Auto+Detallado+Y+Auto+Lavado+a+EMPRESAS+Aguascalientes%2C+Ags.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000004:0x77b66000000004",
-    "template": "mexico",
-    "review_count": 14
-  },
-  {
-    "slug": "gerza-detallado-automotriz",
-    "nombre": "GERZA Detallado Automotriz",
-    "ciudad": "Aguascalientes, Ags.",
-    "direccion": "Av. Independencia 1805, Trojes de Alonso, 20116 Aguascalientes, Ags., México",
-    "telefono": "449 119 1173",
-    "whatsapp": "524491191173",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 2,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=GERZA+Detallado+Automotriz+Aguascalientes%2C+Ags.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000005:0x77b66000000005",
-    "template": "mexico",
     "review_count": 2
-  },
-  {
-    "slug": "minimal-car-detailing",
-    "nombre": "Minimal Car Detailing",
-    "ciudad": "Santiago de Querétaro, Qro.",
-    "direccion": "Av. Luis Vega y Monroy 800, Plazas del Sol, 76099 Santiago de Querétaro, Qro., México",
-    "telefono": "442 678 6474",
-    "whatsapp": "524426786474",
-    "instagram": null,
-    "rating": 4.6,
-    "reviews_count": 25,
-    "reviewDates": [
-      "Hace 6 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Minimal+Car+Detailing+Santiago+de+Quer%C3%A9taro%2C+Qro.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000006:0x77b66000000006",
-    "template": "mexico",
-    "review_count": 25
-  },
-  {
-    "slug": "detailing-house",
-    "nombre": "DETAILING HOUSE",
-    "ciudad": "Querétaro, Qro.",
-    "direccion": "Blvd. Bernardo Quintana 4100, Álamos 3ra Secc, 76160 Santiago de Querétaro, Qro., México",
-    "telefono": "446 115 3815",
-    "whatsapp": "524461153815",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 27,
-    "reviewDates": [
-      "Hace un mes"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=DETAILING+HOUSE+Quer%C3%A9taro%2C+Qro.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000007:0x77b66000000007",
-    "template": "mexico",
-    "review_count": 27
-  },
-  {
-    "slug": "detallado-automotriz-nano-center-proteckt-ceramico-automotriz",
-    "nombre": "Detallado Automotriz | Nano Center Proteckt | Ceramico automotriz",
-    "ciudad": "Puebla, Pue.",
-    "direccion": "Circuito Juan Pablo II 2716, La Noria, 72410 Puebla, Pue., México",
-    "telefono": "221 414 9508",
-    "whatsapp": "522214149508",
-    "instagram": null,
-    "rating": 4.5,
-    "reviews_count": 24,
-    "reviewDates": [
-      "Hace 6 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detallado+Automotriz+%7C+Nano+Center+Proteckt+%7C+Ceramico+automotriz+Puebla%2C+Pue.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000008:0x77b66000000008",
-    "template": "mexico",
-    "review_count": 24
-  },
-  {
-    "slug": "guher-mx-detailing",
-    "nombre": "Guher.mx Detailing",
-    "ciudad": "Pachuca, Hgo.",
-    "direccion": "Blvd. Valle de San Javier 301, San Javier, 42086 Pachuca de Soto, Hgo., México",
-    "telefono": "771 265 0007",
-    "whatsapp": "527712650007",
-    "instagram": null,
-    "rating": 4.9,
-    "reviews_count": 39,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Guher.mx+Detailing+Pachuca%2C+Hgo.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000009:0x77b66000000009",
-    "template": "mexico",
-    "review_count": 39
-  },
-  {
-    "slug": "dlt-studio-detailing-wrap-pachuca",
-    "nombre": "DLT Studio Detailing & Wrap Pachuca",
-    "ciudad": "Pachuca, Hgo.",
-    "direccion": "Av. Revolución 1105, Periodistas, 42060 Pachuca de Soto, Hgo., México",
-    "telefono": "771 386 3531",
-    "whatsapp": "527713863531",
-    "instagram": null,
-    "rating": 4.7,
-    "reviews_count": 66,
-    "reviewDates": [
-      "Hace 6 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=DLT+Studio+Detailing+%26+Wrap+Pachuca+Pachuca%2C+Hgo.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000010:0x77b66000000010",
-    "template": "mexico",
-    "review_count": 66
-  },
-  {
-    "slug": "elite-detail-detallado-automotriz",
-    "nombre": "Elite Detail Detallado Automotriz",
-    "ciudad": "Metepec, Méx.",
-    "direccion": "Av. Estado de México 168, Santiaguito, 52140 Metepec, Méx., México",
-    "telefono": "722 394 1336",
-    "whatsapp": "527223941336",
-    "instagram": null,
-    "rating": 4.6,
-    "reviews_count": 18,
-    "reviewDates": [
-      "Hace 2 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Elite+Detail+Detallado+Automotriz+Metepec%2C+M%C3%A9x.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000011:0x77b66000000011",
-    "template": "mexico",
-    "review_count": 18
-  },
-  {
-    "slug": "ecospa-detailing-ppf-wrap",
-    "nombre": "ECOSPA Detailing, PPF, Wrap",
-    "ciudad": "Toluca, Méx.",
-    "direccion": "Av. Paseo Tollocan 1205, Santa Ana Tlapaltitlán, 50160 Toluca de Lerdo, Méx., México",
-    "telefono": "722 719 7533",
-    "whatsapp": "527227197533",
-    "instagram": null,
-    "rating": 4.5,
-    "reviews_count": 31,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=ECOSPA+Detailing%2C+PPF%2C+Wrap+Toluca%2C+M%C3%A9x.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000012:0x77b66000000012",
-    "template": "mexico",
-    "review_count": 31
-  },
-  {
-    "slug": "intense-autodetallado",
-    "nombre": "Intense Autodetallado",
-    "ciudad": "Hermosillo, Son.",
-    "direccion": "Blvd. Navarrete 220, Valle Grande, 83205 Hermosillo, Son., México",
-    "telefono": "662 262 0202",
-    "whatsapp": "526622620202",
-    "instagram": null,
-    "rating": 4.4,
-    "reviews_count": 74,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Intense+Autodetallado+Hermosillo%2C+Son.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000013:0x77b66000000013",
-    "template": "mexico",
-    "review_count": 74
-  },
-  {
-    "slug": "car-care-hermosillo",
-    "nombre": "Car Care Hermosillo",
-    "ciudad": "Hermosillo, Son.",
-    "direccion": "Calle Benito Juárez 180, San Benito, 83190 Hermosillo, Son., México",
-    "telefono": "662 137 2905",
-    "whatsapp": "526621372905",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 2,
-    "reviewDates": [
-      "Hace 7 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Car+Care+Hermosillo+Hermosillo%2C+Son.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000014:0x77b66000000014",
-    "template": "mexico",
-    "review_count": 2
-  },
-  {
-    "slug": "platinum-autodetailing",
-    "nombre": "Platinum Autodetailing",
-    "ciudad": "Ensenada, B.C.",
-    "direccion": "Av. Adolfo López Mateos 1420, Playa Ensenada, 22880 Ensenada, B.C., México",
-    "telefono": "646 183 7729",
-    "whatsapp": "526461837729",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 8,
-    "reviewDates": [
-      "2 semanas atrás"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Platinum+Autodetailing+Ensenada%2C+B.C.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000015:0x77b66000000015",
-    "template": "mexico",
-    "review_count": 8
-  },
-  {
-    "slug": "smart-detailing-company-premium-detailing-center",
-    "nombre": "///SMART DETAILING COMPANY. PREMIUM DETAILING CENTER.",
-    "ciudad": "Culiacán, Sin.",
-    "direccion": "República Dominicana 2201, Humaya, 80020 Culiacán Rosales, Sin., México",
-    "telefono": "667 101 0082",
-    "whatsapp": "526671010082",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 37,
-    "reviewDates": [
-      "3 semanas atrás"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=%2F%2F%2FSMART+DETAILING+COMPANY.+PREMIUM+DETAILING+CENTER.+Culiac%C3%A1n%2C+Sin.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000016:0x77b66000000016",
-    "template": "mexico",
-    "review_count": 37
-  },
-  {
-    "slug": "la-magia-del-detalle-pulido-automotriz-profesional-a-domicilio",
-    "nombre": "La Magia Del Detalle - ( Pulido Automotriz Profesional A Domicilio)",
-    "ciudad": "Chihuahua, Chih.",
-    "direccion": "31310, Col. Magisterial, 31310 Chihuahua, Chih., México",
-    "telefono": "614 841 7344",
-    "whatsapp": "526148417344",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 19,
-    "reviewDates": [
-      "3 semanas atrás"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=La+Magia+Del+Detalle+-+%28+Pulido+Automotriz+Profesional+A+Domicilio%29+Chihuahua%2C+Chih.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000017:0x77b66000000017",
-    "template": "mexico",
-    "review_count": 19
-  },
-  {
-    "slug": "estetica-automotriz-chihuahua",
-    "nombre": "Estética Automotriz",
-    "ciudad": "Chihuahua, Chih.",
-    "direccion": "C. Atenas 2407, Mirador, Campestre-Lomas, 31205 Chihuahua, Chih., México",
-    "telefono": "614 416 2911",
-    "whatsapp": "526144162911",
-    "instagram": null,
-    "rating": 4.8,
-    "reviews_count": 14,
-    "reviewDates": [
-      "Hace un año"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Est%C3%A9tica+Automotriz+Chihuahua%2C+Chih.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000018:0x77b66000000018",
-    "template": "mexico",
-    "review_count": 14
-  },
-  {
-    "slug": "detailing-date-servicio-de-detallado-automotriz-movil-especialistas-en-interiores",
-    "nombre": "Detailing Date - servicio de detallado automotriz Móvil Especialistas en interiores",
-    "ciudad": "Ciudad Juárez, Chih.",
-    "direccion": "Día, Del Caminero 415, El Fortín, 32598 Juárez, Chih., México",
-    "telefono": "656 426 7950",
-    "whatsapp": "526564267950",
-    "instagram": null,
-    "rating": 4.8,
-    "reviews_count": 17,
-    "reviewDates": [
-      "2 semanas atrás"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detailing+Date+-+servicio+de+detallado+automotriz+M%C3%B3vil+Especialistas+en+interiores+Ciudad+Ju%C3%A1rez%2C+Chih.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000019:0x77b66000000019",
-    "template": "mexico",
-    "review_count": 17
-  },
-  {
-    "slug": "detallado-automotriz-j-j",
-    "nombre": "Detallado Automotriz J.J.",
-    "ciudad": "Guadalupe, N.L.",
-    "direccion": "2a. Calle 214, Miguel Alemán, 66470 Nuevo León, N.L., México",
-    "telefono": "81 1565 4232",
-    "whatsapp": "528115654232",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 12,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detallado+Automotriz+J.J.+Guadalupe%2C+N.L.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000020:0x77b66000000020",
-    "template": "mexico",
-    "review_count": 12
-  },
-  {
-    "slug": "auto-detailing-cumbres",
-    "nombre": "Auto Detailing Cumbres",
-    "ciudad": "Monterrey, N.L.",
-    "direccion": "Lomas del Oeste 300, Las Lomas Sector Bosques, 66024 Mitras Poniente, N.L., México",
-    "telefono": "81 1239 2789",
-    "whatsapp": "528112392789",
-    "instagram": null,
-    "rating": 4.3,
-    "reviews_count": 6,
-    "reviewDates": [
-      "Hace 2 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Auto+Detailing+Cumbres+Monterrey%2C+N.L.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000021:0x77b66000000021",
-    "template": "mexico",
-    "review_count": 6
-  },
-  {
-    "slug": "pro-detailing-car-care",
-    "nombre": "PRO DETAILING CAR CARE",
-    "ciudad": "Zapopan, Jal.",
-    "direccion": "Calz Federalistas 1529, Girasoles Elite, Girasoles Acueducto, 45138 Zapopan, Jal., México",
-    "telefono": "33 1213 7910",
-    "whatsapp": "523312137910",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 169,
-    "reviewDates": [
-      "Hace 8 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=PRO+DETAILING+CAR+CARE+Zapopan%2C+Jal.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000022:0x77b66000000022",
-    "template": "mexico",
-    "review_count": 169
-  },
-  {
-    "slug": "nano-garage-autolavado-y-detallado-automotriz-av-patria",
-    "nombre": "Nano Garage Autolavado y Detallado Automotriz Av. Patria",
-    "ciudad": "Zapopan, Jal.",
-    "direccion": "Av. Patria 1362, Universitaria, 45110 Zapopan, Jal., México",
-    "telefono": "33 3254 8042",
-    "whatsapp": "523332548042",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 34,
-    "reviewDates": [
-      "Hace 4 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Nano+Garage+Autolavado+y+Detallado+Automotriz+Av.+Patria+Zapopan%2C+Jal.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000023:0x77b66000000023",
-    "template": "mexico",
-    "review_count": 34
-  },
-  {
-    "slug": "detail-eleve",
-    "nombre": "Detail eleve",
-    "ciudad": "Zapopan, Jal.",
-    "direccion": "45177, Lagos del Country, 45177 Zapopan, Jal., México",
-    "telefono": "33 1991 1353",
-    "whatsapp": "523319911353",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 12,
-    "reviewDates": [
-      "Hace 2 meses"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Detail+eleve+Zapopan%2C+Jal.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000024:0x77b66000000024",
-    "template": "mexico",
-    "review_count": 12
-  },
-  {
-    "slug": "nano-garage-autolavado-y-detallado-automotriz-granja-central",
-    "nombre": "Nano Garage Autolavado y Detallado Automotriz Granja Central",
-    "ciudad": "Zapopan, Jal.",
-    "direccion": "Calz. Central 1250-Local 13–15, Granja, 45010 Zapopan, Jal., México",
-    "telefono": "33 1980 6533",
-    "whatsapp": "523319806533",
-    "instagram": null,
-    "rating": 5.0,
-    "reviews_count": 12,
-    "reviewDates": [
-      "3 semanas atrás"
-    ],
-    "fotos": [],
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=Nano+Garage+Autolavado+y+Detallado+Automotriz+Granja+Central+Zapopan%2C+Jal.+Mexico",
-    "pais": "MX",
-    "place_id": "0x64b66000000025:0x77b66000000025",
-    "template": "mexico",
-    "review_count": 12
   }
 ]
