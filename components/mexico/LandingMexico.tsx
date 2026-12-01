@@ -313,11 +313,13 @@ export default function LandingMexico({ biz }: { biz: Business }) {
               {isTheZone && (
                 <a href="#cotizador" className="text-sky-400 font-bold hover:text-sky-300 transition-colors flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
-                  Tarifas & Cotizador
+                  Cotizador
                 </a>
               )}
-              <a href="#servicios" className="hover:text-white transition-colors">{isPlatinum || isTheZone ? "Resultados" : "Servicios"}</a>
-              <a href="#garantia" className="hover:text-white transition-colors">Compromiso</a>
+              <a href="#servicios" className="hover:text-white transition-colors">{isPlatinum ? "Resultados" : "Servicios"}</a>
+              {!isTheZone && (
+                <a href="#garantia" className="hover:text-white transition-colors">Compromiso</a>
+              )}
               <a href="#nosotros" className="hover:text-white transition-colors">Nosotros</a>
               <a href="#ubicacion" className="hover:text-white transition-colors">Ubicación</a>
             </div>
@@ -340,7 +342,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                 href="#cotizador"
                 className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 text-white hover:brightness-110 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_2px_14px_rgba(0,102,255,0.45)] active:scale-95 shrink-0"
               >
-                <span>Cotizar Servicios</span>
+                <span>Cotiza tu Servicio</span>
               </a>
             ) : (
               <a
@@ -525,16 +527,16 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                 <>
                   <a
                     href="#cotizador"
-                    className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 min-h-[44px] rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 hover:brightness-110 text-white active:scale-95 transition-all flex items-center justify-center gap-2 shadow-[0_4px_25px_rgba(0,102,255,0.5)] hover:scale-105 cursor-pointer"
+                    className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 min-h-[44px] rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 hover:brightness-110 text-white active:scale-95 transition-all flex items-center justify-center gap-2 shadow-[0_4px_25px_rgba(0,102,255,0.5)] cursor-pointer"
                   >
                     <LuSparkles className="size-4 text-sky-100" />
-                    <span>Ver Tarifas & Cotizador</span>
+                    <span>Cotiza tu Servicio</span>
                   </a>
                   <a
                     href="#servicios"
                     className="btn-outline-thezone group flex-1 sm:flex-initial px-5 sm:px-8 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 flex items-center justify-center whitespace-nowrap"
                   >
-                    <span>Resultados Reales</span>
+                    <span>Ver Servicios</span>
                   </a>
                 </>
               ) : (
@@ -575,6 +577,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
       </section>
 
       {/* 3. PROBLEMA VS SOLUCIÓN */}
+      {!isTheZone && (
       <section className="relative px-5 sm:px-8 py-20" style={{ background: "#101010" }}>
         <SectionDivider edge="top" />
         <div className="max-w-3xl mx-auto text-center">
@@ -614,6 +617,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
         )}
         <SectionDivider edge="bottom" shape="asymmetric" />
       </section>
+      )}
 
       {biz.slug === "platinum-detallado-automotriz-a-domicilio" && (
         <CotizadorPlatinum biz={biz} onCotizacionChange={setHasCotizacionActiva} />
@@ -643,10 +647,10 @@ export default function LandingMexico({ biz }: { biz: Business }) {
         <div className="relative z-10 max-w-7xl mx-auto">
           <div className="text-center mb-14 max-w-2xl mx-auto">
             <span className={`${badgeClass} mb-5`}>
-              {isPlatinum || isTheZone ? "Resultados Reales" : "Nuestros servicios"}
+              {isPlatinum ? "Resultados Reales" : "Nuestros servicios"}
             </span>
             <h2 className={`text-3xl md:text-5xl font-medium ${isTheZone ? "text-thezone" : "text-gold"} mb-4`}>
-              {isPlatinum ? "Transformaciones Reales en Querétaro" : isTheZone ? `Resultados Reales en ${biz.ciudad}` : isShalom ? `Servicios Profesionales en ${biz.ciudad}` : `Servicios & Tarifas en ${biz.ciudad}`}
+              {isPlatinum ? "Transformaciones Reales en Querétaro" : isTheZone ? `Nuestros Servicios en ${biz.ciudad}` : isShalom ? `Servicios Profesionales en ${biz.ciudad}` : `Servicios & Tarifas en ${biz.ciudad}`}
             </h2>
             <p className="text-slate-400">
               {isPlatinum
@@ -726,7 +730,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                         <h3 className="font-bold text-lg text-white leading-tight" style={{ textTransform: "none", fontFamily: "inherit" }}>
                           {s.nombre}
                         </h3>
-                        {(s.proteccion?.toLowerCase().includes("garantía por escrito") || s.nombre.toLowerCase().includes("ppf") || s.nombre.toLowerCase().includes("polarizado")) && (
+                        {!isTheZone && (s.proteccion?.toLowerCase().includes("garantía por escrito") || s.nombre.toLowerCase().includes("ppf") || s.nombre.toLowerCase().includes("polarizado")) && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/15 border border-amber-400/40 text-amber-300 shrink-0 shadow-sm">
                             <HiShieldCheck className="size-3 text-amber-400 shrink-0" />
                             <span>Garantía por Escrito</span>
@@ -888,6 +892,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
 
 
       {/* 6. GARANTÍA & COMPROMISO */}
+      {!isTheZone && (
       <section id="garantia" className="relative px-5 sm:px-8 pt-24 pb-32 sm:pb-36" style={{ background: "#101010" }}>
         <SectionDivider edge="top" shape="asymmetric" mirror />
         <SectionDivider edge="bottom" />
@@ -939,6 +944,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
           </div>
         </div>
       </section>
+      )}
 
       {/* 7. UBICACIÓN & CONTACTO */}
       <section id="ubicacion" className="px-5 sm:px-8 py-24 bg-black">

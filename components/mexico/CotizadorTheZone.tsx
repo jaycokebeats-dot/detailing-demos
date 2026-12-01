@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { FaCarSide, FaTruckPickup, FaWhatsapp } from "react-icons/fa6";
 import {
   LuSparkles,
@@ -12,6 +12,8 @@ import {
   LuDroplets,
   LuWrench,
   LuSparkle,
+  LuChevronUp,
+  LuChevronDown,
 } from "react-icons/lu";
 import type { Business } from "@/data/business-helpers";
 
@@ -227,6 +229,9 @@ export default function CotizadorTheZone({
   const [categoriaActiva, setCategoriaActiva] = useState<CategoriaTheZoneId>("lavado");
   const [itemsSeleccionados, setItemsSeleccionados] = useState<ItemCotizado[]>([]);
   const [ceramicoDuracionId, setCeramicoDuracionId] = useState<string>("ceramico-2"); // Default 2 Años
+  const [isResumenVisible, setIsResumenVisible] = useState(false);
+  const [detalleFlotanteAbierto, setDetalleFlotanteAbierto] = useState(false);
+  const resumenRef = useRef<HTMLDivElement>(null);
 
   const vehiculoActual = useMemo(
     () => TIPOS_VEHICULO_THEZONE.find((v) => v.id === vehiculoId) || TIPOS_VEHICULO_THEZONE[0],
@@ -244,6 +249,22 @@ export default function CotizadorTheZone({
     return () => window.removeEventListener("thezone:set-categoria", handler);
   }, []);
 
+  useEffect(() => {
+    if (itemsSeleccionados.length === 0) {
+      setDetalleFlotanteAbierto(false);
+      setIsResumenVisible(false);
+      return;
+    }
+    const el = resumenRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsResumenVisible(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [itemsSeleccionados.length]);
+
   // Al cambiar vehículo: actualiza precios del carrito y hace scroll suave al paso 2
   const handleCambiarVehiculo = (nuevoId: VehiculoTheZoneId) => {
     setVehiculoId(nuevoId);
@@ -254,7 +275,9 @@ export default function CotizadorTheZone({
           return p ? { ...item, precio: p.precios[nuevoId] } : item;
         }
         if (item.categoria === "ceramico") {
-          const d = DURACIONES_CERAMICO.find((dur) => dur.id === item.id);
+          const d = DURACIONES_CERAMICO.find(
+            (dur) => dur.id === item.id || `ceramico-${dur.id}` === item.id
+          );
           return d ? { ...item, precio: d.precios[nuevoId] } : item;
         }
         if (item.categoria === "interiores") {
@@ -320,6 +343,10 @@ export default function CotizadorTheZone({
     return itemsSeleccionados.reduce((acc, item) => acc + (item.precio || 0), 0);
   }, [itemsSeleccionados]);
 
+  const tieneBajoCotizacion = useMemo(() => {
+    return itemsSeleccionados.some((item) => item.precio === null);
+  }, [itemsSeleccionados]);
+
   // Mensaje para WhatsApp con el resumen de la selección
   const generarMensajeWhatsApp = () => {
     if (itemsSeleccionados.length === 0) {
@@ -335,7 +362,14 @@ export default function CotizadorTheZone({
       )
       .join("\n");
 
-    return `¡Hola Miguel! Armé una cotización en la página web de The Zone para mi vehículo (${vehiculoActual.label} - ${vehiculoActual.sublabel}):\n\n${itemsTexto}\n\nTotal estimado: $${totalCotizado.toLocaleString()} MXN\n\n¿Cuándo tienen disponibilidad para agendar una cita?`;
+    const lineaTotal =
+      totalCotizado > 0 && tieneBajoCotizacion
+        ? `Total estimado: $${totalCotizado.toLocaleString()} MXN (+ servicios bajo cotización)`
+        : totalCotizado > 0
+          ? `Total estimado: $${totalCotizado.toLocaleString()} MXN`
+          : `Total estimado: A confirmar valoración`;
+
+    return `¡Hola Miguel! Armé una cotización en la página web de The Zone para mi vehículo (${vehiculoActual.label} - ${vehiculoActual.sublabel}):\n\n${itemsTexto}\n\n${lineaTotal}\n\n¿Cuándo tienen disponibilidad para agendar una cita?`;
   };
 
   const waUrl = `https://wa.me/${biz.whatsapp || "524442346440"}?text=${encodeURIComponent(
@@ -348,6 +382,7 @@ export default function CotizadorTheZone({
   };
 
   return (
+    <>
     <section id="cotizador" className="relative px-4 sm:px-6 lg:px-8 py-20 bg-[#080c14] border-t border-sky-500/20 text-white overflow-hidden scroll-mt-20">
       {/* Fondo ambiental con gradiente The Zone */}
       <div
@@ -419,30 +454,38 @@ export default function CotizadorTheZone({
           </div>
         </div>
 
-        {/* 2. PESTAÑAS DE CATEGORÍAS (EN EL ORDEN PEDIDO, SIN SCROLLBAR MOLESTA EN PC) */}
+        {/* 2. PESTAÑAS DE CATEGORÍAS (BOTONES GRANDES Y TEXTO COMPLETO EN CELULAR Y PC) */}
         <div id="paso-2-servicios" className="space-y-3 pt-2 scroll-mt-24">
           <div className="flex items-center justify-between text-xs text-slate-300 font-medium px-1">
             <span className="uppercase tracking-wider text-slate-400 font-bold">Paso 2: Explora las áreas de servicio</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             {CATEGORIAS_THEZONE.map((cat) => {
               const active = cat.id === categoriaActiva;
               const Icon = cat.Icono;
+              const countEnCat = itemsSeleccionados.filter((i) => i.categoria === cat.id).length;
 
               return (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoriaActiva(cat.id)}
-                  className={`w-full flex items-center justify-center gap-2 px-3 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition-colors duration-150 cursor-pointer text-center ${
+                  className={`w-full flex items-center justify-between lg:justify-center gap-2.5 px-4 lg:px-3 py-3.5 lg:py-3 rounded-2xl text-sm lg:text-xs font-bold uppercase tracking-wide transition-colors duration-150 cursor-pointer text-left lg:text-center ${
                     active
                       ? "btn-thezone text-white shadow-[0_0_20px_rgba(0,102,255,0.45)] border border-sky-300/40"
-                      : "bg-[#0d131f] hover:bg-[#131d2e] text-slate-300 hover:text-white border border-white/10 hover:border-white/20"
+                      : "bg-[#0d131f] hover:bg-[#131d2e] text-slate-200 hover:text-white border border-white/10 hover:border-white/20"
                   }`}
                 >
-                  <Icon className="size-4 shrink-0" />
-                  <span className="truncate">{cat.label}</span>
+                  <span className="flex items-center gap-2.5 lg:justify-center">
+                    <Icon className="size-4 shrink-0" />
+                    <span className="leading-snug">{cat.label}</span>
+                  </span>
+                  {countEnCat > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-400 text-black shrink-0">
+                      {countEnCat}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -1029,42 +1072,93 @@ export default function CotizadorTheZone({
           )}
         </div>
 
-        {/* 4. BARRA DE COTIZACIÓN FLOTANTE / INFERIOR */}
+        {/* 4. RESUMEN DETALLADO DE COTIZACIÓN (VISIBLE AL FINAL DEL COTIZADOR) */}
         {itemsSeleccionados.length > 0 && (
-          <div className="sticky bottom-4 z-40 bg-[#0a0f1d]/95 backdrop-blur-xl border border-sky-400/50 rounded-2xl p-4 shadow-[0_10px_35px_rgba(0,102,255,0.4)] flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shrink-0">
-                <LuSparkles className="size-5" />
+          <div
+            ref={resumenRef}
+            className="bg-[#0a0f1d] border border-sky-400/50 rounded-3xl p-5 sm:p-6 shadow-[0_10px_35px_rgba(0,102,255,0.3)] space-y-4 scroll-mt-24"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shrink-0">
+                  <LuSparkles className="size-5" />
+                </div>
+                <div>
+                  <p className="text-xs text-sky-300 font-bold uppercase tracking-wider">
+                    Tu Cotización · {vehiculoActual.label} ({itemsSeleccionados.length}{" "}
+                    {itemsSeleccionados.length === 1 ? "servicio" : "servicios"})
+                  </p>
+                  <p className="text-xl sm:text-2xl font-black text-white">
+                    {totalCotizado > 0 ? (
+                      <>
+                        Total estimado:{" "}
+                        <span className="text-thezone">${totalCotizado.toLocaleString()} MXN</span>
+                        {tieneBajoCotizacion && (
+                          <span className="text-xs font-semibold text-slate-400 ml-1.5">
+                            + a cotizar
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-thezone">Bajo cotización</span>
+                    )}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-sky-300 font-bold uppercase tracking-wider">
-                  Tu Cotización para {vehiculoActual.label} ({itemsSeleccionados.length}{" "}
-                  {itemsSeleccionados.length === 1 ? "servicio" : "servicios"})
-                </p>
-                <p className="text-xl sm:text-2xl font-black text-white">
-                  Total estimado: <span className="text-thezone">${totalCotizado.toLocaleString()} MXN</span>
-                </p>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={clearSelection}
-                className="px-3 py-2.5 rounded-xl text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1 cursor-pointer"
-                title="Limpiar selección"
+                className="self-start sm:self-center px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+                title="Vaciar cotización"
               >
                 <LuTrash2 className="size-4" />
-                <span className="hidden sm:inline">Limpiar</span>
+                <span>Vaciar lista</span>
               </button>
+            </div>
+
+            {/* Lista de ítems cargados con botón individual para quitar */}
+            <div className="space-y-2">
+              {itemsSeleccionados.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#0f172a]/80 border border-white/10"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-white leading-snug">
+                      {item.nombre}
+                      {item.variante ? (
+                        <span className="text-sky-300 font-semibold"> ({item.variante})</span>
+                      ) : null}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="text-xs sm:text-sm font-extrabold text-sky-400">
+                      {item.precio !== null ? `$${item.precio.toLocaleString()} MXN` : "Bajo cotización"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/35 text-rose-300 hover:text-white transition-colors cursor-pointer"
+                      title="Quitar servicio"
+                      aria-label={`Quitar ${item.nombre}`}
+                    >
+                      <LuTrash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-1 flex justify-end">
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-thezone flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wider"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_4px_20px_rgba(16,185,129,0.35)] transition-colors"
               >
-                <FaWhatsapp className="size-4" />
-                Agendar por WhatsApp
+                <FaWhatsapp className="size-5" />
+                <span>Agendar Cita por WhatsApp</span>
               </a>
             </div>
           </div>
@@ -1095,5 +1189,120 @@ export default function CotizadorTheZone({
         </div>
       </div>
     </section>
+
+    {/* BARRA FLOTANTE FIJA INFERIOR (ESTILO PLATINUM - SIEMPRE VISIBLE AL CARGAR SERVICIOS) */}
+    {itemsSeleccionados.length > 0 && (
+      <aside
+        aria-label="Resumen flotante de cotización"
+        style={{ willChange: "transform, opacity" }}
+        className={`fixed bottom-0 left-0 right-0 z-50 transition-[transform,opacity] duration-300 ease-out ${
+          isResumenVisible
+            ? "translate-y-full opacity-0 pointer-events-none"
+            : "translate-y-0 opacity-100"
+        }`}
+      >
+        {/* Desplegable rápido de servicios cargados dentro del flotante */}
+        {detalleFlotanteAbierto && (
+          <div className="bg-[#090e1a]/98 backdrop-blur-md border-t border-sky-400/30 px-4 py-3 max-h-[45vh] overflow-y-auto shadow-[0_-10px_30px_rgba(0,0,0,0.75)]">
+            <div className="max-w-5xl mx-auto space-y-2">
+              <div className="flex items-center justify-between pb-1 border-b border-white/10">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                  Servicios en tu cotización ({vehiculoActual.label})
+                </span>
+                <button
+                  type="button"
+                  onClick={clearSelection}
+                  className="text-[11px] font-bold text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                >
+                  <LuTrash2 className="size-3.5" />
+                  <span>Vaciar todo</span>
+                </button>
+              </div>
+              {itemsSeleccionados.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 py-1.5 text-xs border-b border-white/5 last:border-b-0"
+                >
+                  <span className="text-white font-semibold truncate">
+                    {item.nombre}
+                    {item.variante ? ` (${item.variante})` : ""}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-sky-400 font-bold">
+                      {item.precio !== null ? `$${item.precio.toLocaleString()} MXN` : "A cotizar"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 hover:text-white cursor-pointer"
+                      title="Quitar servicio"
+                      aria-label={`Quitar ${item.nombre}`}
+                    >
+                      <LuTrash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Barra principal fija inferior */}
+        <div className="bg-[#080d18] sm:bg-[#080d18]/95 sm:backdrop-blur-md border-t border-sky-400/40 shadow-[0_-10px_35px_rgba(0,102,255,0.28)] px-4 py-3 sm:py-3.5 transform-gpu">
+          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            {/* Info, Total y toggle para ver lo cargado */}
+            <button
+              type="button"
+              onClick={() => setDetalleFlotanteAbierto((prev) => !prev)}
+              className="cursor-pointer group flex flex-col justify-center min-w-0 text-left"
+            >
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                {totalCotizado > 0 ? (
+                  <>
+                    <span className="text-lg sm:text-2xl font-black text-white tracking-tight">
+                      ${totalCotizado.toLocaleString("es-MX")}
+                    </span>
+                    <span className="text-xs font-bold text-sky-400">
+                      MXN{tieneBajoCotizacion ? " + a cotizar" : ""}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-base sm:text-xl font-black text-sky-400 tracking-tight">
+                    Bajo cotización
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-300 truncate">
+                <span className="font-semibold text-white">
+                  {itemsSeleccionados.length} servicio{itemsSeleccionados.length > 1 ? "s" : ""}
+                </span>
+                <span>·</span>
+                <span>{vehiculoActual.label}</span>
+                <span className="inline-flex items-center gap-0.5 text-sky-400 font-semibold ml-0.5">
+                  <span>{detalleFlotanteAbierto ? "Ocultar" : "Ver detalle"}</span>
+                  {detalleFlotanteAbierto ? (
+                    <LuChevronDown className="size-3.5" />
+                  ) : (
+                    <LuChevronUp className="size-3.5" />
+                  )}
+                </span>
+              </div>
+            </button>
+
+            {/* Botón CTA a WhatsApp */}
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black font-extrabold text-xs sm:text-sm tracking-wide shadow-[0_4px_20px_rgba(16,185,129,0.35)] transition-colors cursor-pointer"
+            >
+              <FaWhatsapp className="text-base sm:text-lg" />
+              <span>Agendar Cita</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    )}
+    </>
   );
 }
