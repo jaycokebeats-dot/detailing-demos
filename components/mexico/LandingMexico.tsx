@@ -11,7 +11,7 @@ import PpfColorVisualizer from "@/components/PpfColorVisualizer";
 import CotizadorPlatinum from "./CotizadorPlatinum";
 import CotizadorShalom from "./CotizadorShalom";
 import CotizadorTheZone from "./CotizadorTheZone";
-import { LuSparkles } from "react-icons/lu";
+import { LuSparkles, LuWrench, LuDisc, LuGauge, LuSettings } from "react-icons/lu";
 
 // Servicios estándar para México con precios de referencia en Pesos Mexicanos ($ MXN) y modismos de México
 export const SERVICIOS_MEXICO: ServiceItem[] = [
@@ -280,6 +280,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
     biz.slug === "shalom-detailing" ||
     Boolean(biz.nombre && biz.nombre.toLowerCase().includes("shalom"));
   const [hasCotizacionActiva, setHasCotizacionActiva] = useState(false);
+  const [tonoTheZone, setTonoTheZone] = useState<string>("35%");
 
   const badgeClass = isTheZone ? "section-badge-thezone" : "section-badge";
 
@@ -385,6 +386,9 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                 </a>
               )}
               <a href="#servicios" className="hover:text-white transition-colors">{isPlatinum ? "Resultados" : "Servicios"}</a>
+              {isTheZone && (
+                <a href="#mecanica" className="hover:text-white transition-colors">Mecánica</a>
+              )}
               {!isTheZone && (
                 <a href="#garantia" className="hover:text-white transition-colors">Compromiso</a>
               )}
@@ -838,6 +842,52 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                           <span className="font-semibold text-slate-300">Detalles:</span> {s.ideal_si}
                         </p>
                       )}
+
+                      {isTheZone &&
+                        (s.nombre.toLowerCase().includes("película") ||
+                          s.nombre.toLowerCase().includes("pelicula") ||
+                          s.nombre.toLowerCase().includes("polarizado")) && (
+                          <div className="pt-2.5 mt-2 border-t border-white/10 space-y-2">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="font-semibold text-sky-300 uppercase tracking-wider">
+                                Tonalidades de Película:
+                              </span>
+                              <span className="text-slate-400">Elegida: <strong className="text-white">{tonoTheZone}</strong></span>
+                            </div>
+                            <div className="grid grid-cols-5 gap-1.5">
+                              {[
+                                { pct: "70%", bg: "rgba(56,189,248,0.18)" },
+                                { pct: "50%", bg: "rgba(30,64,175,0.40)" },
+                                { pct: "35%", bg: "rgba(15,23,42,0.65)" },
+                                { pct: "20%", bg: "rgba(9,13,22,0.85)" },
+                                { pct: "5%", bg: "rgba(2,4,8,0.98)" },
+                              ].map((t) => {
+                                const active = tonoTheZone === t.pct;
+                                return (
+                                  <button
+                                    key={t.pct}
+                                    type="button"
+                                    onClick={() => setTonoTheZone(t.pct)}
+                                    className={`py-1.5 px-1 rounded-lg text-[11px] font-bold border flex flex-col items-center gap-1 transition-colors cursor-pointer ${
+                                      active
+                                        ? "border-sky-400 bg-sky-500/20 text-white shadow-[0_0_10px_rgba(56,189,248,0.35)]"
+                                        : "border-white/10 bg-[#0d131f] text-slate-300 hover:border-sky-500/40"
+                                    }`}
+                                  >
+                                    <span
+                                      className="w-3.5 h-3.5 rounded-full border border-white/30 block"
+                                      style={{ background: t.bg }}
+                                    />
+                                    <span>{t.pct}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="text-[10px] text-slate-400">
+                              70% más claro · 5% más oscuro (privacidad máxima).
+                            </p>
+                          </div>
+                        )}
                     </div>
 
                     {biz.slug === "platinum-detallado-automotriz-a-domicilio" ? (
@@ -983,6 +1033,116 @@ export default function LandingMexico({ biz }: { biz: Business }) {
       </section>
 
 
+
+      {/* 5. SECCIÓN DE MECÁNICA & MANTENIMIENTO (EXCLUSIVA PARA THE ZONE) */}
+      {isTheZone && (
+        <section id="mecanica" className="relative px-5 sm:px-8 py-20 bg-[#080c14] border-t border-sky-500/20 overflow-hidden scroll-mt-20">
+          <div
+            className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[550px] h-[400px] rounded-full pointer-events-none blur-[130px] opacity-20"
+            style={{ background: "radial-gradient(circle, #0066ff 0%, #00d0ff 45%, transparent 75%)" }}
+          />
+          <div className="relative z-10 max-w-6xl mx-auto">
+            <div className="text-center mb-12 max-w-2xl mx-auto">
+              <span className="section-badge-thezone mb-4 inline-flex items-center gap-1.5">
+                <LuWrench className="size-3.5 text-sky-400" />
+                <span>Taller Mecánico</span>
+              </span>
+              <h2 className="text-3xl md:text-5xl font-medium text-thezone mb-3">
+                Mecánica & Mantenimiento
+              </h2>
+              <p className="text-slate-300 text-sm sm:text-base font-medium">
+                Cuidamos tu auto por dentro y por fuera
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                {
+                  titulo: "Afinación y Mantenimiento",
+                  Icono: LuGauge,
+                  items: [
+                    "Afinaciones",
+                    "Cambios de aceite",
+                    "Filtros y bujías",
+                    "Revisión general",
+                  ],
+                },
+                {
+                  titulo: "Suspensión",
+                  Icono: LuSettings,
+                  items: [
+                    "Amortiguadores",
+                    "Bujes",
+                    "Terminales",
+                    "Barra estabilizadora",
+                  ],
+                },
+                {
+                  titulo: "Frenos",
+                  Icono: LuDisc,
+                  items: [
+                    "Balatas",
+                    "Tambor",
+                    "Disco",
+                  ],
+                },
+                {
+                  titulo: "Otros Servicios",
+                  Icono: LuWrench,
+                  items: [
+                    "Cambio de bandas y poleas",
+                    "Cambio de bobinas",
+                    "Marchas",
+                    "Alternador",
+                    "Empaques de tapa de punterías",
+                  ],
+                },
+              ].map((bloque) => {
+                const Icono = bloque.Icono;
+                const msgMecanica = `¡Hola! Vi la sección de Mecánica en la web de ${biz.nombre} y me gustaría cotizar un servicio de ${bloque.titulo}.`;
+                return (
+                  <div
+                    key={bloque.titulo}
+                    className="rounded-[24px] p-6 sm:p-7 border border-sky-500/25 hover:border-sky-400/60 bg-[#0b101b]/95 shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-between transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-center gap-3 pb-4 mb-4 border-b border-white/10">
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600/25 to-sky-400/15 border border-sky-400/35 flex items-center justify-center shrink-0">
+                          <Icono className="size-5 text-sky-400" />
+                        </div>
+                        <h3 className="text-lg sm:text-xl font-extrabold text-white uppercase tracking-wide" style={{ fontFamily: "inherit" }}>
+                          {bloque.titulo}
+                        </h3>
+                      </div>
+
+                      <ul className="space-y-2.5 text-sm text-slate-200">
+                        {bloque.items.map((item) => (
+                          <li key={item} className="flex items-center gap-2.5">
+                            <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0 shadow-[0_0_8px_rgba(56,189,248,0.8)]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="pt-6">
+                      <a
+                        href={waHref(biz, msgMecanica)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-outline-thezone w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-wider"
+                      >
+                        <FaWhatsapp className="size-4 text-sky-400" />
+                        <span>Cotizar {bloque.titulo}</span>
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 6. GARANTÍA & COMPROMISO */}
       {!isTheZone && (
