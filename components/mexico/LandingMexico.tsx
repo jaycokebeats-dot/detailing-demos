@@ -522,8 +522,8 @@ export default function LandingMexico({ biz }: { biz: Business }) {
               <span>{isPlatinum ? "Agenda tu cita" : "Citas disponibles esta semana"}</span>
             </div>
 
-            <h1 className={`${
-              isTheZone || isPlatinum
+            <h1 className={isTheZone ? "sr-only" : `${
+              isPlatinum
                   ? "text-[20px] sm:text-[26px] md:text-[30px] font-bold"
                   : isShalom
                     ? "text-[20px] xs:text-[23px] sm:text-[27px] md:text-[31px] font-normal leading-snug sm:leading-snug"
@@ -531,9 +531,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
             } tracking-tight text-balance`}>
               {isTheZone ? (
                 <>
-                  Estética y Detallado Automotriz en San Luis Potosí.
-                  <br />
-                  <span className="text-thezone">Protección y Brillo de Nivel Premium.</span>
+                  Estética y Detallado Automotriz y Mecánica en San Luis Potosí.
                 </>
               ) : isPlatinum ? (
                 <>
@@ -575,20 +573,26 @@ export default function LandingMexico({ biz }: { biz: Business }) {
               )}
             </h1>
 
-            <p className={`${
-              isTheZone || isPlatinum
-                  ? "text-xs sm:text-sm max-w-xl line-clamp-2 sm:line-clamp-none text-slate-300 font-light leading-relaxed mx-auto text-pretty"
-                  : isShalom
-                    ? "text-xs sm:text-sm md:text-base max-w-xl text-slate-300 font-light leading-relaxed mx-auto text-pretty"
-                    : "text-xs sm:text-sm md:text-[15px] max-w-xl text-slate-300/90 font-light leading-relaxed mx-auto text-pretty"
-            }`}>
-              {isWrap
-                ? (biz.hero_subtitulo || `Cambio de color, protección de pintura PPF y polarizado cerámico en ${biz.ciudad}. Prueba colores en vivo y cotiza por WhatsApp.`)
-                : <>Corrección de pintura, recubrimiento cerámico y estética interior en {isPlatinum ? "Querétaro" : biz.ciudad}. Tratamiento artesanal sin microrrayones ni atajos.</>}
-            </p>
+            {!isTheZone && (
+              <p className={`${
+                isPlatinum
+                    ? "text-xs sm:text-sm max-w-xl line-clamp-2 sm:line-clamp-none text-slate-300 font-light leading-relaxed mx-auto text-pretty"
+                    : isShalom
+                      ? "text-xs sm:text-sm md:text-base max-w-xl text-slate-300 font-light leading-relaxed mx-auto text-pretty"
+                      : "text-xs sm:text-sm md:text-[15px] max-w-xl text-slate-300/90 font-light leading-relaxed mx-auto text-pretty"
+              }`}>
+                {isWrap
+                  ? (biz.hero_subtitulo || `Cambio de color, protección de pintura PPF y polarizado cerámico en ${biz.ciudad}. Prueba colores en vivo y cotiza por WhatsApp.`)
+                  : <>Corrección de pintura, recubrimiento cerámico y estética interior en {isPlatinum ? "Querétaro" : biz.ciudad}. Tratamiento artesanal sin microrrayones ni atajos.</>}
+              </p>
+            )}
 
-            <div className={`flex flex-row items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto ${
-              isTheZone || isPlatinum ? "pt-1 sm:pt-2" : "pt-2"
+            <div className={`${
+              isTheZone
+                ? "w-full max-w-3xl mx-auto pt-2"
+                : `flex flex-row items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto ${
+                    isPlatinum ? "pt-1 sm:pt-2" : "pt-2"
+                  }`
             }`}>
               {biz.slug === "platinum-detallado-automotriz-a-domicilio" ? (
                 <a
@@ -615,21 +619,75 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                   </a>
                 </>
               ) : isTheZone ? (
-                <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 w-full">
+                  {/* Rectángulo 1: Estética y Detallado Automotriz */}
                   <a
                     href="#cotizador"
-                    className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 min-h-[44px] rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 hover:brightness-110 text-white active:scale-95 transition-all flex items-center justify-center gap-2 shadow-[0_4px_25px_rgba(0,102,255,0.5)] cursor-pointer"
+                    className="group relative overflow-hidden rounded-3xl border border-sky-400/40 hover:border-sky-300 p-6 sm:p-7 text-left flex flex-col justify-between min-h-[175px] sm:min-h-[205px] shadow-[0_12px_35px_rgba(0,102,255,0.28)] transition-all duration-200 cursor-pointer"
                   >
-                    <LuSparkles className="size-4 text-sky-100" />
-                    <span>Cotiza tu Servicio</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/before-after/pintura-despues.jpg"
+                      alt="Estética y Detallado Automotriz"
+                      className="absolute inset-0 w-full h-full object-cover opacity-45 group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050914]/95 via-[#070e20]/75 to-[#070e20]/60" />
+
+                    <div className="relative z-10 space-y-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/35 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                        <LuSparkles className="size-3 text-sky-400" />
+                        <span>Autospa & Detailing</span>
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-extrabold text-white leading-snug" style={{ fontFamily: "inherit", textTransform: "none" }}>
+                        Estética y Detallado Automotriz
+                      </h2>
+                      <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                        Lavado, recubrimiento cerámico, películas XPEL, interiores y pulido.
+                      </p>
+                    </div>
+
+                    <div className="relative z-10 pt-4">
+                      <span className="btn-thezone w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-[0_4px_18px_rgba(0,102,255,0.45)]">
+                        <LuSparkles className="size-3.5 text-sky-100" />
+                        <span>Cotiza tu servicio</span>
+                      </span>
+                    </div>
                   </a>
+
+                  {/* Rectángulo 2: Mecánica y Mantenimiento */}
                   <a
-                    href="#servicios"
-                    className="btn-outline-thezone group flex-1 sm:flex-initial px-5 sm:px-8 py-2.5 sm:py-3.5 min-h-[40px] sm:min-h-[44px] rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider active:scale-95 flex items-center justify-center whitespace-nowrap"
+                    href="#mecanica"
+                    className="group relative overflow-hidden rounded-3xl border border-sky-400/40 hover:border-sky-300 p-6 sm:p-7 text-left flex flex-col justify-between min-h-[175px] sm:min-h-[205px] shadow-[0_12px_35px_rgba(0,102,255,0.28)] transition-all duration-200 cursor-pointer"
                   >
-                    <span>Ver Servicios</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/before-after/motor-despues.jpg"
+                      alt="Mecánica y Mantenimiento"
+                      className="absolute inset-0 w-full h-full object-cover opacity-45 group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050914]/95 via-[#070e20]/75 to-[#070e20]/60" />
+
+                    <div className="relative z-10 space-y-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/35 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                        <LuWrench className="size-3 text-sky-400" />
+                        <span>Taller Mecánico</span>
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-extrabold text-white leading-snug" style={{ fontFamily: "inherit", textTransform: "none" }}>
+                        Mecánica y Mantenimiento
+                      </h2>
+                      <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                        Afinaciones, suspensión, frenos, bandas, alternador y revisión general.
+                      </p>
+                    </div>
+
+                    <div className="relative z-10 pt-4">
+                      <span className="btn-thezone w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-[0_4px_18px_rgba(0,102,255,0.45)]">
+                        <LuWrench className="size-3.5 text-sky-100" />
+                        <span>Cotiza tu servicio</span>
+                      </span>
+                    </div>
                   </a>
-                </>
+                </div>
               ) : (
                 <>
                   <a
@@ -1036,29 +1094,52 @@ export default function LandingMexico({ biz }: { biz: Business }) {
 
       {/* 5. SECCIÓN DE MECÁNICA & MANTENIMIENTO (EXCLUSIVA PARA THE ZONE) */}
       {isTheZone && (
-        <section id="mecanica" className="relative px-5 sm:px-8 py-20 bg-[#080c14] border-t border-sky-500/20 overflow-hidden scroll-mt-20">
+        <section id="mecanica" className="relative px-5 sm:px-8 py-24 bg-[#060a12] border-t border-sky-500/25 overflow-hidden scroll-mt-20">
+          {/* Fondo con brillo ambiental dual */}
           <div
-            className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[550px] h-[400px] rounded-full pointer-events-none blur-[130px] opacity-20"
+            className="absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full pointer-events-none blur-[140px] opacity-25"
             style={{ background: "radial-gradient(circle, #0066ff 0%, #00d0ff 45%, transparent 75%)" }}
           />
           <div className="relative z-10 max-w-6xl mx-auto">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="section-badge-thezone mb-4 inline-flex items-center gap-1.5">
+            {/* Header con presencia */}
+            <div className="text-center mb-10 max-w-2xl mx-auto space-y-3">
+              <span className="section-badge-thezone inline-flex items-center gap-1.5 px-3 py-1">
                 <LuWrench className="size-3.5 text-sky-400" />
-                <span>Taller Mecánico</span>
+                <span>Taller Mecánico Especializado</span>
               </span>
-              <h2 className="text-3xl md:text-5xl font-medium text-thezone mb-3">
-                Mecánica & Mantenimiento
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white">
+                Mecánica & <span className="text-thezone">Mantenimiento</span>
               </h2>
-              <p className="text-slate-300 text-sm sm:text-base font-medium">
-                Cuidamos tu auto por dentro y por fuera
+              <p className="text-slate-300 text-sm sm:text-base font-light leading-relaxed">
+                <strong className="text-white font-semibold">Cuidamos tu auto por dentro y por fuera.</strong>{" "}
+                Servicio mecánico confiable para mantener tu vehículo seguro, eficiente y en óptimas condiciones.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Tira de puntos clave */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
+              {[
+                "Diagnóstico preciso y honesto",
+                "Refacciones de calidad",
+                "Mantenimiento preventivo y correctivo",
+              ].map((punto) => (
+                <div
+                  key={punto}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0c1322] border border-sky-500/25 text-xs text-slate-200 font-medium"
+                >
+                  <HiOutlineCheckCircle className="size-4 text-sky-400 shrink-0" />
+                  <span>{punto}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* 4 tarjetas mejoradas */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {[
                 {
+                  num: "01",
                   titulo: "Afinación y Mantenimiento",
+                  subtitulo: "Preventivo para el cuidado diario de tu motor",
                   Icono: LuGauge,
                   items: [
                     "Afinaciones",
@@ -1068,7 +1149,9 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                   ],
                 },
                 {
+                  num: "02",
                   titulo: "Suspensión",
+                  subtitulo: "Estabilidad, confort y control en cada camino",
                   Icono: LuSettings,
                   items: [
                     "Amortiguadores",
@@ -1078,7 +1161,9 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                   ],
                 },
                 {
+                  num: "03",
                   titulo: "Frenos",
+                  subtitulo: "Frenado firme, seguro y libre de ruidos",
                   Icono: LuDisc,
                   items: [
                     "Balatas",
@@ -1087,7 +1172,9 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                   ],
                 },
                 {
+                  num: "04",
                   titulo: "Otros Servicios",
+                  subtitulo: "Sistema eléctrico, bandas y empaques",
                   Icono: LuWrench,
                   items: [
                     "Cambio de bandas y poleas",
@@ -1103,34 +1190,47 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                 return (
                   <div
                     key={bloque.titulo}
-                    className="rounded-[24px] p-6 sm:p-7 border border-sky-500/25 hover:border-sky-400/60 bg-[#0b101b]/95 shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-between transition-colors"
+                    className="group relative overflow-hidden rounded-[24px] p-6 sm:p-7 border border-sky-500/25 hover:border-sky-400/70 bg-gradient-to-b from-[#0d1526] to-[#080d17] shadow-[0_10px_35px_rgba(0,0,0,0.55)] flex flex-col justify-between transition-colors"
                   >
+                    {/* Línea superior luminosa */}
+                    <div className="absolute top-0 left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-sky-400/60 to-transparent" />
+
                     <div>
-                      <div className="flex items-center gap-3 pb-4 mb-4 border-b border-white/10">
-                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600/25 to-sky-400/15 border border-sky-400/35 flex items-center justify-center shrink-0">
-                          <Icono className="size-5 text-sky-400" />
+                      <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600/30 to-sky-400/15 border border-sky-400/40 flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(0,102,255,0.25)]">
+                            <Icono className="size-6 text-sky-400" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg sm:text-xl font-extrabold text-white uppercase tracking-wide leading-tight" style={{ fontFamily: "inherit" }}>
+                              {bloque.titulo}
+                            </h3>
+                            <p className="text-xs text-sky-300/80 font-medium mt-0.5">
+                              {bloque.subtitulo}
+                            </p>
+                          </div>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-extrabold text-white uppercase tracking-wide" style={{ fontFamily: "inherit" }}>
-                          {bloque.titulo}
-                        </h3>
+                        <span className="text-xs font-black text-sky-400/70 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full shrink-0">
+                          {bloque.num}
+                        </span>
                       </div>
 
                       <ul className="space-y-2.5 text-sm text-slate-200">
                         {bloque.items.map((item) => (
                           <li key={item} className="flex items-center gap-2.5">
-                            <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0 shadow-[0_0_8px_rgba(56,189,248,0.8)]" />
+                            <HiOutlineCheckCircle className="size-4 text-sky-400 shrink-0" />
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="pt-6">
+                    <div className="pt-6 mt-2">
                       <a
                         href={waHref(biz, msgMecanica)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-outline-thezone w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-wider"
+                        className="btn-outline-thezone w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs font-bold uppercase tracking-wider"
                       >
                         <FaWhatsapp className="size-4 text-sky-400" />
                         <span>Cotizar {bloque.titulo}</span>
@@ -1139,6 +1239,27 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Banner inferior de asesoría mecánica */}
+            <div className="mt-8 rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-[#0b1426] via-[#0e1a30] to-[#0b1426] border border-sky-400/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-[0_8px_30px_rgba(0,102,255,0.18)]">
+              <div className="space-y-1">
+                <p className="text-sm sm:text-base font-extrabold text-white">
+                  ¿Tu auto presenta algún ruido, falla o necesita revisión?
+                </p>
+                <p className="text-xs sm:text-sm text-slate-300 font-light">
+                  Cuéntanos qué servicio necesitas o qué síntoma notas y te cotizamos sin compromiso.
+                </p>
+              </div>
+              <a
+                href={waHref(biz, `¡Hola! Quisiera agendar una revisión o cotizar un servicio de mecánica para mi auto en ${biz.nombre}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-thezone shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-[0_4px_20px_rgba(0,102,255,0.4)]"
+              >
+                <FaWhatsapp className="size-4" />
+                <span>Agendar Revisión</span>
+              </a>
             </div>
           </div>
         </section>

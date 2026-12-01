@@ -398,7 +398,7 @@ export default function CotizadorTheZone({
             Catálogo Oficial de Precios
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
-            Tarifas & <span className="text-thezone">Cotizador en Vivo</span>
+            Cotiza tu <span className="text-thezone">Detallado</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
             Selecciona el tamaño de tu vehículo para ver los precios exactos correspondientes. Puedes combinar paquetes y agendar directamente a nuestro WhatsApp.
