@@ -1090,7 +1090,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/65 pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none" />
             {/* Difuminado inferior suave para transición sin corte hacia Servicios */}
-            <div className="absolute inset-x-0 bottom-0 h-28 sm:h-36 bg-gradient-to-b from-transparent via-black/75 to-black pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-b from-transparent via-[#0a0a0a]/75 to-[#0a0a0a] pointer-events-none" />
 
             <div className="relative z-10 max-w-4xl mx-auto w-full text-center px-2 py-4">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-400/30 bg-amber-950/30 text-[11px] sm:text-xs font-semibold text-amber-200 mb-3 backdrop-blur-md">
@@ -1129,7 +1129,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
           </section>
 
           {/* 3. NUESTROS SERVICIOS — CARDS AMPLIAS, ALTAS Y CINEMATOGRÁFICAS EN CARRUSEL HORIZONTAL */}
-          <section id="servicios" className="px-3 sm:px-8 pt-12 pb-6 sm:pb-8 bg-black relative">
+          <section id="servicios" className="px-3 sm:px-8 pt-12 pb-6 sm:pb-8 bg-[#0a0a0a] relative">
             <div className="max-w-7xl mx-auto">
               {/* Header de la sección limpio y sin textos redundantes */}
               <div className="text-center mb-5 max-w-2xl mx-auto">
