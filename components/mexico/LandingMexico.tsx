@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FaWhatsapp, FaMapMarkerAlt, FaStar, FaClock } from "react-icons/fa";
+import { FaWhatsapp, FaMapMarkerAlt, FaStar, FaClock, FaInstagram, FaFacebookF } from "react-icons/fa";
 import { HiOutlineCheckCircle, HiOutlineSparkles, HiShieldCheck } from "react-icons/hi2";
 import type { Business, ServiceItem } from "@/data/business-helpers";
 import { waHref, mapsHref } from "@/data/business-helpers";
@@ -1087,6 +1087,34 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                 Escríbenos por WhatsApp
               </a>
             </div>
+
+            {isTheZone && (
+              <div className="pt-2 border-t border-white/10 space-y-3">
+                <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold text-center pt-4">
+                  Síguenos en redes
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a
+                    href="https://www.instagram.com/The_zone_car"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-fuchsia-600 via-pink-500 to-orange-400 hover:brightness-110 transition"
+                  >
+                    <FaInstagram className="size-4" />
+                    Instagram
+                  </a>
+                  <a
+                    href="https://www.facebook.com/Thezonecar?mibextid=ZbWKwL"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#1877F2] hover:brightness-110 transition"
+                  >
+                    <FaFacebookF className="size-4" />
+                    Facebook
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -1188,6 +1216,29 @@ export default function LandingMexico({ biz }: { biz: Business }) {
             </div>
           </div>
         ) : null}
+
+        {isTheZone && (
+          <div className="flex justify-center items-center gap-3 mb-6">
+            <a
+              href="https://www.instagram.com/The_zone_car"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de The Zone"
+              className="size-11 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-fuchsia-600 via-pink-500 to-orange-400 hover:scale-110 transition-transform shadow-lg"
+            >
+              <FaInstagram className="size-5" />
+            </a>
+            <a
+              href="https://www.facebook.com/Thezonecar?mibextid=ZbWKwL"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook de The Zone"
+              className="size-11 rounded-full flex items-center justify-center text-white bg-[#1877F2] hover:scale-110 transition-transform shadow-lg"
+            >
+              <FaFacebookF className="size-5" />
+            </a>
+          </div>
+        )}
 
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-400 font-light">
           <span>© {new Date().getFullYear()} {biz.nombre} · Detailing Automotriz en {biz.ciudad} (México)</span>
