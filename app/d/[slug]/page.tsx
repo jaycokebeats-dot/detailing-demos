@@ -58,6 +58,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     descripcion = `Detailing profesional de coches en ${biz.ciudad}: lavado a mano, corrección de pintura y tratamiento cerámico. Pide tu cita por WhatsApp.`;
   } else if (isMexico) {
     descripcion = `Detailing profesional en ${biz.ciudad}: corrección de pintura, recubrimiento cerámico y estética interior. Cotiza por WhatsApp.`;
+    if (biz.nicho === "wrapping") {
+      titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — Wrap, PPF y Polarizado en ${biz.ciudad}`;
+      descripcion = `Cambio de color (wrap), protección de pintura PPF y polarizado cerámico en ${biz.ciudad}. Prueba colores en vivo y cotiza por WhatsApp.`;
+    }
   }
 
   const ogImageUrl = isAmCentro

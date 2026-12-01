@@ -114,6 +114,8 @@ export type Business = {
   provincia?: string;
   color_theme?: string;
   template?: string;
+  // "wrapping" => landing México enfocada en wrap / PPF / polarizado (default: detailing)
+  nicho?: string;
   video_hero?: string;
   hero_titulo?: string;
   hero_titulo_gold?: string;

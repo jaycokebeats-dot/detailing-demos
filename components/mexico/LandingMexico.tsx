@@ -98,6 +98,65 @@ export const SERVICIOS_MEXICO: ServiceItem[] = [
   },
 ];
 
+// Servicios de referencia para el nicho wrapping / PPF / polarizado (editables por negocio vía biz.servicios)
+// OJO: el nombre de "Cambio de Color" contiene "ppf color" para activar el simulador interactivo de colores.
+export const SERVICIOS_WRAPPING: ServiceItem[] = [
+  {
+    nombre: "Cambio de Color (Wrap) | PPF Color",
+    descripcion: "Cambia el color de tu auto sin tocar la pintura original. Probá en vivo distintos tonos y acabados (brillante, satinado, mate, metálico) y elige el que más te guste antes de cotizar.",
+    ideal_si: "Renovar el look de tu auto de forma reversible, con protección para la pintura de fábrica.",
+    precio: "Cotiza por WhatsApp",
+    proteccion: "Color Nuevo + Pintura Original Protegida",
+    antes_img: "/servicios/ppf-color-antes.png",
+    despues_img: "/servicios/ppf-color-despues.png",
+  },
+  {
+    nombre: "PPF Brillante | Paint Protection Film",
+    descripcion: "Película de poliuretano autorregenerable que protege la pintura contra gravilla, rayones y rayos UV, conservando todo el brillo y la profundidad del color original.",
+    ideal_si: "Autos nuevos o de alto valor, carretera frecuente · Frente o carrocería completa.",
+    precio: "Cotiza por WhatsApp",
+    proteccion: "Protección Física de Alto Impacto",
+    antes_img: "/servicios/ppf-brilloso-antes.png",
+    despues_img: "/servicios/ppf-brilloso-despues.png",
+  },
+  {
+    nombre: "PPF Mate | Paint Protection Film",
+    descripcion: "Acabado satinado mate con la misma protección autorregenerable. Un look exclusivo sin repintar el auto.",
+    ideal_si: "Un acabado mate elegante con protección contra piedras y rayones.",
+    precio: "Cotiza por WhatsApp",
+    proteccion: "Acabado Mate Satinado Protector",
+    antes_img: "/servicios/ppf-mate-antes.png",
+    despues_img: "/servicios/ppf-mate-despues.png",
+  },
+  {
+    nombre: "Polarizado & Control Solar Cerámico",
+    descripcion: "Película de control solar con tecnología cerámica para cristales: reduce el calor en cabina, filtra rayos UV y da privacidad sin afectar la visibilidad.",
+    ideal_si: "Menos calor, más privacidad y protección del interior contra el sol.",
+    precio: "Cotiza por WhatsApp",
+    proteccion: "Control Térmico & Filtro UV",
+    antes_img: "/servicios/polarizado-antes.png",
+    despues_img: "/servicios/polarizado-despues.png",
+  },
+  {
+    nombre: "Tratamiento Cerámico 9H",
+    descripcion: "Recubrimiento de alta dureza que da brillo espejo, repele agua y suciedad y protege contra rayos UV. Complemento ideal después de un wrap o PPF.",
+    ideal_si: "Mantener la pintura o el wrap impecables y facilitar el lavado.",
+    precio: "Cotiza por WhatsApp",
+    proteccion: "Brillo Espejo & Máxima Hidrofobia",
+    antes_img: "/servicios/ceramico-antes.png",
+    despues_img: "/servicios/ceramico-despues.png",
+  },
+  {
+    nombre: "Detallado & Preparación de Superficie",
+    descripcion: "Lavado técnico, descontaminado y pulido previo para que el wrap o la película se adhieran perfecto y el acabado dure más.",
+    ideal_si: "Llegar al wrap/PPF con la pintura en su mejor estado.",
+    precio: "Cotiza por WhatsApp",
+    proteccion: "Superficie Lista para Instalación",
+    antes_img: "/servicios/lavado-premium-antes.jpg",
+    despues_img: "/servicios/lavado-premium-despues.jpg",
+  },
+];
+
 const ITEMS_PROBLEMA_MEXICO = [
   "Microrrayones circulares (swirls) por rodillos de autolavado o franelas con arena",
   "Pintura opaca que ha perdido el brillo y profundidad de agencia",
@@ -213,6 +272,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
     biz.slug === "the-zone" ||
     Boolean(biz.nombre && biz.nombre.toLowerCase().includes("the zone"));
 
+  const isWrap = biz.nicho === "wrapping";
   const isPlatinum = biz.slug === "platinum-detallado-automotriz-a-domicilio";
   const isShalom =
     biz.slug === "shalom-estetica-automotriz" ||
@@ -380,6 +440,13 @@ export default function LandingMexico({ biz }: { biz: Business }) {
             alt={biz.nombre}
             className="absolute inset-0 w-full h-full object-cover opacity-35 contrast-110 pointer-events-none"
           />
+        ) : isWrap && !biz.video_hero ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/servicios/ppf-color-despues.png"
+            alt={biz.nombre}
+            className="absolute inset-0 w-full h-full object-cover opacity-35 contrast-115 scale-105 pointer-events-none"
+          />
         ) : (
           <video
             ref={videoRef}
@@ -481,6 +548,16 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                     Protección y Brillo de Exposición.
                   </span>
                 </>
+              ) : isWrap ? (
+                <>
+                  <span className="font-light tracking-wide text-slate-100">
+                    {biz.hero_titulo || "Wrap, PPF y Polarizado Profesional,"}
+                  </span>
+                  <br />
+                  <span className="text-gold font-medium tracking-normal">
+                    {biz.hero_titulo_gold || "Cambia o Protege tu Auto."}
+                  </span>
+                </>
               ) : (
                 <>
                   <span className="font-light tracking-wide text-slate-100">
@@ -501,7 +578,9 @@ export default function LandingMexico({ biz }: { biz: Business }) {
                     ? "text-xs sm:text-sm md:text-base max-w-xl text-slate-300 font-light leading-relaxed mx-auto text-pretty"
                     : "text-xs sm:text-sm md:text-[15px] max-w-xl text-slate-300/90 font-light leading-relaxed mx-auto text-pretty"
             }`}>
-              Corrección de pintura, recubrimiento cerámico y estética interior en {isPlatinum ? "Querétaro" : biz.ciudad}. Tratamiento artesanal sin microrrayones ni atajos.
+              {isWrap
+                ? (biz.hero_subtitulo || `Cambio de color, protección de pintura PPF y polarizado cerámico en ${biz.ciudad}. Prueba colores en vivo y cotiza por WhatsApp.`)
+                : <>Corrección de pintura, recubrimiento cerámico y estética interior en {isPlatinum ? "Querétaro" : biz.ciudad}. Tratamiento artesanal sin microrrayones ni atajos.</>}
             </p>
 
             <div className={`flex flex-row items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto ${
@@ -672,7 +751,7 @@ export default function LandingMexico({ biz }: { biz: Business }) {
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto">
-            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_MEXICO)
+            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : (isWrap ? SERVICIOS_WRAPPING : SERVICIOS_MEXICO))
               .filter((sRaw) => {
                 if (!isTheZone) return true;
                 const n = (sRaw.nombre || "").toLowerCase();
