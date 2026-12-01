@@ -10,7 +10,7 @@ import { XPEL_COLORS, type CarType, type ColorOption } from "@/components/PpfCol
 
 export const SERVICIOS_WRAPPING: ServiceItem[] = [
   {
-    nombre: "PPF Brillante | Paint Protection Film",
+    nombre: "PPF Brillante",
     descripcion:
       "Película de poliuretano transparente autorregenerable con el calor. Absorbe impactos de grava en carretera, rayones, portazos y radiación UV sin alterar el brillo de fábrica.",
     ideal_si: "Autos nuevos o de gama alta · Cobertura de frente completo o carrocería total.",
@@ -40,7 +40,7 @@ export const SERVICIOS_WRAPPING: ServiceItem[] = [
     despues_img: "/servicios/polarizado-despues.png",
   },
   {
-    nombre: "Sellado Cerámico para Wrap & PPF",
+    nombre: "Sellado Cerámico",
     descripcion:
       "Recubrimiento formulado específicamente para películas de vinil y poliuretano. Facilita la limpieza, evita manchas de lluvia ácida y prolonga la vida del acabado.",
     ideal_si: "Mantener tonos mate, satinados o brillantes impecables por años.",
@@ -213,7 +213,7 @@ export default function LandingMexicoWrapping({ biz }: { biz: Business }) {
             {biz.hero_titulo || "Transforma y Protege tu Auto."}
             <br />
             <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">
-              {biz.hero_titulo_gold || "Wrap, PPF y Polarizado Pro."}
+              {biz.hero_titulo_gold || "Wrap, PPF y Polarizado Premium."}
             </span>
           </h1>
 
@@ -227,7 +227,6 @@ export default function LandingMexicoWrapping({ biz }: { biz: Business }) {
               href="#simulador"
               className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-[0_8px_30px_rgba(245,158,11,0.35)] flex items-center justify-center gap-2"
             >
-              <HiOutlineSparkles className="size-4" />
               <span>Probar Simulador de Colores</span>
             </a>
             <a
