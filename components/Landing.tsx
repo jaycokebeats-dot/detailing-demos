@@ -11,6 +11,7 @@ import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
 import LandingSpain from "./spain/LandingSpain";
 import LandingMexico from "./mexico/LandingMexico";
+import LandingMexicoWrapping from "./mexico/LandingMexicoWrapping";
 import LandingArgentina from "./argentina/LandingArgentina";
 import LandingJds from "./argentina/LandingJds";
 import LandingDiLorenzo from "./argentina/LandingDiLorenzo";
@@ -29,6 +30,9 @@ export default function Landing({ biz }: { biz: Business }) {
   }
 
   if (biz.pais === "MX" || biz.template === "mexico") {
+    if (biz.nicho === "wrapping") {
+      return <LandingMexicoWrapping biz={biz} />;
+    }
     return <LandingMexico biz={biz} />;
   }
 
