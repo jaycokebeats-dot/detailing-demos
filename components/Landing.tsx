@@ -13,6 +13,7 @@ import LandingSpain from "./spain/LandingSpain";
 import LandingMexico from "./mexico/LandingMexico";
 import LandingMexicoWrapping from "./mexico/LandingMexicoWrapping";
 import LandingArgentina from "./argentina/LandingArgentina";
+import LandingArgentinaWrapping from "./argentina/LandingArgentinaWrapping";
 import LandingJds from "./argentina/LandingJds";
 import LandingDiLorenzo from "./argentina/LandingDiLorenzo";
 
@@ -42,6 +43,9 @@ export default function Landing({ biz }: { biz: Business }) {
     biz.slug === "gli-stance" ||
     !biz.pais
   ) {
+    if (biz.nicho === "wrapping") {
+      return <LandingArgentinaWrapping biz={biz} />;
+    }
     return <LandingArgentina biz={biz} />;
   }
 

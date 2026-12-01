@@ -62,6 +62,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — Wrap, PPF y Polarizado en ${biz.ciudad}`;
       descripcion = `Cambio de color (wrap), protección de pintura PPF y polarizado cerámico en ${biz.ciudad}. Prueba colores en vivo y cotiza por WhatsApp.`;
     }
+  } else if ((biz.pais === "AR" || biz.template === "argentina") && biz.nicho === "wrapping") {
+    titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — Wrap, PPF y Polarizado en ${biz.ciudad}`;
+    descripcion = `Cambio de color (wrap), lámina protectora PPF y polarizado nanocerámico en ${biz.ciudad}. Probá colores en vivo y cotizá por WhatsApp.`;
   }
 
   const ogImageUrl = isAmCentro
