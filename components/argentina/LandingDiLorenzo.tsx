@@ -1268,37 +1268,19 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                   })}
                 </div>
 
-                {/* Indicador de puntitos 100% centrado abajo */}
-                <div className="flex items-center justify-center pt-4">
-                  <div className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-black/70 border border-white/10 backdrop-blur-md shadow-lg">
-                    {serviciosList.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => scrollToCardIndex(i)}
-                        aria-label={`Ir al servicio ${i + 1}`}
-                        className={`transition-all duration-300 rounded-full ${
-                          activeSlide === i
-                            ? "w-6 h-1.5 bg-amber-400"
-                            : "w-1.5 h-1.5 bg-white/20 hover:bg-white/40"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Ficha técnica compacta sincronizada con el servicio activo */}
+                {/* Ficha técnica compacta sincronizada con el servicio activo (pegada debajo del video) */}
                 {(() => {
                   const activeSvc = serviciosList[activeSlide] as DiLorenzoServiceItem | undefined;
                   if (!activeSvc) return null;
                   return (
-                    <div className="max-w-2xl mx-auto mt-4 rounded-2xl border border-amber-400/20 bg-zinc-950/90 px-4 py-3.5 shadow-xl backdrop-blur-md">
+                    <div className="max-w-2xl mx-auto mt-2.5 rounded-2xl border border-amber-400/20 bg-zinc-950/90 px-4 py-3 shadow-xl backdrop-blur-md">
                       {activeSvc.opciones && activeSvc.opciones.length > 0 ? (
-                        <div className="space-y-2.5">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {activeSvc.opciones.map((op, idx) => (
                               <div
                                 key={idx}
-                                className="rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2.5 flex flex-col gap-1"
+                                className="rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 flex flex-col gap-1"
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-xs font-bold text-amber-300 leading-tight">
@@ -1317,7 +1299,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                             ))}
                           </div>
                           {activeSvc.nota && (
-                            <p className="text-[11px] sm:text-xs text-center text-emerald-300 font-medium pt-0.5">
+                            <p className="text-[11px] sm:text-xs text-center text-emerald-300 font-medium">
                               {activeSvc.nota}
                             </p>
                           )}
@@ -1337,6 +1319,24 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                     </div>
                   );
                 })()}
+
+                {/* Indicador de puntitos 100% centrado debajo de la ficha */}
+                <div className="flex items-center justify-center pt-3">
+                  <div className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-black/70 border border-white/10 backdrop-blur-md shadow-lg">
+                    {serviciosList.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => scrollToCardIndex(i)}
+                        aria-label={`Ir al servicio ${i + 1}`}
+                        className={`transition-all duration-300 rounded-full ${
+                          activeSlide === i
+                            ? "w-6 h-1.5 bg-amber-400"
+                            : "w-1.5 h-1.5 bg-white/20 hover:bg-white/40"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {/* BANNER INSTAGRAM: VER TRABAJOS REALES (SIN ESPACIO NEGRO RESIDUAL ABAJO) */}
