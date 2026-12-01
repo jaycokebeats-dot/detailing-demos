@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isAmCentro = slug === "am-centro-de-estetica-vehicular" || slug === "am-centro" || biz.slug === "am-centro-de-estetica-vehicular";
   const isJds = slug === "jds-detailing" || slug === "jds-detailing-car-estudio" || biz.slug === "jds-detailing";
   const isDiLorenzo = slug === "di-lorenzo-detailing" || slug === "di-lorenzo" || biz.slug === "di-lorenzo-detailing";
+  const isCaribeGang = slug === "polarizados-wrap-caribe-gang" || biz.slug === "polarizados-wrap-caribe-gang";
 
   let titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — Detailing Profesional en ${biz.ciudad}`;
   let descripcion = `Detailing profesional a mano en ${biz.ciudad}: lavado sin remolinos, corrección de pintura y recubrimiento cerámico. Pedí tu turno por WhatsApp.`;
@@ -54,6 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } else if (isDiLorenzo) {
     titulo = "Di Lorenzo Detailing | Detailing Profesional & Tratamiento Cerámico en Haedo";
     descripcion = "Estudio profesional de estética vehicular en Haedo: tratamientos cerámicos 9H, corrección de laca, limpieza profunda de tapizados y PPF. Pedí tu turno por WhatsApp.";
+  } else if (isCaribeGang) {
+    titulo = "Polarizados & Wrap Caribe Gang | Películas 3M, PPF, Pintura y Detallado en Playa del Carmen";
+    descripcion = "Especialistas en películas 3M automotriz y arquitectónica (10 años de garantía), películas convencionales (3 años), PPF brillante/mate/color, corrección de pintura, cerámicos, faros, cristales y taller de pintura en Playa del Carmen.";
   } else if (isSpain) {
     descripcion = `Detailing profesional de coches en ${biz.ciudad}: lavado a mano, corrección de pintura y tratamiento cerámico. Pide tu cita por WhatsApp.`;
   } else if (isMexico) {
@@ -350,6 +354,7 @@ export default async function BusinessPage({ params }: Props) {
   const isMcDetail = slug === "mc-detail-detailing" || slug === "mc-detail" || biz.slug === "mc-detail-detailing";
   const isJds = slug === "jds-detailing" || slug === "jds-detailing-car-estudio" || biz.slug === "jds-detailing";
   const isDiLorenzo = slug === "di-lorenzo-detailing" || slug === "di-lorenzo" || biz.slug === "di-lorenzo-detailing";
+  const isCaribeGang = slug === "polarizados-wrap-caribe-gang" || biz.slug === "polarizados-wrap-caribe-gang";
 
   // Schema.org JSON-LD para posicionamiento SEO local y Google Rich Results
   const canonicalBizUrl = isPlatinum

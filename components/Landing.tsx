@@ -12,6 +12,7 @@ import WhatsAppFloat from "./WhatsAppFloat";
 import LandingSpain from "./spain/LandingSpain";
 import LandingMexico from "./mexico/LandingMexico";
 import LandingMexicoWrapping from "./mexico/LandingMexicoWrapping";
+import LandingCaribeGang from "./mexico/LandingCaribeGang";
 import LandingArgentina from "./argentina/LandingArgentina";
 import LandingArgentinaWrapping from "./argentina/LandingArgentinaWrapping";
 import LandingJds from "./argentina/LandingJds";
@@ -24,6 +25,10 @@ export default function Landing({ biz }: { biz: Business }) {
 
   if (biz.slug === "jds-detailing" || biz.slug === "jds-detailing-car-estudio") {
     return <LandingJds biz={biz} />;
+  }
+
+  if (biz.slug === "polarizados-wrap-caribe-gang") {
+    return <LandingCaribeGang biz={biz} />;
   }
 
   if (biz.pais === "ES" || biz.template === "spain") {
