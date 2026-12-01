@@ -1076,7 +1076,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
           </div>
 
           {/* 2. HERO PRINCIPAL DE DETAILING CON VIDEO DE FONDO CINEMATOGRÁFICO */}
-          <section className="relative min-h-[380px] sm:min-h-[440px] pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6 overflow-hidden flex items-center justify-center bg-[#070707] border-b border-white/5">
+          <section className="relative min-h-[380px] sm:min-h-[440px] pt-24 sm:pt-28 pb-16 sm:pb-20 px-4 sm:px-6 overflow-hidden flex items-center justify-center bg-black">
             {/* Video de fondo en loop para la sub-web de Detailing con brillo aumentado */}
             <video
               ref={detailingHeroVideoRef}
@@ -1089,6 +1089,8 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/65 pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none" />
+            {/* Difuminado inferior suave para transición sin corte hacia Servicios */}
+            <div className="absolute inset-x-0 bottom-0 h-28 sm:h-36 bg-gradient-to-b from-transparent via-black/75 to-black pointer-events-none" />
 
             <div className="relative z-10 max-w-4xl mx-auto w-full text-center px-2 py-4">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-400/30 bg-amber-950/30 text-[11px] sm:text-xs font-semibold text-amber-200 mb-3 backdrop-blur-md">
