@@ -206,7 +206,7 @@ export default function LandingArgentinaWrapping({ biz }: { biz: Business }) {
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-amber-400/30 backdrop-blur-md text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-amber-300">
             <FaPalette className="size-3.5" />
-            <span>{biz.ciudad} (México) · Wrap · PPF · Polarizado</span>
+            <span>{biz.ciudad} (Argentina) · Wrap · PPF · Polarizado</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08] text-white text-balance">
@@ -541,7 +541,7 @@ export default function LandingArgentinaWrapping({ biz }: { biz: Business }) {
       {/* 7. FOOTER */}
       <footer className="border-t border-white/10 py-8 px-4 text-center text-xs text-slate-500">
         <span>
-          © {new Date().getFullYear()} {cleanNombre} · Wrap, PPF & Polarizado en {biz.ciudad} (México)
+          © {new Date().getFullYear()} {cleanNombre} · Wrap, PPF & Polarizado en {biz.ciudad} (Argentina)
         </span>
       </footer>
 
