@@ -664,7 +664,13 @@ export default function LandingMexico({ biz }: { biz: Business }) {
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto">
-            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_MEXICO).map((sRaw, idx) => {
+            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_MEXICO)
+              .filter((sRaw) => {
+                if (!isTheZone) return true;
+                const n = (sRaw.nombre || "").toLowerCase();
+                return !n.includes("reparación de vestiduras") && !n.includes("reparacion de vestiduras");
+              })
+              .map((sRaw, idx) => {
               const s = isTheZone && sRaw.nombre.includes("9H")
                 ? {
                     ...sRaw,
