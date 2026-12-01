@@ -191,7 +191,7 @@ export default function LandingMexicoWrapping({ biz }: { biz: Business }) {
           preload="metadata"
           disablePictureInPicture
           controls={false}
-          className="absolute inset-0 w-full h-full object-cover opacity-55 contrast-110 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-65 brightness-115 contrast-105 pointer-events-none"
           src={biz.video_hero ?? "/videos/hero-wrapping.mp4"}
         />
         <div
