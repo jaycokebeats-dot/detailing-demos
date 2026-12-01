@@ -228,8 +228,16 @@ export default function LandingMexico({ biz }: { biz: Business }) {
 
   const stats = [
     biz.rating != null
-      ? `★ ${biz.rating === 5 ? "5.0" : biz.rating.toFixed(1)} en Google${biz.reviews_count != null ? ` (${biz.reviews_count} opiniones)` : ""}`
-      : "★ 5.0 en Google",
+      ? `★ ${biz.rating === 5 ? "5.0" : biz.rating.toFixed(1)} en Google${
+          isTheZone
+            ? " (+40 opiniones)"
+            : biz.reviews_count != null
+              ? ` (${biz.reviews_count} opiniones)`
+              : ""
+        }`
+      : isTheZone
+        ? "★ 5.0 en Google (+40 opiniones)"
+        : "★ 5.0 en Google",
     "Garantía por escrito",
     "Atención personalizada",
   ];
