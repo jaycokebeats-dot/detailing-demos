@@ -12,6 +12,7 @@ import WhatsAppFloat from "./WhatsAppFloat";
 import LandingSpain from "./spain/LandingSpain";
 import LandingMexico from "./mexico/LandingMexico";
 import LandingMexicoWrapping from "./mexico/LandingMexicoWrapping";
+import LandingPanamaWrapping from "./panama/LandingPanamaWrapping";
 import LandingCaribeGang from "./mexico/LandingCaribeGang";
 import LandingArgentina from "./argentina/LandingArgentina";
 import LandingArgentinaWrapping from "./argentina/LandingArgentinaWrapping";
@@ -33,6 +34,10 @@ export default function Landing({ biz }: { biz: Business }) {
 
   if (biz.pais === "ES" || biz.template === "spain") {
     return <LandingSpain biz={biz} />;
+  }
+
+  if (biz.pais === "PA" || biz.template === "panama") {
+    return <LandingPanamaWrapping biz={biz} />;
   }
 
   if (biz.pais === "MX" || biz.template === "mexico") {

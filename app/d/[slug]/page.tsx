@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!biz) return {};
   const isSpain = biz.pais === "ES" || biz.template === "spain";
   const isMexico = biz.pais === "MX" || biz.template === "mexico";
+  const isPanama = biz.pais === "PA" || biz.template === "panama";
   const isPlatinum = slug === "platinum-detallado-automotriz-a-domicilio" || biz.slug === "platinum-detallado-automotriz-a-domicilio";
   const isShalom = slug === "shalom-estetica-automotriz" || slug === "shalom" || biz.slug === "shalom-estetica-automotriz";
   const isMcDetail = slug === "mc-detail-detailing" || slug === "mc-detail" || biz.slug === "mc-detail-detailing";
@@ -60,6 +61,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     descripcion = "Especialistas en películas 3M automotriz y arquitectónica (10 años de garantía), películas convencionales (3 años), PPF brillante/mate/color, corrección de pintura, cerámicos, faros, cristales y taller de pintura en Playa del Carmen.";
   } else if (isSpain) {
     descripcion = `Detailing profesional de coches en ${biz.ciudad}: lavado a mano, corrección de pintura y tratamiento cerámico. Pide tu cita por WhatsApp.`;
+  } else if (isPanama) {
+    titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — Wrap, PPF, Cerámico y Papel Ahumado en ${biz.ciudad}`;
+    descripcion = `Estética automotriz, cambio de color (wrap), protección PPF, cerámico 9H y papel ahumado nanocerámico en ${biz.ciudad}, Panamá. Prueba colores en vivo y cotiza por WhatsApp.`;
   } else if (isMexico) {
     descripcion = `Detailing profesional en ${biz.ciudad}: corrección de pintura, recubrimiento cerámico y estética interior. Cotiza por WhatsApp.`;
     if (biz.nicho === "wrapping") {
