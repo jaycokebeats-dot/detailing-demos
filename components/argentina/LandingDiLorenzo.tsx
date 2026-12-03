@@ -23,6 +23,7 @@ import { waHref, mapsHref } from "@/data/business-helpers";
 import PpfColorVisualizer from "@/components/PpfColorVisualizer";
 import type { DiLorenzoServiceItem } from "@/data/di-lorenzo-data";
 import { DI_LORENZO_SERVICIOS } from "@/data/di-lorenzo-data";
+import DiLorenzoVentaAutomotor from "@/components/argentina/DiLorenzoVentaAutomotor";
 
 // Comparador Antes/Después optimizado para carrusel táctil (con touchAction: none y stopPropagation para no trabar el carrusel)
 function CarouselCompareSlider({
@@ -222,8 +223,8 @@ const SERVICE_SLUG_MAP: Record<string, number> = {
 };
 
 export default function LandingDiLorenzo({ biz }: { biz: Business }) {
-  // Vista actual: "hub" (Di Lo Center principal) o "detailing" (Di Lorenzo Detailing)
-  const [currentView, setCurrentView] = useState<"hub" | "detailing">("hub");
+  // Vista actual: "hub" (Di Lo Center principal), "detailing", "venta-automotor" o "vw-0km"
+  const [currentView, setCurrentView] = useState<"hub" | "detailing" | "venta-automotor" | "vw-0km">("hub");
   const [scrolled, setScrolled] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeReviewSlide, setActiveReviewSlide] = useState(0);
@@ -397,6 +398,8 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
   }, [activeSlide, currentView]);
 
   // Centrado y navegación exacta del carrusel horizontal
+  const scrollDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const handleCarouselScroll = () => {
     if (!carouselRef.current) return;
     const container = carouselRef.current;
@@ -416,7 +419,10 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
       }
     });
 
-    setActiveSlide(closestIndex);
+    if (scrollDebounceRef.current) clearTimeout(scrollDebounceRef.current);
+    scrollDebounceRef.current = setTimeout(() => {
+      setActiveSlide(closestIndex);
+    }, 120);
   };
 
   const scrollCarousel = (direction: "left" | "right") => {
@@ -640,10 +646,10 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.03),transparent_40%)]" />
 
             <div className="relative z-10 max-w-5xl mx-auto w-full flex flex-col justify-center items-center text-center px-2 py-4">
-              {/* Badge Haedo */}
+              {/* Badge El Palomar */}
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border border-slate-300/20 bg-slate-800/30 text-[11px] sm:text-xs font-semibold text-slate-300 mb-4 shadow-sm backdrop-blur-md">
                 <span className="flex size-1.5 sm:size-2 rounded-full shrink-0 animate-pulse bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-                <span>Haedo, Buenos Aires</span>
+                <span>El Palomar, Buenos Aires</span>
                 <span className="text-slate-500">·</span>
                 <span>Centro Integral Automotor</span>
               </div>
@@ -708,38 +714,44 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                   </div>
                 </button>
 
-                {/* 2. Venta Automotor (PRÓXIMAMENTE) */}
-                <div
-                  className="relative h-[380px] xs:h-[410px] sm:h-[440px] rounded-[28px] overflow-hidden border border-white/10 flex flex-col justify-between p-6 text-left opacity-75 select-none"
+                {/* 2. Venta Automotor (ACTIVO) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentView("venta-automotor");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="group relative h-[380px] xs:h-[410px] sm:h-[440px] rounded-[28px] overflow-hidden border border-white/15 hover:border-white/40 flex flex-col justify-between p-6 text-left transition-all duration-300 cursor-pointer"
                 >
                   <img
                     src="/ec-detail/foto-1.jpg"
-                    alt="Venta Automotor en Haedo"
-                    className="absolute inset-0 w-full h-full object-cover filter brightness-[0.45] contrast-105 pointer-events-none"
+                    alt="Venta Automotor en El Palomar"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/70 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/60 pointer-events-none" />
 
                   <div className="relative z-10 flex items-center justify-between">
-                    <span className="text-[11px] uppercase font-bold tracking-widest text-slate-300 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15">
-                      Próximamente
+                    <span className="text-[11px] uppercase font-bold tracking-widest text-white px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20">
+                      Disponible
                     </span>
                   </div>
 
                   <div className="relative z-10 space-y-2">
-                    <h2 className="font-bold text-2xl text-slate-200 leading-tight">
+                    <h2 className="font-bold text-2xl text-white leading-tight">
                       Venta Automotor
                     </h2>
-                    <p className="text-xs text-slate-400 leading-relaxed font-light">
-                      Vehículos seminuevos seleccionados, peritados mecánicamente y consignaciones.
+                    <p className="text-xs text-slate-300 leading-relaxed font-light">
+                      Volkswagen 0 km oficiales y vehículos seminuevos seleccionados.
                     </p>
                     <div className="pt-2">
-                      <span className="inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold text-slate-400 bg-white/5 border border-white/10">
-                        En preparación
+                      <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-black bg-white group-hover:bg-slate-200 transition-colors">
+                        Entrar a Venta Automotor
+                        <HiOutlineArrowRight className="size-3.5" />
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
 
                 {/* 3. Mecánica Ligera (PRÓXIMAMENTE) */}
                 <div
@@ -747,7 +759,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                 >
                   <img
                     src="/before-after/motor-despues.jpg"
-                    alt="Mecánica Ligera en Haedo"
+                    alt="Mecánica Ligera en El Palomar"
                     className="absolute inset-0 w-full h-full object-cover filter brightness-[0.45] contrast-105 pointer-events-none"
                     loading="lazy"
                   />
@@ -947,7 +959,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
               <div className="text-center mb-10">
                 <span className="section-badge mb-3">Ubicación</span>
                 <h2 className="text-2xl sm:text-4xl font-medium text-slate-200 mb-2">Dónde Encontrarnos</h2>
-                <p className="text-slate-400 text-xs sm:text-sm">Atención con turno previo en nuestro estudio de Haedo.</p>
+                <p className="text-slate-400 text-xs sm:text-sm">Atención con turno previo en nuestro estudio de El Palomar.</p>
               </div>
 
               <div className="grid md:grid-cols-2 gap-6 items-center">
@@ -1000,7 +1012,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                 <div className="aspect-[4/3] rounded-[22px] overflow-hidden border border-white/10 relative" style={{ background: "#141414" }}>
                   <iframe
                     title={`Ubicación de ${biz.nombre}`}
-                    src="https://maps.google.com/maps?q=Orense%20711,%20Haedo,%20Buenos%20Aires&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    src="https://maps.google.com/maps?q=Orense%20711,%20El Palomar,%20Buenos%20Aires&t=&z=15&ie=UTF8&iwloc=&output=embed"
                     className="w-full h-full border-0 filter grayscale invert contrast-125 opacity-80 hover:opacity-100 transition-opacity"
                     loading="lazy"
                   />
@@ -1035,6 +1047,25 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
       {/* ============================================================== */}
       {/* VISTA 2: DI LORENZO DETAILING (Sub-web / Pestaña de Detailing)  */}
       {/* ============================================================== */}
+      {(currentView === "venta-automotor" || currentView === "vw-0km") && (
+        <DiLorenzoVentaAutomotor
+          view={currentView}
+          whatsapp={biz.whatsapp ?? ""}
+          onBackToHub={() => {
+            setCurrentView("hub");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onSelectVw0km={() => {
+            setCurrentView("vw-0km");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onBackToVenta={() => {
+            setCurrentView("venta-automotor");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      )}
+
       {currentView === "detailing" && (
         <>
           {/* 1. NAVBAR DEDICADA DE DETAILING (Con botón Volver a Di Lo Center) */}
@@ -1104,7 +1135,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
               </h1>
 
               <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto font-light leading-relaxed mb-6">
-                Tratamientos cerámicos, abrillantado artesanal, restauración de ópticas, limpieza profunda de tapizados y film de protección PPF en Haedo.
+                Tratamientos cerámicos, abrillantado artesanal, restauración de ópticas, limpieza profunda de tapizados y film de protección PPF en El Palomar.
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -1135,7 +1166,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
               {/* Header de la sección limpio y sin textos redundantes */}
               <div className="text-center mb-5 max-w-2xl mx-auto">
                 <h2 className="text-2xl sm:text-3xl font-medium text-gold">
-                  Servicios & Tarifas en Haedo
+                  Servicios & Tarifas en El Palomar
                 </h2>
               </div>
 
@@ -1200,25 +1231,26 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                   }}
                 >
                   {serviciosList.map((s, idx) => {
-                    const reservaMsg = `Hola! Me gustaría pedir información o presupuesto para el servicio: ${s.nombre} en Di Lorenzo Detailing.`;
-                    const imgSource = s.img ?? "/servicios/exterior.jpg";
-                    const hasVideo = Boolean(s.video);
+                    const item = s as DiLorenzoServiceItem;
+                    const reservaMsg = `Hola! Me gustaría pedir información o presupuesto para el servicio: ${item.nombre} en Di Lorenzo Detailing.`;
+                    const imgSource = item.img ?? "/servicios/exterior.jpg";
+                    const hasVideo = Boolean(item.video);
                     const cardSlug = SERVICE_SLUGS[idx] || `servicio-${idx}`;
 
                     return (
                       <div
-                        key={`${s.nombre}-${idx}`}
+                        key={`${item.nombre}-${idx}`}
                         id={cardSlug}
-                        className="service-card product-card rounded-[32px] overflow-hidden flex flex-col justify-end relative border border-white/15 hover:border-amber-400/50 transition-all duration-300 w-[92vw] xs:w-[410px] sm:w-[460px] md:w-[490px] lg:w-[520px] min-h-[580px] xs:min-h-[620px] sm:min-h-[650px] shrink-0 snap-center shadow-2xl"
+                        className="service-card product-card rounded-[32px] overflow-hidden flex flex-col justify-end relative border border-white/15 hover:border-amber-400/50 transition-all duration-300 w-[92vw] xs:w-[410px] sm:w-[460px] md:w-[490px] lg:w-[520px] min-h-[580px] xs:min-h-[600px] sm:min-h-[620px] shrink-0 snap-center shadow-2xl scroll-mt-20"
                         style={{ background: "#0c0c0c" }}
                       >
-                        {/* Video Reel o Foto de Fondo con brillo aumentado y sin oscuridad */}
+                        {/* Video Reel o Foto de Fondo sin tapar */}
                         {hasVideo ? (
                           <video
                             ref={(el) => {
                               serviceVideoRefs.current[idx] = el;
                             }}
-                            src={s.video}
+                            src={item.video}
                             playsInline
                             muted
                             loop
@@ -1227,36 +1259,41 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                           />
                         ) : (
                           <img
-                            src={s.img || imgSource}
-                            alt={s.nombre}
+                            src={item.img || imgSource}
+                            alt={item.nombre}
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 pointer-events-none filter brightness-105 contrast-105"
                             loading="lazy"
                           />
                         )}
 
                         {/* Sombra inferior suave únicamente detrás del título y botón para que no tape el video */}
-                        <div className="absolute bottom-0 left-0 right-0 h-44 bg-gradient-to-t from-black via-black/60 to-transparent pointer-events-none z-10" />
+                        <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-black via-black/60 to-transparent pointer-events-none z-10" />
 
-                        {/* Bloque inferior compacto: Título, Precio y Botón WhatsApp sin tapar el video */}
-                        <div className="relative z-20 p-5 sm:p-6 flex flex-col gap-2.5 text-center w-full">
-                          <div className="space-y-1">
+                        {/* Bloque inferior compacto: Título, Precio y Botón WhatsApp */}
+                        <div className="relative z-20 p-4 sm:p-5 flex flex-col gap-2 text-center w-full">
+                          <div className="space-y-0.5">
                             <h3
                               className="font-bold text-lg sm:text-xl text-white leading-tight drop-shadow-md"
                               style={{ textTransform: "none", fontFamily: "inherit" }}
                             >
-                              {s.nombre}
+                              {item.nombre}
                             </h3>
-                            {s.precio && s.precio.trim() ? (
-                              <p className="text-base sm:text-lg font-black text-gold drop-shadow">{s.precio}</p>
+                            {item.subtitulo ? (
+                              <p className="text-xs font-medium text-amber-300/95 drop-shadow">
+                                {item.subtitulo}
+                              </p>
+                            ) : null}
+                            {item.precio && item.precio.trim() ? (
+                              <p className="text-base sm:text-lg font-black text-gold drop-shadow">{item.precio}</p>
                             ) : null}
                           </div>
 
-                          <div className="pt-1.5 w-full flex justify-center">
+                          <div className="pt-1 w-full flex justify-center">
                             <a
                               href={waHref(biz, reservaMsg)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="btn-gold inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider shadow-2xl active:scale-95 transition text-center w-full max-w-[340px]"
+                              className="btn-gold inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-2xl active:scale-95 transition text-center w-full max-w-[340px]"
                             >
                               <FaWhatsapp aria-hidden className="size-4 text-emerald-950 shrink-0" />
                               <span className="text-black font-extrabold text-center">Pedir Presupuesto por WhatsApp</span>
@@ -1273,49 +1310,56 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                   const activeSvc = serviciosList[activeSlide] as DiLorenzoServiceItem | undefined;
                   if (!activeSvc) return null;
                   return (
-                    <div className="max-w-2xl mx-auto mt-2.5 rounded-2xl border border-amber-400/20 bg-zinc-950/90 px-4 py-3 shadow-xl backdrop-blur-md">
+                    <div
+                      key={activeSlide}
+                      className="max-w-3xl mx-auto mt-2.5 rounded-2xl border border-amber-400/20 bg-zinc-950/90 px-4 py-3 shadow-xl backdrop-blur-md space-y-2 transition-opacity duration-200"
+                    >
+                      {activeSvc.bullets && activeSvc.bullets.length > 0 ? (
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-xs text-slate-200 leading-snug">
+                          {activeSvc.bullets.map((b, bIdx) => (
+                            <li key={bIdx} className="flex items-start gap-1.5">
+                              <span className="text-emerald-400 font-bold shrink-0">✓</span>
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+
                       {activeSvc.opciones && activeSvc.opciones.length > 0 ? (
-                        <div className="space-y-2">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {activeSvc.opciones.map((op, idx) => (
-                              <div
-                                key={idx}
-                                className="rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 flex flex-col gap-1"
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-bold text-amber-300 leading-tight">
-                                    {op.titulo}
-                                  </span>
-                                  <span className="text-xs font-extrabold text-white bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full shrink-0">
-                                    {op.precio}
-                                  </span>
-                                </div>
-                                <div className="text-[11px] text-slate-300 leading-snug flex flex-wrap gap-x-2 gap-y-0.5">
-                                  <span>⏱ {op.trabajo}</span>
-                                  <span className="text-slate-500">·</span>
-                                  <span>🛡 {op.duracion}</span>
-                                </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {activeSvc.opciones.map((op, idx) => (
+                            <div
+                              key={idx}
+                              className="rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 flex flex-col gap-1"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-amber-300 leading-tight">
+                                  {op.titulo}
+                                </span>
+                                <span className="text-xs font-extrabold text-white bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full shrink-0">
+                                  {op.precio}
+                                </span>
                               </div>
-                            ))}
-                          </div>
-                          {activeSvc.nota && (
-                            <p className="text-[11px] sm:text-xs text-center text-emerald-300 font-medium">
-                              {activeSvc.nota}
-                            </p>
-                          )}
+                              {(op.tiempo || op.duracion) ? (
+                                <div className="text-[11px] text-slate-300 leading-snug flex flex-wrap gap-x-2 gap-y-0.5">
+                                  {op.tiempo ? <span>{op.tiempo}</span> : null}
+                                  {op.tiempo && op.duracion ? <span className="text-slate-500">·</span> : null}
+                                  {op.duracion ? <span>{op.duracion}</span> : null}
+                                </div>
+                              ) : null}
+                            </div>
+                          ))}
                         </div>
-                      ) : (
-                        <div className="text-center space-y-1">
-                          <p className="text-xs sm:text-sm text-slate-200 leading-snug">
-                            {activeSvc.descripcion}
-                          </p>
-                          {activeSvc.proteccion && (
-                            <p className="text-[11px] text-amber-300/90 font-medium">
-                              {activeSvc.proteccion}
-                            </p>
-                          )}
+                      ) : null}
+
+                      {(activeSvc.duracion || activeSvc.tiempo || activeSvc.ubicacion || activeSvc.nota) ? (
+                        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-300 border-t border-white/10 pt-2 text-center">
+                          {activeSvc.duracion ? <span className="text-slate-200 font-medium">{activeSvc.duracion}</span> : null}
+                          {activeSvc.tiempo ? <span className="text-slate-200 font-medium">{activeSvc.tiempo}</span> : null}
+                          {activeSvc.ubicacion ? <span>{activeSvc.ubicacion}</span> : null}
+                          {activeSvc.nota ? <span className="text-emerald-300 font-medium">{activeSvc.nota}</span> : null}
                         </div>
-                      )}
+                      ) : null}
                     </div>
                   );
                 })()}
@@ -1375,7 +1419,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
               <div className="text-center mb-10">
                 <span className="section-badge mb-3">Ubicación</span>
                 <h2 className="text-2xl sm:text-4xl font-medium text-gold mb-2">Dónde Encontrarnos</h2>
-                <p className="text-slate-400 text-xs sm:text-sm">Atención con turno previo en nuestro estudio de Haedo.</p>
+                <p className="text-slate-400 text-xs sm:text-sm">Atención con turno previo en nuestro estudio de El Palomar.</p>
               </div>
 
               <div className="grid md:grid-cols-2 gap-6 items-center">
@@ -1427,7 +1471,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                 <div className="aspect-[4/3] rounded-[22px] overflow-hidden border border-white/10 relative" style={{ background: "#141414" }}>
                   <iframe
                     title={`Ubicación de ${biz.nombre}`}
-                    src="https://maps.google.com/maps?q=Orense%20711,%20Haedo,%20Buenos%20Aires&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    src="https://maps.google.com/maps?q=Orense%20711,%20El Palomar,%20Buenos%20Aires&t=&z=15&ie=UTF8&iwloc=&output=embed"
                     className="w-full h-full border-0 filter grayscale invert contrast-125 opacity-80 hover:opacity-100 transition-opacity"
                     loading="lazy"
                   />
