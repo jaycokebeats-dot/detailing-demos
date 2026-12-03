@@ -1,89 +1,149 @@
 import type { Business, ServiceItem } from "./business-helpers";
 
 export type DiLorenzoServiceItem = ServiceItem & {
+  subtitulo?: string;
+  bullets?: string[];
   opciones?: {
     titulo: string;
     precio: string;
-    trabajo: string;
-    duracion: string;
+    tiempo?: string;
+    duracion?: string;
   }[];
+  duracion?: string;
+  tiempo?: string;
+  ubicacion?: string;
   nota?: string;
 };
 
 export const DI_LORENZO_SERVICIOS: DiLorenzoServiceItem[] = [
   {
-    nombre: "Pulido Exterior de Ópticas",
+    nombre: "Pulido y Restauración de Ópticas",
     descripcion:
-      "Micro-lijado y sellado UV para eliminar opacidad y recuperar máxima transparencia y luminosidad.",
+      "Mejorá la visibilidad, estética y pasá la VTV sin desarmar.",
     ideal_si: "Ópticas amarillentas, opacas o con visibilidad reducida.",
     precio: "Desde $30.000 c/u",
     proteccion: "Sellado UV Polimérico de Alta Duración",
     img: "/ec-detail/opticas_full.jpg",
     video: "/videos/di-lorenzo/opticas.mp4",
+    bullets: [
+      "Mejorá la visibilidad, estética y pasá la VTV sin desarmar",
+    ],
     opciones: [
       {
-        titulo: "1. Pulido convencional",
+        titulo: "Pulido convencional",
         precio: "$30.000 c/u",
-        trabajo: "1 hora",
-        duracion: "6 a 8 meses (ideal VTV o venta)",
+        duracion: "Duración: 8 meses",
+        tiempo: "Tiempo: 1 hs aprox.",
       },
       {
-        titulo: "2. Sellado con polímero líquido (calidad alemana)",
+        titulo: "Con polímero líquido",
         precio: "$40.000 c/u",
-        trabajo: "3 horas",
-        duracion: "2 años o más (máx. protección)",
+        duracion: "Duración: 2 años",
+        tiempo: "Tiempo: 2 a 3 hs",
       },
     ],
-    nota: "🚚 Servicio a domicilio sin cargo, consultar zonas",
+    ubicacion: "A domicilio sin cargo (consultar zonas) o en taller (El Palomar)",
+    nota: "Pagos: Efectivo o MercadoPago",
   },
   {
     nombre: "Abrillantado Premium",
+    subtitulo: "Pulido Intermedio",
     descripcion:
-      "Pulido en 1 paso intensivo para remover microrrayones y devolver brillo y profundidad al color.",
-    ideal_si: "Revivir el brillo del vehículo de forma rápida a un costo accesible.",
+      "Elimina 70% a 80% de rayas reales con terminación espejo, brillo intenso y color profundo.",
+    ideal_si: "Mantenerlo o revalorizarlo antes de vender.",
     precio: "Desde $165.000",
-    proteccion: "Sellador Sintético / Carnauba de Alto Brillo",
+    proteccion: "Sellado con cera de carnauba sin cargo",
     img: "/ec-detail/abrillantado.jpg",
     video: "/videos/di-lorenzo/abrillantado.mp4",
+    bullets: [
+      "Elimina 70% a 80% de rayas reales",
+      "Terminación espejo, brillo intenso y color profundo",
+      "Sellado con cera de carnauba sin cargo",
+      "Opcional: Sellado híbrido +$80.000 (máxima repelencia)",
+      "Ideal para mantenerlo o revalorizarlo antes de vender",
+    ],
+    ubicacion: "Taller en El Palomar – Productos de primera línea",
   },
   {
-    nombre: "Servicio Pre-Venta (Particular - Agencias)",
+    nombre: "Servicio Pre-Venta",
+    subtitulo: "Particulares y Agencias",
     descripcion:
-      "Acondicionamiento integral de carrocería e interiores para maximizar el valor de reventa.",
-    ideal_si: "Vas a publicar tu auto para la venta y querés que se destaque de inmediato.",
-    precio: "Solicitar Presupuesto",
+      "Acondicionamiento integral de carrocería, motor e interior para revalorizar el vehículo y venderlo más rápido.",
+    ideal_si: "Vas a publicar tu auto para la venta y querés que se destaque.",
+    precio: "Desde $445.000",
     proteccion: "Preparación Comercial Showroom",
     img: "/ec-detail/foto-7.jpg",
+    bullets: [
+      "Lavado profundo de carrocería y repasada suave al motor",
+      "Limpieza integral de tapizados e interior",
+      "Abrillantado exterior y acondicionado de plásticos",
+      "Ideal para revalorizar el vehículo y venderlo más rápido",
+    ],
+    ubicacion: "Taller en El Palomar",
+    nota: "Consultar valores según estado y tamaño del vehículo",
   },
   {
-    nombre: "Limpieza de Tapizados",
+    nombre: "Limpieza de Tapizados e Interior Completo",
     descripcion:
-      "Higienización profunda con inyección-extracción y desinfección total del habitáculo.",
-    ideal_si: "Recuperar la textura, aroma y sensación de auto limpio y cuidado al detalle.",
-    precio: "Desde $65.000",
+      "Limpieza profunda al detalle en todo el habitáculo con máquina de inyección y aspiración.",
+    ideal_si: "Recuperar la textura, higiene y protección de plásticos interiores.",
+    precio: "$280.000",
     proteccion: "Desinfección & Acondicionado Profundo",
     img: "/ec-detail/tapizado.jpg",
     video: "/videos/di-lorenzo/tapizados.mp4",
+    bullets: [
+      "Limpieza profunda al detalle en todo el habitáculo",
+      "Desinfección y extracción con máquina de inyección y aspiración",
+      "Acondicionado y protección de plásticos interiores",
+    ],
+    tiempo: "Tiempo de trabajo: 2 días aprox.",
   },
   {
-    nombre: "Tratamiento Cerámico / Acrílico",
+    nombre: "Tratamiento Acrílico o Cerámico",
     descripcion:
-      "Corrección de laca y sellado nanotecnológico con brillo espejo permanente y máxima hidrofobia.",
-    ideal_si: "Brillo extremo espejo y protección a largo plazo contra el sol y factores climáticos.",
-    precio: "Consultar según vehículo",
-    proteccion: "Brillo Espejo & Máxima Hidrofobia",
+      "Lavado al detalle, descontaminado y pulido intensivo (máxima corrección sin comprometer la pintura).",
+    ideal_si: "Brillo extremo espejo y protección a largo plazo.",
+    precio: "Desde $250.000",
+    proteccion: "Sellado Acrílico o Cerámico a elección",
     img: "/servicios/ceramico-real.jpg",
     video: "/videos/di-lorenzo/acrilico.mp4",
+    bullets: [
+      "Lavado al detalle, descontaminado y pulido intensivo",
+      "Máxima corrección sin comprometer la pintura",
+    ],
+    opciones: [
+      {
+        titulo: "Acrílico",
+        precio: "Desde $250.000",
+        duracion: "Protección: 6 meses",
+      },
+      {
+        titulo: "Cerámico",
+        precio: "Desde $360.000",
+        duracion: "Protección: 2 a 3 años",
+      },
+    ],
+    tiempo: "Tiempo: 3 días aprox. (0km: de un día para el otro)",
+    nota: "Valores base para vehículo mediano sin baúl",
   },
   {
-    nombre: "Tratamiento Motos",
+    nombre: "Tratamiento Detailing para Motos",
     descripcion:
-      "Cuidado artesanal, descontaminado, pulido y protección térmica para motos y cuatriciclos.",
-    ideal_si: "Cuidado artesanal y protección duradera para motos de calle, pista o custom.",
-    precio: "Desde $180.000",
-    proteccion: "Sellado Cerámico Térmico & Hidrofóbico",
+      "Lavado al detalle, pulido intensivo y Tratamiento Cerámico Gtechniq para máximo brillo y repelencia.",
+    ideal_si: "Máximo brillo, profundidad y repelencia al agua y suciedad.",
+    precio: "$180.000",
+    proteccion: "Tratamiento Cerámico Gtechniq",
     img: "/ec-detail/foto-3.jpg",
     video: "/videos/di-lorenzo/motos.mp4",
+    bullets: [
+      "Lavado al detalle",
+      "Pulido intensivo + Tratamiento Cerámico Gtechniq",
+      "Máximo brillo, profundidad y repelencia al agua y suciedad",
+    ],
+    duracion: "Duración: 18 a 24 meses (con mantenimiento)",
+    tiempo: "Tiempo: de un día para el otro (según estado)",
+    ubicacion: "Taller en El Palomar – Productos de primera línea",
+    nota: "Efectivo o Transferencia",
   },
 ];
 
@@ -94,8 +154,8 @@ export const DI_LORENZO_BUSINESS: Business = {
   telefono: "011 15-3376-7004",
   whatsapp: "5491133767004",
   instagram: "dilorenzodetailing",
-  direccion: "Orense 711, Haedo",
-  ciudad: "Haedo",
+  direccion: "Orense 711, El Palomar",
+  ciudad: "El Palomar",
   provincia: "Buenos Aires",
   rating: 4.9,
   reviews_count: 40,
@@ -106,7 +166,7 @@ export const DI_LORENZO_BUSINESS: Business = {
   pais: "AR",
   template: "argentina",
   video_hero: "/videos/hero-compilado-blanco.mp4",
-  hero_titulo: "Centro Integral Automotor en Haedo,",
+  hero_titulo: "Centro Integral Automotor en El Palomar,",
   hero_titulo_gold: "Detailing, Venta y Mecánica Ligera.",
   hero_subtitulo:
     "Tratamientos cerámicos, corrección de laca, restauración de ópticas, compra-venta de unidades seleccionadas y service preventivo artesanal.",
