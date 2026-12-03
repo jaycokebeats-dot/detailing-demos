@@ -37,9 +37,29 @@ const TALLER_DEMO_BUSINESS: Business = {
   nombre: "Taller Piloto Detail Studio",
 };
 
+const DEMO_COLOMBIA_BUSINESS: Business = {
+  slug: "demo-colombia",
+  nombre: "Poblado Auto Studio & PPF",
+  telefono: "+57 300 412 8890",
+  whatsapp: "573004128890",
+  instagram: null,
+  direccion: "Cra. 43A #11Sur-45, El Poblado, Medellín, Antioquia",
+  ciudad: "El Poblado, Medellín",
+  pais: "CO",
+  provincia: "Antioquia",
+  template: "colombia",
+  nicho: "wrapping",
+  rating: 4.9,
+  reviews_count: 64,
+  horario: "Lun a Sáb 8:00 a. m. – 6:00 p. m.",
+  fotos: [],
+  maps_url: "https://www.google.com/maps/search/?api=1&query=El+Poblado+Medellin",
+};
+
 const rawList: Business[] = [
   DEFAULT_DEMO_BUSINESS,
   TALLER_DEMO_BUSINESS,
+  DEMO_COLOMBIA_BUSINESS,
   BORGES_BUSINESS,
   JDS_DETAILING_BUSINESS,
   JDS_ALIAS,
@@ -65,6 +85,7 @@ export function getAllBusinesses(): Business[] {
 export function getBusiness(slug: string): Business | undefined {
   if (slug === "demo") return DEFAULT_DEMO_BUSINESS;
   if (slug === "taller-demo") return TALLER_DEMO_BUSINESS;
+  if (slug === "demo-colombia") return DEMO_COLOMBIA_BUSINESS;
   if (slug === "borges-ppf-y-detailing") return BORGES_BUSINESS;
   if (slug === "jds-detailing" || slug === "jds-detailing-car-estudio" || slug === "jds") return JDS_DETAILING_BUSINESS;
   if (slug === "shalom" || slug === "shalom-estetica-automotriz" || slug === "shalom-detailing") return SHALOM_BUSINESS;

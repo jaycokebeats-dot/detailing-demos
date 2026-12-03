@@ -32,12 +32,22 @@ export const XPEL_COLORS: ColorOption[] = [
   { id: "obsidian-black", name: "OBSIDIAN BLACK", hex: "#121212", finish: "Gloss" },
 ];
 
-export default function PpfColorVisualizer({ biz }: { biz: Business }) {
-  const [carType, setCarType] = useState<CarType>("SEDAN");
+export default function PpfColorVisualizer({
+  biz,
+  onSelectionChange,
+}: {
+  biz: Business;
+  onSelectionChange?: (color: ColorOption, carType: CarType) => void;
+}) {
+  const [carType, setCarType] = useState<CarType>("SPORT");
   const [selectedColor, setSelectedColor] = useState<ColorOption>(XPEL_COLORS[1]); // Default XPEL Yellow
 
   const carKey = carType.toLowerCase();
   const carImgSrc = `/visualizer/${carKey}_${selectedColor.id}.png`;
+
+  useEffect(() => {
+    onSelectionChange?.(selectedColor, carType);
+  }, [selectedColor, carType, onSelectionChange]);
 
   // Preload all 16 official XPEL images for instant 0ms switching
   useEffect(() => {

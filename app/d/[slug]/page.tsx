@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isSpain = biz.pais === "ES" || biz.template === "spain";
   const isMexico = biz.pais === "MX" || biz.template === "mexico";
   const isPanama = biz.pais === "PA" || biz.template === "panama";
+  const isColombia = biz.pais === "CO" || biz.template === "colombia";
   const isPlatinum = slug === "platinum-detallado-automotriz-a-domicilio" || biz.slug === "platinum-detallado-automotriz-a-domicilio";
   const isShalom = slug === "shalom-estetica-automotriz" || slug === "shalom" || biz.slug === "shalom-estetica-automotriz";
   const isMcDetail = slug === "mc-detail-detailing" || slug === "mc-detail" || biz.slug === "mc-detail-detailing";
@@ -64,6 +65,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } else if (isPanama) {
     titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — Wrap, PPF, Cerámico y Papel Ahumado en ${biz.ciudad}`;
     descripcion = `Estética automotriz, cambio de color (wrap), protección PPF, cerámico 9H y papel ahumado nanocerámico en ${biz.ciudad}, Panamá. Prueba colores en vivo y cotiza por WhatsApp.`;
+  } else if (isColombia) {
+    titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — PPF, Wrapping, Cerámico y Detailing en ${biz.ciudad}`;
+    descripcion = `Estética automotriz en ${biz.ciudad}, Colombia: protección PPF, cambio de color (wrapping), recubrimiento cerámico 9H, polarizado nanocerámico y detailing profesional. Cotiza por WhatsApp.`;
   } else if (isMexico) {
     descripcion = `Detailing profesional en ${biz.ciudad}: corrección de pintura, recubrimiento cerámico y estética interior. Cotiza por WhatsApp.`;
     if (biz.nicho === "wrapping") {
@@ -315,7 +319,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: descripcion,
       url: canonicalUrl,
       siteName: brandName,
-      locale: isSpain ? "es_ES" : isMexico ? "es_MX" : "es_AR",
+      locale: isSpain ? "es_ES" : isMexico ? "es_MX" : isColombia ? "es_CO" : "es_AR",
       type: "website",
       images: [
         {
