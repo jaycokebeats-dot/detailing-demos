@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
-import type { Business } from "@/data/business-helpers";
+import type { Business, VehiculoId } from "@/data/business-helpers";
 import { DEFAULT_DEMO_BUSINESS } from "@/data/demo-business";
 import { getBusinessData, resolveWorkshopSlug } from "@/lib/supabase";
+import {
+  SERVICIOS_PLATINUM,
+  COMPLEMENTOS_PLATINUM,
+  TIPOS_VEHICULO,
+} from "@/components/mexico/CotizadorPlatinum";
 import {
   MedioPago,
   ChequeInfo,
@@ -63,17 +68,17 @@ import {
 
 const CATEGORIAS_GASTO_CONFIG: Record<
   GastoCategoria,
-  { label: string; icon: string; color: string }
+  { label: string; labelMx: string; icon: string; color: string }
 > = {
-  alquiler: { label: "Alquiler Taller", icon: "🏢", color: "#38bdf8" },
-  luz: { label: "Luz / Electricidad", icon: "⚡", color: "#fbbf24" },
-  internet: { label: "Internet / Teléfono", icon: "🌐", color: "#818cf8" },
-  insumos: { label: "Insumos Detailing", icon: "🧽", color: "#34d399" },
-  polarizado_ppf: { label: "Láminas & PPF", icon: "🛡️", color: "#38bdf8" },
-  proveedor: { label: "Proveedores Varios", icon: "📦", color: "#f472b6" },
-  impuestos: { label: "Impuestos / Tasas", icon: "🏛️", color: "#fb7185" },
-  mantenimiento: { label: "Mantenimiento / Taller", icon: "🔧", color: "#a78bfa" },
-  otro: { label: "Otros Gastos", icon: "🏷️", color: "#94a3b8" },
+  alquiler: { label: "Alquiler Taller", labelMx: "Renta / Base / Gasolina", icon: "🏢", color: "#38bdf8" },
+  luz: { label: "Luz / Electricidad", labelMx: "Luz / Agua / Generador", icon: "⚡", color: "#fbbf24" },
+  internet: { label: "Internet / Teléfono", labelMx: "Internet / Celular", icon: "🌐", color: "#818cf8" },
+  insumos: { label: "Insumos Detailing", labelMx: "Químicos & Insumos Detailing", icon: "🧽", color: "#34d399" },
+  polarizado_ppf: { label: "Láminas & PPF", labelMx: "Cerámicos, Pads & Microfibras", icon: "🛡️", color: "#38bdf8" },
+  proveedor: { label: "Proveedores Varios", labelMx: "Proveedores & Equipo", icon: "📦", color: "#f472b6" },
+  impuestos: { label: "Impuestos / Tasas", labelMx: "Impuestos / Contador", icon: "🏛️", color: "#fb7185" },
+  mantenimiento: { label: "Mantenimiento / Taller", labelMx: "Mantenimiento Unidad / Equipo", icon: "🔧", color: "#a78bfa" },
+  otro: { label: "Otros Gastos", labelMx: "Otros Gastos", icon: "🏷️", color: "#94a3b8" },
 };
 
 const SERVICIOS_SUGERIDOS_DEFAULT = [
@@ -96,21 +101,51 @@ function parseNumericPrice(precioStr: string): number {
 }
 
 export type ServicioFormItem = {
+  id?: string;
+  grupo?: "servicio" | "adicional" | "extra";
+  categoriaLabel?: string;
   nombre: string;
   precioNum: number;
   precioManual: string;
+  preciosPorVehiculo?: Partial<Record<VehiculoId, number | null>>;
   detalle: string;
   activo: boolean;
 };
 
-// Helper: Formato Pesos Argentinos ($ 450.000)
-function formatPesos(monto: number, ocultar = false): string {
+// Helper: Formato Moneda (ARS para Argentina, MXN para México)
+function formatCurrency(monto: number, ocultar = false, isMx = false): string {
   if (ocultar) return "$ ••••••";
+  if (isMx) {
+    const formatted = new Intl.NumberFormat("es-MX", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(monto);
+    return `$${formatted} MXN`;
+  }
   return new Intl.NumberFormat("es-AR", {
     style: "currency",
     currency: "ARS",
     maximumFractionDigits: 0,
   }).format(monto);
+}
+
+// Helper: Limpiar teléfono (Argentina o México) para URL de WhatsApp wa.me
+function cleanWhatsAppPhone(tel?: string, isMx = false): string {
+  if (!tel) return "";
+  let digits = tel.replace(/\D/g, "");
+  if (!digits) return "";
+  if (isMx) {
+    if (digits.startsWith("521") && digits.length === 13) return `52${digits.slice(3)}`;
+    if (digits.startsWith("52") && digits.length === 12) return digits;
+    if (digits.length === 10) return `52${digits}`;
+    return digits;
+  }
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.startsWith("549")) return digits;
+  if (digits.startsWith("54") && !digits.startsWith("549")) return `549${digits.slice(2)}`;
+  digits = digits.replace(/^(11|[23]\d{1,3})15(\d+)$/, "$1$2");
+  if (digits.length === 10) return `549${digits}`;
+  return digits;
 }
 
 // Helper: Formato de Fecha (DD/MM/AAAA)
@@ -137,19 +172,6 @@ function formatFechaConDia(fechaIso: string): string {
   const nombreDia = dias[dateObj.getDay()] || "";
   const nombreMes = meses[m - 1] || "";
   return `${nombreDia} ${d} de ${nombreMes}`;
-}
-
-// Helper: Limpiar teléfono de Argentina para URL de WhatsApp wa.me
-function cleanWhatsAppPhone(tel?: string): string {
-  if (!tel) return "";
-  let digits = tel.replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("0")) digits = digits.slice(1);
-  if (digits.startsWith("549")) return digits;
-  if (digits.startsWith("54") && !digits.startsWith("549")) return `549${digits.slice(2)}`;
-  digits = digits.replace(/^(11|[23]\d{1,3})15(\d+)$/, "$1$2");
-  if (digits.length === 10) return `549${digits}`;
-  return digits;
 }
 
 // Helper: Obtener nombre del mes a partir de YYYY-MM
@@ -182,11 +204,14 @@ function isToday(fechaIso: string): boolean {
 }
 
 // Helper: Formatear servicios con su precio individual para mensajes de WhatsApp
-function formatServiciosWhatsApp(t: {
-  servicios?: string[];
-  serviciosDetalle?: TrabajoServicioDetalle[];
-  monto: number;
-}): string {
+function formatServiciosWhatsApp(
+  t: {
+    servicios?: string[];
+    serviciosDetalle?: TrabajoServicioDetalle[];
+    monto: number;
+  },
+  isMx = false
+): string {
   // Caso 1: Tiene desglose estructurado con precios (serviciosDetalle)
   if (t.serviciosDetalle && t.serviciosDetalle.length > 0) {
     // Si sólo hay un servicio y no tenía precio cargado pero el trabajo tiene monto total
@@ -200,7 +225,7 @@ function formatServiciosWhatsApp(t: {
         s.detalle?.trim() && !s.nombre.toLowerCase().includes(s.detalle.trim().toLowerCase())
           ? ` (${s.detalle.trim()})`
           : "";
-      return `• ${s.nombre}${detalle}: *${formatPesos(t.monto)}*`;
+      return `• ${s.nombre}${detalle}: *${formatCurrency(t.monto, false, isMx)}*`;
     }
 
     return t.serviciosDetalle
@@ -210,7 +235,7 @@ function formatServiciosWhatsApp(t: {
             ? ` (${s.detalle.trim()})`
             : "";
         if (s.precio && s.precio > 0) {
-          return `• ${s.nombre}${detalle}: *${formatPesos(s.precio)}*`;
+          return `• ${s.nombre}${detalle}: *${formatCurrency(s.precio, false, isMx)}*`;
         }
         return `• ${s.nombre}${detalle}`;
       })
@@ -220,7 +245,7 @@ function formatServiciosWhatsApp(t: {
   // Caso 2: Tiene lista simple de strings (presupuestos o trabajos heredados)
   if (t.servicios && t.servicios.length > 0) {
     if (t.servicios.length === 1 && t.monto > 0 && !t.servicios[0].includes("$")) {
-      return `• ${t.servicios[0]}: *${formatPesos(t.monto)}*`;
+      return `• ${t.servicios[0]}: *${formatCurrency(t.monto, false, isMx)}*`;
     }
 
     return t.servicios
@@ -231,7 +256,7 @@ function formatServiciosWhatsApp(t: {
           const nombre = match[1].trim();
           const num = parseInt(match[2].replace(/[^\d]/g, ""), 10);
           if (!isNaN(num) && num > 0) {
-            return `• ${nombre}: *${formatPesos(num)}*`;
+            return `• ${nombre}: *${formatCurrency(num, false, isMx)}*`;
           }
         }
         return `• ${str}`;
@@ -239,11 +264,15 @@ function formatServiciosWhatsApp(t: {
       .join("\n");
   }
 
-  return t.monto > 0 ? `• Servicio General: *${formatPesos(t.monto)}*` : "• Servicio General";
+  return t.monto > 0 ? `• Servicio General: *${formatCurrency(t.monto, false, isMx)}*` : "• Servicio General";
 }
 
-// Datos de ejemplo iniciales para que el taller entienda la herramienta al instante
+// Datos iniciales por taller: Platinum arranca 100% vacío para que lo pruebe con su propia base de datos limpia
 function getInitialData(slug: string): { trabajos: Trabajo[]; gastos: Gasto[]; presupuestos: PresupuestoGuardado[]; clientes?: ClienteFrecuente[] } {
+  const clean = (slug || "").toLowerCase().trim();
+  if (clean.includes("platinum")) {
+    return { trabajos: [], gastos: [], presupuestos: [], clientes: [] };
+  }
   const hoy = new Date();
   const yyyy = hoy.getFullYear();
   const mm = String(hoy.getMonth() + 1).padStart(2, "0");
@@ -404,6 +433,22 @@ export default function TallerGestionPage() {
   const [biz, setBiz] = useState<Business>(DEFAULT_DEMO_BUSINESS);
   const [currentSlug, setCurrentSlug] = useState<string>("am-centro-de-estetica-vehicular");
   const [loading, setLoading] = useState<boolean>(true);
+  const [formTipoVehiculo, setFormTipoVehiculo] = useState<VehiculoId>("auto");
+
+  const isPlatinum = useMemo(
+    () =>
+      currentSlug.includes("platinum") ||
+      biz.slug === "platinum-detallado-automotriz-a-domicilio",
+    [currentSlug, biz.slug]
+  );
+
+  const isMx = useMemo(
+    () => isPlatinum || biz.pais === "MX" || biz.template === "mexico",
+    [isPlatinum, biz.pais, biz.template]
+  );
+
+  const formatPesos = (monto: number, ocultar = false) =>
+    formatCurrency(monto, ocultar, isMx);
 
   // Estados de datos principales
   const [trabajos, setTrabajos] = useState<Trabajo[]>([]);
@@ -643,10 +688,34 @@ export default function TallerGestionPage() {
     }
   }, [presupuestos, currentSlug]);
 
-  // Generadores de Mensajes de WhatsApp con Desglose Individual de Servicios y Señas
+  // Generadores de Mensajes de WhatsApp con Desglose Individual de Servicios y Señas / Anticipos
   const getMensajeConfirmacionTurno = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    const serviciosTexto = formatServiciosWhatsApp(t);
+    const serviciosTexto = formatServiciosWhatsApp(t, isMx);
+
+    if (isMx) {
+      const anticipoTexto =
+        t.senia && t.senia > 0
+          ? `• *Total cotizado:* ${formatPesos(t.monto)}\n• *Anticipo registrado:* - ${formatPesos(t.senia)}\n• *Saldo a liquidar al finalizar:* *${formatPesos(Math.max(0, t.monto - t.senia))}*`
+          : `• *Total:* ${formatPesos(t.monto)}`;
+
+      const lugarTexto = isPlatinum
+        ? `• *Modalidad:* Servicio a domicilio en ${biz.ciudad || "Querétaro"}\n`
+        : biz.direccion
+        ? `• *Ubicación:* ${biz.direccion}, ${biz.ciudad}\n`
+        : "";
+
+      return `${saludo} Te confirmamos tu cita para tu *${t.vehiculo}* con *${biz.nombre}*.
+
+• *Fecha programada:* ${formatFechaConDia(t.fecha)}
+• *Horario:* ${t.horaTurno || "09:00"} hrs
+• *Servicios a realizar:*
+${serviciosTexto}
+${anticipoTexto}
+${lugarTexto}
+¡Muchas gracias por tu confianza! Cualquier duda puedes escribirnos por este medio.`;
+    }
+
     const seniaTexto =
       t.senia && t.senia > 0
         ? `• *Total presupuestado:* ${formatPesos(t.monto)}\n• *Seña entregada:* - ${formatPesos(t.senia)}\n• *Saldo a abonar al retirar:* *${formatPesos(Math.max(0, t.monto - t.senia))}*`
@@ -665,7 +734,29 @@ ${biz.direccion ? `• *Taller:* ${biz.direccion}, ${biz.ciudad}\n` : ""}
 
   const getMensajeRecordatorioTurno = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    const serviciosTexto = formatServiciosWhatsApp(t);
+    const serviciosTexto = formatServiciosWhatsApp(t, isMx);
+
+    if (isMx) {
+      const anticipoTexto =
+        t.senia && t.senia > 0
+          ? `• *Total:* ${formatPesos(t.monto)}\n• *Anticipo:* - ${formatPesos(t.senia)}\n• *Saldo pendiente:* *${formatPesos(Math.max(0, t.monto - t.senia))}*`
+          : `• *Total:* ${formatPesos(t.monto)}`;
+
+      const lugarTexto = isPlatinum
+        ? `• *Modalidad:* Servicio a domicilio en ${biz.ciudad || "Querétaro"}\n`
+        : biz.direccion
+        ? `• *Ubicación:* ${biz.direccion}, ${biz.ciudad}\n`
+        : "";
+
+      return `${saludo} Te recordamos que mañana ${formatFechaConDia(t.fecha)} a las *${t.horaTurno || "09:00"} hrs* tenemos agendado el servicio para tu *${t.vehiculo}* con *${biz.nombre}*.
+
+• *Servicios:*
+${serviciosTexto}
+${anticipoTexto}
+${lugarTexto}
+Por favor confírmanos con un "SÍ" por este medio. ¡Muchas gracias!`;
+    }
+
     const seniaTexto =
       t.senia && t.senia > 0
         ? `• *Total:* ${formatPesos(t.monto)}\n• *Seña entregada:* - ${formatPesos(t.senia)}\n• *Saldo al retirar:* *${formatPesos(Math.max(0, t.monto - t.senia))}*`
@@ -682,7 +773,29 @@ Por favor avisanos con un "SÍ" para confirmar la recepción del vehículo. ¡Mu
 
   const getMensajeAutoListo = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    const serviciosTexto = formatServiciosWhatsApp(t);
+    const serviciosTexto = formatServiciosWhatsApp(t, isMx);
+
+    if (isMx) {
+      const estado = t.estadoPago === "cobrado" ? "Pagado" : "Pendiente de pago";
+      let detalleCobro = `• *Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})`;
+      if (t.senia && t.senia > 0) {
+        const resta = Math.max(0, t.monto - t.senia);
+        if (t.estadoPago === "cobrado") {
+          detalleCobro = `• *Total:* ${formatPesos(t.monto)}\n• *Anticipo:* - ${formatPesos(t.senia)}\n• *Estado:* Totalmente liquidado (${t.medioPago.toUpperCase()})`;
+        } else {
+          detalleCobro = `• *Total:* ${formatPesos(t.monto)}\n• *Anticipo:* - ${formatPesos(t.senia)}\n• *Saldo a liquidar:* *${formatPesos(resta)}* (${t.medioPago.toUpperCase()})`;
+        }
+      }
+
+      return `${saludo} Te avisamos que el detallado de tu *${t.vehiculo}* con *${biz.nombre}* ha quedado terminado y listo.
+
+• *Servicios realizados:*
+${serviciosTexto}
+${detalleCobro}
+
+¡Quedó impecable! Muchas gracias por tu preferencia.`;
+    }
+
     const estado = t.estadoPago === "cobrado" ? "Abonado" : "Pendiente de pago";
 
     let detalleCobro = `• *Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})`;
@@ -706,7 +819,30 @@ ${biz.direccion ? `• *Taller:* ${biz.direccion}, ${biz.ciudad}\n` : ""}
 
   const getMensajeDetalleTrabajo = (t: Trabajo) => {
     const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    const serviciosTexto = formatServiciosWhatsApp(t);
+    const serviciosTexto = formatServiciosWhatsApp(t, isMx);
+
+    if (isMx) {
+      const estado = t.estadoPago === "cobrado" ? "Pagado" : "Pendiente de pago";
+      let detalleCobro = `*Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})`;
+      if (t.senia && t.senia > 0) {
+        const resta = Math.max(0, t.monto - t.senia);
+        if (t.estadoPago === "cobrado") {
+          detalleCobro = `*Total:* ${formatPesos(t.monto)}\n*Anticipo:* - ${formatPesos(t.senia)}\n*Estado:* Totalmente liquidado (${t.medioPago.toUpperCase()})`;
+        } else {
+          detalleCobro = `*Total:* ${formatPesos(t.monto)}\n*Anticipo:* - ${formatPesos(t.senia)}\n*Saldo pendiente:* *${formatPesos(resta)}* (${t.medioPago.toUpperCase()})`;
+        }
+      }
+
+      return `${saludo} Te compartimos el resumen de tu servicio con *${biz.nombre}*.
+
+*Vehículo:* ${t.vehiculo}
+*Servicios:*
+${serviciosTexto}
+${detalleCobro}
+${t.notas ? `• Nota: ${t.notas}\n` : ""}
+¡Quedamos a tus órdenes para cualquier duda! Muchas gracias.`;
+    }
+
     const estado = t.estadoPago === "cobrado" ? "Abonado" : "Pendiente de pago";
 
     let detalleCobro = `*Total:* ${formatPesos(t.monto)} (${estado} - ${t.medioPago.toUpperCase()})`;
@@ -730,7 +866,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
   };
 
   const enviarWhatsAppDirecto = (t: Trabajo, texto: string) => {
-    const cleanPhone = cleanWhatsAppPhone(t.telefono);
+    const cleanPhone = cleanWhatsAppPhone(t.telefono, isMx);
     const url = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(texto)}`
       : `https://wa.me/?text=${encodeURIComponent(texto)}`;
@@ -1262,8 +1398,91 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     };
   }, [trabajosMes, gastosMes, chequesPendientes]);
 
-  // Obtener catálogo base de servicios con sus precios preestablecidos
-  const getCatalogServiciosBase = (): ServicioFormItem[] => {
+  // Obtener catálogo base de servicios con sus precios preestablecidos (para Platinum usa en vivo su Cotizador Interactivo con las 5 tallas de vehículo)
+  const getCatalogServiciosBase = (vehiculoTipo: VehiculoId = formTipoVehiculo): ServicioFormItem[] => {
+    if (isPlatinum) {
+      const catLabels: Record<string, string> = {
+        combos: "Combos Estrella",
+        interiores: "Interiores & Vapor",
+        correccion: "Pulidos & Cerámico",
+        "brillo-proteccion": "Brillo & Protección",
+        mantenimiento: "Mantenimiento Express",
+      };
+
+      const rawServicios =
+        biz.cotizador_platinum?.servicios && biz.cotizador_platinum.servicios.length > 0
+          ? biz.cotizador_platinum.servicios
+          : SERVICIOS_PLATINUM;
+
+      // Deduplicar por id (ej. ceramic-shield) manteniendo el orden
+      const seenIds = new Set<string>();
+      const items: ServicioFormItem[] = [];
+
+      for (const s of rawServicios) {
+        if (seenIds.has(s.id)) continue;
+        seenIds.add(s.id);
+        const nombreLimpio = s.nombre.replace(/\s*UPDATE\s*/gi, "").trim();
+        const precioTalla = s.precios?.[vehiculoTipo] ?? s.precios?.auto ?? 0;
+        const num = typeof precioTalla === "number" && precioTalla > 0 ? precioTalla : 0;
+        items.push({
+          id: s.id,
+          grupo: "servicio",
+          categoriaLabel: catLabels[s.categoria] || "Tratamiento",
+          nombre: nombreLimpio,
+          precioNum: num,
+          precioManual: num > 0 ? num.toString() : "",
+          preciosPorVehiculo: s.precios,
+          detalle: "",
+          activo: false,
+        });
+      }
+
+      const rawComplementos =
+        biz.cotizador_platinum?.complementos && biz.cotizador_platinum.complementos.length > 0
+          ? biz.cotizador_platinum.complementos
+          : COMPLEMENTOS_PLATINUM;
+
+      const existingNames = new Set(items.map((it) => it.nombre.toLowerCase().trim()));
+      for (const c of rawComplementos) {
+        // Evitar duplicar si ya está como servicio principal con el mismo concepto exacto
+        if (c.id === "ceramico-interior-integral" && seenIds.has("ceramico-interior-integral-servicio")) {
+          continue;
+        }
+        if (existingNames.has(c.nombre.toLowerCase().trim())) continue;
+
+        let num = 0;
+        let preciosMap: Partial<Record<VehiculoId, number | null>> | undefined = undefined;
+        if (c.precioTipo === "fijo" && c.precioFijo) {
+          num = c.precioFijo;
+          preciosMap = {
+            auto: c.precioFijo,
+            suv2: c.precioFijo,
+            pickup: c.precioFijo,
+            suv3: c.precioFijo,
+            van: c.precioFijo,
+          };
+        } else if (c.preciosVariables) {
+          preciosMap = c.preciosVariables;
+          const pv = c.preciosVariables[vehiculoTipo];
+          num = typeof pv === "number" && pv > 0 ? pv : 0;
+        }
+
+        items.push({
+          id: `addon-${c.id}`,
+          grupo: "adicional",
+          categoriaLabel: "Complemento / Extra",
+          nombre: c.nombre,
+          precioNum: num,
+          precioManual: num > 0 ? num.toString() : "",
+          preciosPorVehiculo: preciosMap,
+          detalle: "",
+          activo: false,
+        });
+      }
+
+      return items;
+    }
+
     const rawList = biz.servicios && biz.servicios.length > 0
       ? biz.servicios
       : SERVICIOS_SUGERIDOS_DEFAULT.map((nom) => ({ nombre: nom, precio: "" }));
@@ -1272,12 +1491,37 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
       const precioStr = typeof s === "string" ? "" : (s.precio || "");
       const num = parseNumericPrice(precioStr);
       return {
+        grupo: "servicio",
         nombre: nom,
         precioNum: num,
         precioManual: num > 0 ? num.toString() : "",
         detalle: "",
         activo: false,
       };
+    });
+  };
+
+  // Cambiar tamaño de vehículo en Platinum actualiza al instante los precios de todos los servicios
+  const handleCambiarTipoVehiculoForm = (nuevoTipo: VehiculoId) => {
+    setFormTipoVehiculo(nuevoTipo);
+    setFormServiciosList((prev) => {
+      const next = prev.map((srv) => {
+        if (!srv.preciosPorVehiculo) return srv;
+        const nuevoPrecio = srv.preciosPorVehiculo[nuevoTipo];
+        const num = typeof nuevoPrecio === "number" && nuevoPrecio > 0 ? nuevoPrecio : 0;
+        return {
+          ...srv,
+          precioNum: num,
+          precioManual: num > 0 ? num.toString() : "",
+        };
+      });
+      const sumActive = next
+        .filter((s) => s.activo)
+        .reduce((acc, curr) => acc + (curr.precioNum || 0), 0);
+      if (sumActive > 0) {
+        setFormTrabajoMonto(sumActive.toString());
+      }
+      return next;
     });
   };
 
@@ -1298,7 +1542,8 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     setFormTrabajoChequeBanco("");
     setFormTrabajoChequeNro("");
     setFormTrabajoChequeVencimiento("");
-    setFormServiciosList(getCatalogServiciosBase());
+    setFormTipoVehiculo("auto");
+    setFormServiciosList(getCatalogServiciosBase("auto"));
     setModalTrabajoOpen(true);
   };
 
@@ -1805,19 +2050,26 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     );
   };
 
-  // Cambiar fase/estado del vehículo (Turno -> En Taller -> Listo -> Entregado)
+  // Cambiar fase/estado del vehículo (Cita/Turno -> En Proceso/Taller -> Listo -> Entregado)
   const handleCambiarEstadoTrabajo = (trabajoId: string, nuevoEstado: EstadoTrabajo) => {
     const actualizados = trabajos.map((t) =>
       t.id === trabajoId ? { ...t, estadoTrabajo: nuevoEstado } : t
     );
     guardarTrabajos(actualizados);
     const target = trabajos.find((t) => t.id === trabajoId);
-    const labels: Record<EstadoTrabajo, string> = {
-      agendado: "Turno Agendado",
-      en_taller: "En Taller",
-      listo: "Listo para Retirar",
-      entregado: "Entregado al Cliente",
-    };
+    const labels: Record<EstadoTrabajo, string> = isMx
+      ? {
+          agendado: "Cita Agendada",
+          en_taller: "En Servicio",
+          listo: "Terminado / Listo",
+          entregado: "Finalizado / Entregado",
+        }
+      : {
+          agendado: "Turno Agendado",
+          en_taller: "En Taller",
+          listo: "Listo para Retirar",
+          entregado: "Entregado al Cliente",
+        };
     showToast(`🚗 ${target?.vehiculo || "Vehículo"}: ahora está "${labels[nuevoEstado]}"`);
 
     // Si pasa a "listo", abrir de inmediato el modal de WhatsApp para avisar al cliente
@@ -1841,7 +2093,11 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     const item = trabajos.find((t) => t.id === id);
     if (!item) return;
 
-    if (window.confirm(`¿Seguro que querés eliminar el registro de ${vehiculo}?`)) {
+    const msgConfirm = isMx
+      ? `¿Seguro que quieres eliminar el registro de ${vehiculo}?`
+      : `¿Seguro que querés eliminar el registro de ${vehiculo}?`;
+
+    if (window.confirm(msgConfirm)) {
       const nuevos = trabajos.filter((t) => t.id !== id);
 
       // Si este trabajo estaba vinculado a un presupuesto, devolver el presupuesto a "pendiente"
@@ -1862,7 +2118,9 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
       setUltimoEliminado({ tipo: "trabajo", itemTrabajo: item });
       showToast(
         presupuestoVinculado
-          ? `🗑️ ${vehiculo} eliminado del taller. Su cotización volvió a figurar como "Pendiente".`
+          ? `🗑️ ${vehiculo} eliminado. Su cotización volvió a figurar como "Pendiente".`
+          : isMx
+          ? `🗑️ ${vehiculo} eliminado. ¿Fue un error? Puedes deshacerlo 👉`
           : `🗑️ ${vehiculo} eliminado. ¿Fue un error? Podés deshacerlo 👉`,
         7000
       );
@@ -1874,16 +2132,36 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     const item = gastos.find((g) => g.id === id);
     if (!item) return;
 
-    if (window.confirm(`¿Seguro que querés eliminar el gasto "${concepto}"?`)) {
+    const msgConfirm = isMx
+      ? `¿Seguro que quieres eliminar el gasto "${concepto}"?`
+      : `¿Seguro que querés eliminar el gasto "${concepto}"?`;
+
+    if (window.confirm(msgConfirm)) {
       const nuevos = gastos.filter((g) => g.id !== id);
       guardarGastos(nuevos);
       setUltimoEliminado({ tipo: "gasto", itemGasto: item });
-      showToast(`🗑️ Gasto "${concepto}" eliminado. ¿Fue un error? Podés deshacerlo 👉`, 7000);
+      showToast(
+        isMx
+          ? `🗑️ Gasto "${concepto}" eliminado. ¿Fue un error? Puedes deshacerlo 👉`
+          : `🗑️ Gasto "${concepto}" eliminado. ¿Fue un error? Podés deshacerlo 👉`,
+        7000
+      );
     }
   };
 
-  // Restablecer datos de ejemplo para demostración
+  // Restablecer datos de ejemplo o limpiar caja
   const handleRestablecerEjemplos = async () => {
+    if (isPlatinum) {
+      if (
+        window.confirm(
+          "¿Quieres vaciar todos los registros de prueba para dejar la caja en cero nuevamente?"
+        )
+      ) {
+        await guardarDatos([], [], []);
+        showToast("✨ Todos los registros de prueba fueron limpiados.");
+      }
+      return;
+    }
     if (
       window.confirm(
         "¿Querés restablecer los datos de ejemplo (Ford Ranger con cheque en cartera, Toyota Hilux y VW Vento)?"
@@ -1924,7 +2202,11 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     ];
     const nombreMes = meses[parseInt(m, 10) - 1] || mesFiltro;
 
-    const texto = `📊 *RESUMEN MENSUAL DE TALLER - ${biz.nombre.toUpperCase()}*
+    const lineaCheques = isPlatinum
+      ? ""
+      : `\n💳 *Cheques en Cartera:* ${formatPesos(metricas.chequesEnCarteraMonto)} (${chequesPendientes.length} pendientes)\n`;
+
+    const texto = `📊 *RESUMEN MENSUAL - ${biz.nombre.toUpperCase()}*
 🗓️ *Período:* ${nombreMes} ${y}
 
 🚗 *Vehículos:* ${metricas.totalAutos} (${metricas.cantCobrados} cobrados, ${metricas.cantPendientes} pendientes)
@@ -1935,10 +2217,8 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
 ━━━━━━━━━━━━━━━━━━━
 💎 *GANANCIA REAL EN MANO:* ${formatPesos(metricas.gananciaNetaReal)} (${metricas.margenReal}% margen)
 📈 *Ganancia Proyectada:* ${formatPesos(metricas.gananciaNetaProyectada)} (al cobrar todo)
-
-💳 *Cheques en Cartera:* ${formatPesos(metricas.chequesEnCarteraMonto)} (${chequesPendientes.length} pendientes)
-
-_Generado automáticamente desde el Sistema de Control de Taller._`;
+${lineaCheques}
+_Generado automáticamente desde tu Control de Caja & Servicios._`;
 
     const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
     window.open(url, "_blank");
@@ -1967,10 +2247,17 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
       <header className="sticky top-0 z-40 bg-[#0b101c]/95 backdrop-blur-md border-b border-sky-500/15 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
         {/* Identidad del taller */}
         <div className="flex items-center gap-3">
-          {biz.logo_url ? (
+          {isPlatinum ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={biz.logo_url}
+              src="/logo/platinum-logo.png"
+              alt={biz.nombre || "Platinum Detallado"}
+              className="h-9 sm:h-11 w-auto max-w-[180px] sm:max-w-[240px] object-contain drop-shadow-[0_2px_14px_rgba(255,255,255,0.28)]"
+            />
+          ) : biz.logo_url || (biz as any).logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={biz.logo_url || (biz as any).logo}
               alt={biz.nombre}
               className="h-9 sm:h-11 w-auto max-w-[180px] sm:max-w-[240px] object-contain drop-shadow-[0_2px_12px_rgba(56,189,248,0.4)]"
             />
@@ -1987,7 +2274,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
           )}
           <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-sky-950/60 text-sky-300 border border-sky-500/30">
             <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
-            Control de Taller & Caja
+            {isPlatinum ? "Control de Caja & Servicios" : "Control de Taller & Caja"}
           </span>
         </div>
 
@@ -2153,8 +2440,10 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
               {formatPesos(metricas.totalPendiente, ocultarMontos)}
             </p>
             <span className="text-[10px] sm:text-[11px] text-amber-300/80 font-medium mt-1 truncate block">
-              {metricas.chequesEnCarteraMonto > 0
+              {!isPlatinum && metricas.chequesEnCarteraMonto > 0
                 ? `${formatPesos(metricas.chequesEnCarteraMonto, ocultarMontos)} en cheques`
+                : isMx
+                ? "Servicios por liquidar"
                 : "Trabajos sin cobrar"}
             </span>
           </div>
@@ -2172,26 +2461,28 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
             }`}
           >
             <FaCar className="size-3.5 sm:size-4" />
-            <span>Trabajos & Autos ({trabajosMes.length})</span>
+            <span>{isMx ? `Servicios & Autos (${trabajosMes.length})` : `Trabajos & Autos (${trabajosMes.length})`}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("presupuestos")}
-            className={`px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 relative ${
-              activeTab === "presupuestos"
-                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/30"
-                : "bg-[#111927] text-slate-300 hover:text-white border border-white/5"
-            }`}
-          >
-            <FaCalendarCheck className="size-4" />
-            <span>Presupuestos</span>
-            {presupuestos.filter((p) => p.estado === "pendiente").length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-neutral-950 animate-pulse">
-                {presupuestos.filter((p) => p.estado === "pendiente").length}
-              </span>
-            )}
-          </button>
+          {!isPlatinum && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("presupuestos")}
+              className={`px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 relative ${
+                activeTab === "presupuestos"
+                  ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/30"
+                  : "bg-[#111927] text-slate-300 hover:text-white border border-white/5"
+              }`}
+            >
+              <FaCalendarCheck className="size-4" />
+              <span>Presupuestos</span>
+              {presupuestos.filter((p) => p.estado === "pendiente").length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-neutral-950 animate-pulse">
+                  {presupuestos.filter((p) => p.estado === "pendiente").length}
+                </span>
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -2206,18 +2497,20 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
             <span>Gastos & Insumos ({gastosMes.length})</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("cheques")}
-            className={`px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
-              activeTab === "cheques"
-                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/30"
-                : "bg-[#111927] text-slate-300 hover:text-white border border-white/5"
-            }`}
-          >
-            <FaMoneyCheckAlt className="size-4" />
-            <span>Cartera de Cheques ({chequesPendientes.length})</span>
-          </button>
+          {!isPlatinum && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("cheques")}
+              className={`px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
+                activeTab === "cheques"
+                  ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/30"
+                  : "bg-[#111927] text-slate-300 hover:text-white border border-white/5"
+              }`}
+            >
+              <FaMoneyCheckAlt className="size-4" />
+              <span>Cartera de Cheques ({chequesPendientes.length})</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -2237,7 +2530,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
         {activeTab === "trabajos" && (
           <div className="space-y-4">
             {/* ALERTAS INTELIGENTES: Presupuestos Pendientes de Agendar */}
-            {presupuestos.filter((p) => p.estado === "pendiente").length > 0 && (
+            {!isPlatinum && presupuestos.filter((p) => p.estado === "pendiente").length > 0 && (
               <div className="bg-gradient-to-r from-emerald-950/70 via-[#0a231d] to-[#0e1726] border border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-start gap-3.5">
                   <span className="text-2xl sm:text-3xl">📥</span>
@@ -2289,12 +2582,12 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   <span className="text-2xl sm:text-3xl">⏰</span>
                   <div>
                     <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
-                      Recordatorio: {trabajos.filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado).length} auto(s) tienen turno mañana
+                      Recordatorio: {trabajos.filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado).length} auto(s) tienen {isMx ? "cita" : "turno"} mañana
                     </h4>
                     <p className="text-xs text-slate-300 mt-1">
                       {trabajos
                         .filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado)
-                        .map((t) => `${t.cliente || "Cliente"} (${t.vehiculo} - ${t.horaTurno || "09:00"} hs)`)
+                        .map((t) => `${t.cliente || "Cliente"} (${t.vehiculo} - ${t.horaTurno || "09:00"} ${isMx ? "hrs" : "hs"})`)
                         .join(" · ")}
                     </p>
                   </div>
@@ -2350,7 +2643,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 className="btn-celeste px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer active:scale-95 transition-transform"
               >
                 <FaPlus className="size-3.5" />
-                <span>Cargar Auto / Trabajo</span>
+                <span>{isMx ? "Cargar Auto / Servicio" : "Cargar Auto / Trabajo"}</span>
               </button>
             </div>
 
@@ -2377,7 +2670,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     : "bg-[#111927] text-sky-300 hover:text-sky-200 border border-sky-500/25"
                 }`}
               >
-                <span>📅 Turnos</span>
+                <span>📅 {isMx ? "Citas" : "Turnos"}</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-sky-950 text-sky-300 font-mono">
                   {conteoAgendados}
                 </span>
@@ -2392,7 +2685,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     : "bg-[#111927] text-indigo-300 hover:text-indigo-200 border border-indigo-500/25"
                 }`}
               >
-                <span>🔧 En Taller</span>
+                <span>🔧 {isMx ? "En Servicio" : "En Taller"}</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-950 text-indigo-300 font-mono">
                   {conteoEnTaller}
                 </span>
@@ -2407,7 +2700,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     : "bg-[#111927] text-emerald-300 hover:text-emerald-200 border border-emerald-500/25"
                 }`}
               >
-                <span>🚗 Listos para Retirar</span>
+                <span>🚗 {isMx ? "Listos" : "Listos para Retirar"}</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-950 text-emerald-300 font-mono">
                   {conteoListos}
                 </span>
@@ -2422,7 +2715,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     : "bg-[#111927] text-slate-400 hover:text-slate-200 border border-white/5"
                 }`}
               >
-                <span>✅ Entregados</span>
+                <span>✅ {isMx ? "Entregados" : "Entregados"}</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-800 text-slate-300 font-mono">
                   {conteoEntregados}
                 </span>
@@ -2453,7 +2746,9 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-white text-xs sm:text-sm truncate">
-                      Tenés {turnosFuturosOtrosMeses.length} turno(s) agendado(s) para {formatMesNombre(turnosFuturosOtrosMeses[0].fecha.slice(0, 7))}
+                      {isMx
+                        ? `Tienes ${turnosFuturosOtrosMeses.length} cita(s) agendada(s) para ${formatMesNombre(turnosFuturosOtrosMeses[0].fecha.slice(0, 7))}`
+                        : `Tenés ${turnosFuturosOtrosMeses.length} turno(s) agendado(s) para ${formatMesNombre(turnosFuturosOtrosMeses[0].fecha.slice(0, 7))}`}
                     </p>
                     <p className="text-[11px] text-sky-300/80 truncate">
                       {turnosFuturosOtrosMeses.map((t) => `${t.vehiculo} (${formatFechaVisual(t.fecha)})`).join(" · ")}
@@ -2481,11 +2776,17 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 <p className="text-sm font-semibold text-slate-300">
                   {busquedaTrabajos.trim() || filtroEstadoTrabajo !== "todos"
                     ? "No hay vehículos que coincidan con el filtro seleccionado"
+                    : isMx
+                    ? "No hay vehículos ni servicios registrados en este mes"
                     : "No hay trabajos registrados en este mes"}
                 </p>
                 <p className="text-xs text-slate-500">
                   {filtroEstadoTrabajo !== "todos"
-                    ? "Probá tocando en \"Todos\" para ver la lista completa."
+                    ? isMx
+                      ? "Toca en \"Todos\" para ver la lista completa."
+                      : "Probá tocando en \"Todos\" para ver la lista completa."
+                    : isMx
+                    ? "Toca en \"Cargar Auto / Servicio\" para registrar tu primer vehículo y elegir sus paquetes."
                     : "Tocá en \"Cargar Auto / Trabajo\" para anotar el primer vehículo."}
                 </p>
               </div>
@@ -2507,7 +2808,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         {t.horaTurno && (
                           <span className="text-[11px] font-mono font-bold text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-500/30 flex items-center gap-1">
                             <FaClock className="size-2.5" />
-                            <span>{t.horaTurno} hs</span>
+                            <span>{t.horaTurno} {isMx ? "hrs" : "hs"}</span>
                           </span>
                         )}
                         {t.recordatorioEnviado && t.estadoTrabajo === "agendado" && (
@@ -2518,7 +2819,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         )}
                         {t.senia && t.senia > 0 && (
                           <span className="text-[10px] font-bold text-cyan-300 px-2 py-0.5 rounded-md bg-cyan-950/80 border border-cyan-400/40 flex items-center gap-1 font-mono">
-                            <span>Seña: {formatPesos(t.senia, ocultarMontos)}</span>
+                            <span>{isMx ? "Anticipo" : "Seña"}: {formatPesos(t.senia, ocultarMontos)}</span>
                           </span>
                         )}
                         {/* Botón interactivo de cobro directo en cabecera */}
@@ -2550,12 +2851,12 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                               ? "bg-emerald-950/90 text-emerald-300 border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.25)] hover:border-emerald-400 font-extrabold"
                               : "bg-slate-900/90 text-slate-400 border-slate-700 hover:border-slate-600"
                           }`}
-                          title="Cambiar estado del auto en el taller"
+                          title="Cambiar estado del auto"
                         >
-                          <option value="agendado">📅 Agendado</option>
-                          <option value="en_taller">🔧 En Taller</option>
-                          <option value="listo">🚗 Listo p/ Retirar</option>
-                          <option value="entregado">✅ Entregado</option>
+                          <option value="agendado">📅 {isMx ? "Cita Agendada" : "Agendado"}</option>
+                          <option value="en_taller">🔧 {isMx ? "En Servicio" : "En Taller"}</option>
+                          <option value="listo">🚗 {isMx ? "Terminado / Listo" : "Listo p/ Retirar"}</option>
+                          <option value="entregado">✅ {isMx ? "Entregado" : "Entregado"}</option>
                         </select>
                       </div>
                     </div>
@@ -2649,7 +2950,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         {t.senia && t.senia > 0 && (
                           <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold shrink-0">
                             <span className="text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-1.5 py-0.5 rounded-md">
-                              Seña: {formatPesos(t.senia, ocultarMontos)}
+                              {isMx ? "Anticipo" : "Seña"}: {formatPesos(t.senia, ocultarMontos)}
                             </span>
                             {t.estadoPago === "pendiente" ? (
                               <span className="text-amber-400 bg-amber-950/60 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
@@ -2657,7 +2958,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                               </span>
                             ) : (
                               <span className="text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-1.5 py-0.5 rounded-md">
-                                ✓ Saldado
+                                ✓ {isMx ? "Liquidado" : "Saldado"}
                               </span>
                             )}
                           </div>
@@ -2970,7 +3271,11 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
               <div className="bg-[#0f1728] border border-dashed border-red-500/20 rounded-2xl p-10 text-center space-y-3">
                 <FaFileInvoiceDollar className="size-10 text-red-400/40 mx-auto" />
                 <p className="text-sm font-semibold text-slate-300">No hay gastos registrados en este mes</p>
-                <p className="text-xs text-slate-500">Tocá en &quot;Registrar Gasto&quot; para asentar alquileres, luz o compras de insumos.</p>
+                <p className="text-xs text-slate-500">
+                  {isMx
+                    ? "Toca en \"Registrar Gasto\" para anotar compra de químicos, gasolina, pads o insumos."
+                    : "Tocá en \"Registrar Gasto\" para asentar alquileres, luz o compras de insumos."}
+                </p>
               </div>
             ) : (
               <div className="grid gap-3">
@@ -2991,7 +3296,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                               {formatFechaVisual(g.fecha)}
                             </span>
                             <span className="text-[10px] uppercase font-bold px-1.5 py-0.2 rounded bg-white/5 text-slate-300 border border-white/10">
-                              {catCfg.label}
+                              {isMx ? catCfg.labelMx : catCfg.label}
                             </span>
                           </div>
                           <h4 className="font-bold text-sm sm:text-base text-white mt-0.5 truncate">{g.concepto}</h4>
@@ -3203,10 +3508,10 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     type="button"
                     onClick={handleRestablecerEjemplos}
                     className="px-3.5 py-2 rounded-xl bg-sky-950/40 hover:bg-sky-900/50 text-sky-300 font-bold text-xs uppercase tracking-wide flex items-center gap-1.5 border border-sky-500/30 cursor-pointer transition-all"
-                    title="Recargar ejemplos de prueba (Ranger con cheque, Hilux, Vento)"
+                    title={isPlatinum ? "Vaciar registros de prueba" : "Recargar ejemplos de prueba (Ranger con cheque, Hilux, Vento)"}
                   >
                     <FaUndo className="size-3" />
-                    <span>Restablecer Ejemplos</span>
+                    <span>{isPlatinum ? "Vaciar Prueba" : "Restablecer Ejemplos"}</span>
                   </button>
                 </div>
               </div>
@@ -3275,12 +3580,16 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 {formTrabajoId ? (
                   <>
                     <FaEdit className="size-5 text-sky-400" />
-                    <h3 className="font-extrabold text-lg text-white">Editar Vehículo / Trabajo</h3>
+                    <h3 className="font-extrabold text-lg text-white">
+                      {isMx ? "Editar Vehículo / Servicio" : "Editar Vehículo / Trabajo"}
+                    </h3>
                   </>
                 ) : (
                   <>
                     <FaCar className="size-5 text-sky-400" />
-                    <h3 className="font-extrabold text-lg text-white">Cargar Vehículo / Trabajo</h3>
+                    <h3 className="font-extrabold text-lg text-white">
+                      {isMx ? "Cargar Vehículo / Servicio" : "Cargar Vehículo / Trabajo"}
+                    </h3>
                   </>
                 )}
               </div>
@@ -3294,10 +3603,10 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
             </div>
 
             <form onSubmit={handleGuardarTrabajo} className="space-y-4 text-xs">
-              {/* Selector de Entrada: ¿Es un Turno a futuro o ya está en el taller? */}
+              {/* Selector de Entrada */}
               <div className="p-3 bg-[#111a2c] border border-sky-500/20 rounded-2xl space-y-2">
                 <span className="block font-semibold text-slate-200 text-xs">
-                  ¿Cómo ingresa este vehículo al sistema?
+                  {isMx ? "¿Cómo registras este vehículo?" : "¿Cómo ingresa este vehículo al sistema?"}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -3309,7 +3618,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         : "bg-[#0b1220] text-sky-300 border-sky-500/30 hover:border-sky-400"
                     }`}
                   >
-                    <span>📅 Turno Agendado</span>
+                    <span>📅 {isMx ? "Cita Agendada" : "Turno Agendado"}</span>
                   </button>
                   <button
                     type="button"
@@ -3320,7 +3629,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         : "bg-[#0b1220] text-indigo-300 border-indigo-500/30 hover:border-indigo-400"
                     }`}
                   >
-                    <span>🔧 Ya en Taller</span>
+                    <span>🔧 {isMx ? "Ya en Servicio" : "Ya en Taller"}</span>
                   </button>
                 </div>
               </div>
@@ -3329,7 +3638,11 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 <div className={formTrabajoEstadoTrabajo === "agendado" ? "grid grid-cols-2 gap-2" : ""}>
                   <div>
                     <label className="block font-semibold text-slate-300 mb-1">
-                      {formTrabajoEstadoTrabajo === "agendado" ? "Fecha del Turno *" : "Fecha de Ingreso *"}
+                      {formTrabajoEstadoTrabajo === "agendado"
+                        ? isMx
+                          ? "Fecha de la Cita *"
+                          : "Fecha del Turno *"
+                        : "Fecha de Servicio *"}
                     </label>
                     <input
                       type="date"
@@ -3341,7 +3654,9 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   </div>
                   {formTrabajoEstadoTrabajo === "agendado" && (
                     <div>
-                      <label className="block font-semibold text-slate-300 mb-1">Hora Turno *</label>
+                      <label className="block font-semibold text-slate-300 mb-1">
+                        {isMx ? "Hora Cita *" : "Hora Turno *"}
+                      </label>
                       <input
                         type="time"
                         required
@@ -3358,7 +3673,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   <input
                     type="text"
                     required
-                    placeholder="ej. Ford Ranger XLT, VW Golf, Hilux"
+                    placeholder={isMx ? "ej. Mazda 3, Jetta, RAV4, Tacoma, Suburban" : "ej. Ford Ranger XLT, VW Golf, Hilux"}
                     value={formTrabajoVehiculo}
                     onChange={(e) => setFormTrabajoVehiculo(e.target.value)}
                     onBlur={() => {
@@ -3446,7 +3761,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   <label className="block font-semibold text-slate-300 mb-1 text-xs">Teléfono / WhatsApp (Opcional)</label>
                   <input
                     type="text"
-                    placeholder="ej. 3534123456"
+                    placeholder={isMx ? "ej. 442 715 1535" : "ej. 3534123456"}
                     value={formTrabajoTelefono}
                     onChange={(e) => setFormTrabajoTelefono(e.target.value)}
                     className="w-full bg-[#141f33] border border-sky-500/25 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 text-xs"
@@ -3454,15 +3769,54 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 </div>
               </div>
 
+              {/* SELECTOR DE TAMAÑO DE VEHÍCULO EXCLUSIVO PARA PLATINUM (ACTUALIZA PRECIOS DEL COTIZADOR EN VIVO) */}
+              {isPlatinum && (
+                <div className="p-3 bg-[#111c2e] border border-amber-500/30 rounded-2xl space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-amber-300 text-xs">
+                      Tamaño de Vehículo (ajusta precios de tu cotizador automáticamente)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                    {TIPOS_VEHICULO.map((tv) => {
+                      const active = formTipoVehiculo === tv.id;
+                      const Icono = tv.Icono;
+                      return (
+                        <button
+                          key={tv.id}
+                          type="button"
+                          onClick={() => handleCambiarTipoVehiculoForm(tv.id)}
+                          className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
+                            active
+                              ? "bg-amber-400 text-slate-950 border-amber-300 font-extrabold shadow-md"
+                              : "bg-[#0b1322] text-slate-300 border-white/10 hover:border-amber-400/50"
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <Icono className={`size-3.5 shrink-0 ${active ? "text-slate-950" : "text-amber-400"}`} />
+                            <span className="text-[11px] font-bold leading-tight truncate">{tv.label}</span>
+                          </div>
+                          <span className={`text-[9px] truncate ${active ? "text-slate-800 font-semibold" : "text-slate-500"}`}>
+                            {tv.sublabel}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* SELECTOR DE SERVICIOS CON PRECIO PREESTABLECIDO EDITABLE Y DETALLE */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between border-b border-sky-500/20 pb-1.5">
                   <div>
                     <label className="block font-bold text-slate-200 text-xs">
-                      Tratamientos & Servicios a Incluir
+                      {isPlatinum ? "Paquetes & Complementos de tu Cotizador" : "Tratamientos & Servicios a Incluir"}
                     </label>
                     <span className="text-[11px] text-slate-400">
-                      Tildá los servicios. Podés editar el precio preestablecido y agregar detalles:
+                      {isMx
+                        ? "Marca los servicios realizados. Puedes ajustar cualquier precio en MXN o agregar notas:"
+                        : "Tildá los servicios. Podés editar el precio preestablecido y agregar detalles:"}
                     </span>
                   </div>
                   <button
@@ -3476,14 +3830,14 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   </button>
                 </div>
 
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {formServiciosList.map((srv, idx) => (
                     <div
                       key={idx}
                       className={`p-2.5 sm:p-3 rounded-xl border transition-all ${
                         srv.activo
                           ? "bg-[#111c2e] border-sky-500/40 shadow-sm"
-                          : "bg-[#0c1322]/80 border-white/5 opacity-70 hover:opacity-100"
+                          : "bg-[#0c1322]/80 border-white/5 opacity-75 hover:opacity-100"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2.5">
@@ -3497,13 +3851,24 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                             onChange={() => {}}
                             className="w-4 h-4 rounded border-slate-600 bg-slate-900 text-sky-500 cursor-pointer accent-sky-400 shrink-0"
                           />
-                          <span className="text-xs sm:text-sm font-bold text-white truncate">
-                            {srv.nombre}
-                          </span>
+                          <div className="min-w-0">
+                            <span className="text-xs sm:text-sm font-bold text-white block truncate">
+                              {srv.nombre}
+                            </span>
+                            {srv.categoriaLabel && (
+                              <span
+                                className={`text-[9px] uppercase font-bold tracking-wider ${
+                                  srv.grupo === "adicional" ? "text-amber-400/90" : "text-sky-400/80"
+                                }`}
+                              >
+                                {srv.categoriaLabel}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {/* Input de Precio del Servicio */}
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <span className="text-xs text-slate-400 font-mono font-bold">$</span>
                           <input
                             type="text"
@@ -3511,13 +3876,14 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                             onChange={(e) => handlePrecioFormServicioChange(idx, e.target.value)}
                             placeholder="0"
                             disabled={!srv.activo}
-                            className={`w-24 sm:w-28 bg-[#090e18] border rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-right transition-colors ${
+                            className={`w-20 sm:w-24 bg-[#090e18] border rounded-lg px-2 py-1 text-xs font-mono font-bold text-right transition-colors ${
                               srv.activo
                                 ? "border-sky-500/40 text-sky-300 focus:border-sky-400 focus:outline-none"
-                                : "border-white/5 text-slate-600 cursor-not-allowed"
+                                : "border-white/5 text-slate-500 cursor-not-allowed"
                             }`}
                             title="Precio de este servicio"
                           />
+                          {isMx && <span className="text-[10px] text-slate-500 font-mono font-bold">MXN</span>}
                         </div>
                       </div>
 
@@ -3528,7 +3894,11 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                             type="text"
                             value={srv.detalle}
                             onChange={(e) => handleDetalleFormServicioChange(idx, e.target.value)}
-                            placeholder="+ Detalle / aclaración (ej: 2 pasos de corte, sellador 3 años, incluye llantas...)"
+                            placeholder={
+                              isMx
+                                ? "+ Detalle opcional (ej: colonia Zibatá, rines R20, vestiduras en piel...)"
+                                : "+ Detalle / aclaración (ej: 2 pasos de corte, sellador 3 años, incluye llantas...)"
+                            }
                             className="w-full bg-[#090e18] border border-sky-500/20 hover:border-sky-500/40 focus:border-sky-400 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none transition-colors"
                           />
                         </div>
@@ -3542,13 +3912,15 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-slate-300 text-xs">Monto Total ($) *</label>
+                    <label className="block font-semibold text-slate-300 text-xs">
+                      Monto Total ({isMx ? "$ MXN" : "$"}) *
+                    </label>
                     <span className="text-[10px] text-sky-400 font-medium">Suma automática</span>
                   </div>
                   <input
                     type="text"
                     required
-                    placeholder="ej. 450000"
+                    placeholder={isMx ? "ej. 3690" : "ej. 450000"}
                     value={formTrabajoMonto}
                     onChange={(e) => setFormTrabajoMonto(e.target.value)}
                     className="w-full bg-[#141f33] border border-sky-500/35 rounded-xl px-3 py-2 text-base font-extrabold text-sky-400 placeholder-slate-600 focus:outline-none focus:border-sky-400 font-mono"
@@ -3563,9 +3935,9 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                     className="w-full bg-[#141f33] border border-sky-500/25 rounded-xl px-3 py-2.5 text-white font-semibold focus:outline-none focus:border-sky-400 text-xs"
                   >
                     <option value="efectivo">Efectivo</option>
-                    <option value="transferencia">Transferencia Bancaria</option>
-                    <option value="cheque">Cheque (A fecha / Cartera)</option>
-                    <option value="tarjeta">Tarjeta / Posnet</option>
+                    <option value="transferencia">Transferencia SPEI / Bancaria</option>
+                    {!isPlatinum && <option value="cheque">Cheque (A fecha / Cartera)</option>}
+                    <option value="tarjeta">{isMx ? "Tarjeta / Terminal" : "Tarjeta / Posnet"}</option>
                   </select>
                 </div>
 
@@ -3580,8 +3952,8 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         : "bg-amber-950/80 text-amber-300 border-amber-500/40"
                     }`}
                   >
-                    <option value="pendiente">⏳ Pendiente (al retirar)</option>
-                    <option value="cobrado">✓ Cobrado (ya abonado)</option>
+                    <option value="pendiente">⏳ {isMx ? "Pendiente (al terminar)" : "Pendiente (al retirar)"}</option>
+                    <option value="cobrado">✓ {isMx ? "Cobrado (ya pagado)" : "Cobrado (ya abonado)"}</option>
                   </select>
                 </div>
               </div>
@@ -3592,7 +3964,8 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   <div className="flex items-center gap-2">
                     <span className="text-base">💵</span>
                     <label className="font-bold text-cyan-300 text-xs">
-                      ¿Dejó Seña / Anticipo? <span className="text-slate-400 font-normal">(Opcional)</span>
+                      {isMx ? "¿Dejó Anticipo?" : "¿Dejó Seña / Anticipo?"}{" "}
+                      <span className="text-slate-400 font-normal">(Opcional)</span>
                     </label>
                   </div>
                   {(() => {
@@ -3602,7 +3975,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                       const resta = Math.max(0, montoTot - seniaVal);
                       return (
                         <span className="text-xs font-bold font-mono text-amber-300 bg-amber-950/70 border border-amber-500/40 px-2 py-0.5 rounded-lg shadow-sm">
-                          Resta cobrar al retirar: {formatPesos(resta)}
+                          Resta cobrar: {formatPesos(resta)}
                         </span>
                       );
                     }
@@ -3614,7 +3987,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   <div>
                     <input
                       type="text"
-                      placeholder="Monto de la seña (ej. 300000)"
+                      placeholder={isMx ? "Monto del anticipo (ej. 500)" : "Monto de la seña (ej. 300000)"}
                       value={formTrabajoSenia}
                       onChange={(e) => setFormTrabajoSenia(e.target.value)}
                       className="w-full bg-[#141f33] border border-cyan-500/35 rounded-xl px-3 py-2 text-sm font-bold text-cyan-300 placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono"
@@ -3628,13 +4001,15 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                         const resta = Math.max(0, montoTot - seniaVal);
                         return (
                           <p>
-                            Seña de <strong className="text-cyan-300 font-mono">{formatPesos(seniaVal)}</strong> descontada automáticamente del total ({formatPesos(montoTot)}). Saldo restante a cobrar: <strong className="text-amber-400 font-mono">{formatPesos(resta)}</strong>.
+                            {isMx ? "Anticipo" : "Seña"} de <strong className="text-cyan-300 font-mono">{formatPesos(seniaVal)}</strong> descontado automáticamente del total ({formatPesos(montoTot)}). Saldo restante: <strong className="text-amber-400 font-mono">{formatPesos(resta)}</strong>.
                           </p>
                         );
                       }
                       return (
                         <p className="text-slate-400 text-[11px]">
-                          Si el cliente te dejó una seña, cargala acá para que el sistema te calcule solo lo que resta cobrar y salga desglosado en WhatsApp.
+                          {isMx
+                            ? "Si el cliente dejó anticipo para apartar cita, anótalo aquí para calcular automáticamente el saldo restante."
+                            : "Si el cliente te dejó una seña, cargala acá para que el sistema te calcule solo lo que resta cobrar y salga desglosado en WhatsApp."}
                         </p>
                       );
                     })()}
@@ -3691,7 +4066,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 <label className="block font-semibold text-slate-300 mb-1">Notas u Observaciones (Opcional)</label>
                 <input
                   type="text"
-                  placeholder="ej. Dejó seña, pidió factura, etc."
+                  placeholder={isMx ? "ej. Colonia Zibatá, pidió factura, pagó anticipo..." : "ej. Dejó seña, pidió factura, etc."}
                   value={formTrabajoNotas}
                   onChange={(e) => setFormTrabajoNotas(e.target.value)}
                   className="w-full bg-[#141f33] border border-sky-500/25 rounded-xl px-3 py-2 text-white placeholder-slate-500"
@@ -3710,7 +4085,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   type="submit"
                   className="btn-celeste px-6 py-2 rounded-xl font-bold uppercase tracking-wider cursor-pointer shadow-lg"
                 >
-                  {formTrabajoId ? "Guardar Cambios" : "Guardar Trabajo"}
+                  {formTrabajoId ? "Guardar Cambios" : isMx ? "Guardar Servicio" : "Guardar Trabajo"}
                 </button>
               </div>
             </form>
@@ -3760,7 +4135,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   >
                     {Object.entries(CATEGORIAS_GASTO_CONFIG).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v.icon} {v.label}
+                        {v.icon} {isMx ? v.labelMx : v.label}
                       </option>
                     ))}
                   </select>
@@ -3772,7 +4147,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                 <input
                   type="text"
                   required
-                  placeholder="ej. Alquiler local, Insumos Córdoba, Fibertel"
+                  placeholder={isMx ? "ej. Shampoo Gyeon, Gasolina unidad móvil, Microfibras" : "ej. Alquiler local, Insumos Córdoba, Fibertel"}
                   value={formGastoConcepto}
                   onChange={(e) => setFormGastoConcepto(e.target.value)}
                   className="w-full bg-[#141f33] border border-red-500/25 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-red-400"
@@ -3781,11 +4156,13 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Monto Pagado ($ ARS) *</label>
+                  <label className="block font-semibold text-slate-300 mb-1">
+                    Monto Pagado ({isMx ? "$ MXN" : "$ ARS"}) *
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="ej. 150000"
+                    placeholder={isMx ? "ej. 1200" : "ej. 150000"}
                     value={formGastoMonto}
                     onChange={(e) => setFormGastoMonto(e.target.value)}
                     className="w-full bg-[#141f33] border border-red-500/35 rounded-xl px-3 py-2.5 text-base font-extrabold text-red-300 placeholder-slate-600 focus:outline-none focus:border-red-400 font-mono"
@@ -3801,7 +4178,7 @@ _Generado automáticamente desde el Sistema de Control de Taller._`;
                   >
                     <option value="transferencia">Transferencia</option>
                     <option value="efectivo">Efectivo</option>
-                    <option value="cheque">Cheque propio emitido</option>
+                    {!isPlatinum && <option value="cheque">Cheque propio emitido</option>}
                   </select>
                 </div>
               </div>

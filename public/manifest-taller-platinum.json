@@ -1,0 +1,24 @@
+{
+  "id": "/panel-caja-platinum",
+  "name": "Control de Caja & Servicios — Platinum Detallado",
+  "short_name": "Caja Platinum",
+  "description": "Panel de control operativo de citas, vehículos y caja en vivo para Platinum Detallado",
+  "start_url": "/caja",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "icons": [
+    {
+      "src": "/apple-touch-icon-platinum.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-platinum-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

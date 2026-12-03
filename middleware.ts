@@ -57,20 +57,54 @@ export function middleware(request: NextRequest) {
     return res;
   }
 
+  // Ruta directa de Panel de Caja para Platinum (funciona también en links de preview o Vercel)
+  if (pathname === "/caja-platinum" || pathname === "/taller-platinum" || pathname === "/platinum-caja") {
+    const platinumSlug = "platinum-detallado-automotriz-a-domicilio";
+    const url = new URL("/taller", request.url);
+    url.searchParams.set("slug", platinumSlug);
+    url.searchParams.set("taller", platinumSlug);
+    const res = NextResponse.rewrite(url);
+    res.cookies.set("black_line_active_slug", platinumSlug, { path: "/" });
+    return res;
+  }
+
   // Si acceden desde el dominio exclusivo de Platinum
   if (cleanHost === "platinumdetallado.com" || cleanHost === "www.platinumdetallado.com") {
+    const platinumSlug = "platinum-detallado-automotriz-a-domicilio";
+
     // Si acceden a la raíz '/', servir la landing de Platinum directamente en la raíz
     if (pathname === "/") {
-      return NextResponse.rewrite(
-        new URL("/d/platinum-detallado-automotriz-a-domicilio", request.url)
+      const res = NextResponse.rewrite(
+        new URL(`/d/${platinumSlug}`, request.url)
       );
+      res.cookies.set("black_line_active_slug", platinumSlug, { path: "/" });
+      return res;
     }
 
     // Si acceden al admin '/admin', preseleccionar el taller de Platinum
     if (pathname === "/admin") {
       const url = new URL("/admin", request.url);
-      url.searchParams.set("taller", "platinum-detallado-automotriz-a-domicilio");
-      return NextResponse.rewrite(url);
+      url.searchParams.set("taller", platinumSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", platinumSlug, { path: "/" });
+      return res;
+    }
+
+    // Panel de Caja & Control de Servicios exclusivo de Platinum (datos 100% independientes en Supabase)
+    if (
+      pathname === "/caja" ||
+      pathname === "/taller" ||
+      pathname === "/panel-caja" ||
+      pathname === "/gestion" ||
+      pathname === "/caja-0311" ||
+      pathname === "/taller-0311"
+    ) {
+      const url = new URL("/taller", request.url);
+      url.searchParams.set("slug", platinumSlug);
+      url.searchParams.set("taller", platinumSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", platinumSlug, { path: "/" });
+      return res;
     }
   }
 

@@ -24,6 +24,7 @@ export function normalizeSlug(slug: string): string {
   if (s === "thezone" || s === "the-zone") return "the-zone-car-autospa-detailing";
   if (s === "shalom" || s === "shalom-detailing") return "shalom-estetica-automotriz";
   if (s === "mc-detail" || s === "mc-detail-detailing") return "mc-detail-detailing";
+  if (s === "platinum" || s === "platinum-detallado") return "platinum-detallado-automotriz-a-domicilio";
   return s;
 }
 
@@ -46,6 +47,9 @@ export function resolveWorkshopSlug(defaultFallback: string = "demo"): string {
   const currentPath = (window.location.pathname || "").toLowerCase();
   if (currentPath === "/panel-demo" || currentPath.startsWith("/panel-demo") || currentPath === "/taller-demo" || currentPath.startsWith("/taller-demo")) {
     return "demo-taller";
+  }
+  if (currentPath === "/caja-platinum" || currentPath === "/taller-platinum" || currentPath === "/platinum-caja") {
+    return "platinum-detallado-automotriz-a-domicilio";
   }
 
   // 1. Parámetros de URL
