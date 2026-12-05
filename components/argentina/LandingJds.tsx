@@ -913,6 +913,17 @@ export default function LandingJds({ biz }: { biz: Business }) {
                             ) : null}
                             <p className="text-xs text-slate-300 leading-relaxed">{s.descripcion}</p>
 
+                            {s.precios_detalle && s.precios_detalle.length > 0 && (
+                              <ul className="space-y-1.5 pt-1">
+                                {s.precios_detalle.map((d) => (
+                                  <li key={d.categoria} className="flex items-center justify-between gap-3 rounded-lg border border-red-500/25 bg-red-950/20 px-3 py-1.5 text-[11px] sm:text-xs">
+                                    <span className="font-semibold text-white">{d.categoria}</span>
+                                    <span className="text-red-200">{d.precio}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+
                             {s.ideal_si && (
                               <p className="text-[11px] text-slate-400 pt-1">
                                 <span className="font-semibold text-slate-300">Detalles:</span> {s.ideal_si}
@@ -1366,10 +1377,29 @@ export default function LandingJds({ biz }: { biz: Business }) {
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <span className={isRojo ? "section-badge-jds mb-3" : isCeleste ? "section-badge-celeste mb-3" : "section-badge mb-3"}>Sobre nosotros</span>
           <h2 className={`text-3xl md:text-4xl font-medium ${isRojo ? "text-jds" : isCeleste ? "text-celeste" : "text-gold"} mb-3`}>
-            Pasión por la Estética Automotriz en {biz.ciudad}
+            {isRojo ? "Somos un Equipo que Vive de lo que Ama" : `Pasión por la Estética Automotriz en ${biz.ciudad}`}
           </h2>
 
           <div className="space-y-4 text-slate-300 max-w-2xl mx-auto leading-relaxed text-sm sm:text-base font-light">
+            {isRojo ? (
+              <>
+                <p>
+                  Hace <strong className="text-white font-semibold">6 años</strong> arrancamos <strong className="text-white font-semibold">{biz.nombre}</strong> con una idea muy simple: tratar cada auto como si fuera el nuestro. Hoy somos un equipo unido, y el taller lo atienden sus propios dueños, de principio a fin.
+                </p>
+                <p>
+                  Acá no hay intermediarios ni apuros: cuando dejás tu auto, sabés quién lo toca, quién lo termina y quién te lo entrega. Para nosotros no es un trabajo más, es lo que más nos gusta hacer, y se nota en cada detalle.
+                </p>
+                <div className="glass-panel rounded-2xl p-5 text-left max-w-2xl mx-auto border border-red-500/25 mt-6 space-y-2" style={{ background: "#141414" }}>
+                  <p className="text-xs uppercase tracking-widest font-bold text-slate-200">
+                    Nuestro compromiso
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
+                    Que te lleves tu auto como soñabas y vuelvas a recomendarnos. Escribinos o pasá por el taller en {biz.ciudad}: te asesoramos con honestidad y sin compromiso.
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
             <p>
               En <strong className="text-white font-semibold">{biz.nombre}</strong> entendemos que tu auto no es solo un medio de transporte. Es una pasión y el reflejo de tu gusto por los acabados de primer nivel.
             </p>
@@ -1381,9 +1411,11 @@ export default function LandingJds({ biz }: { biz: Business }) {
                 Coordiná tu Turno o Asesoramiento Sin Compromiso
               </p>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
-                Podés contactarnos por WhatsApp o visitarnos en nuestras instalaciones en {biz.ciudad}. Con gusto te orientamos sobre las mejores opciones para tu vehículo.
+              Podés contactarnos por WhatsApp o visitarnos en nuestras instalaciones en {biz.ciudad}. Con gusto te orientamos sobre las mejores opciones para tu vehículo.
               </p>
             </div>
+              </>
+            )}
           </div>
 
           <div className="pt-6">

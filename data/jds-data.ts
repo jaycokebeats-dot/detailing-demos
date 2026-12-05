@@ -27,18 +27,23 @@ export const JDS_DETAILING_BUSINESS: Business = {
     // === 4 SERVICIOS PRINCIPALES (CARDS GRANDES EN ESTE ORDEN) ===
     {
       nombre: "Tratamiento Cerámico / Acrílico / Abrillantado",
-      precio: "A Cotizar / Presupuesto",
+      precio: "Desde $250.000",
       descripcion:
-        "Tres opciones de sellado y protección a elección: Cerámico (máxima duración de años, brillo espejo y efecto hidrofóbico que repele agua y suciedad), Acrílico (protección intermedia de meses contra el sol y marcas de lavado) y Abrillantado (sellado rápido para revivir el color y darle un brillo impecable).",
+        "Tres opciones de sellado y protección a elección: Cerámico (brillo espejo y efecto hidrofóbico que repele agua y suciedad), Acrílico (protección intermedia contra el sol y marcas de lavado) y Abrillantado (sellado rápido para revivir el color y darle un brillo impecable).",
       ideal_si: "Elegir el nivel de protección, brillo y duración ideal según el uso de tu auto y presupuesto.",
       proteccion: "Cerámico · Acrílico · Abrillantado",
+      precios_detalle: [
+        { categoria: "Cerámico", precio: "Duración de 3 años" },
+        { categoria: "Acrílico", precio: "Duración de 2 años" },
+        { categoria: "Abrillantado", precio: "Duración de 1 año y medio" },
+      ],
       antes_img: "/servicios/ceramico-antes.png",
       despues_img: "/servicios/ceramico-despues.png",
       destacado: true,
     },
     {
       nombre: "Limpieza de Motor a Vapor",
-      precio: "Presupuesto Previo",
+      precio: "Desde $60.000",
       descripcion:
         "Lavado cuidadoso del motor usando vapor a temperatura y productos especiales que no dañan cables ni partes eléctricas. Limpia la grasa y la tierra acumulada, dejando plásticos y mangueras protegidos y con terminación original.",
       ideal_si: "Tener el vano motor impecable y cuidado sin correr ningún riesgo eléctrico.",
@@ -60,7 +65,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
     },
     {
       nombre: "Lavado Premium",
-      precio: "A Cotizar / Presupuesto",
+      precio: "Consultar Presupuesto",
       descripcion:
         "Lavado detallado a mano con shampoo especial y técnica que no raya la pintura. Limpiamos a fondo llantas, pasarruedas, marcos de puerta y terminamos con un secado suave y cera rápida para darle un brillo extra.",
       ideal_si: "Un lavado a fondo superior al lavadero común que cuida la pintura de tu auto.",
@@ -73,7 +78,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
     // === 5 SERVICIOS SECUNDARIOS (ÍTEMS COMPACTOS CON DETALLE ANTES/DESPUÉS AL CLICKEAR) ===
     {
       nombre: "Sacabollos Artesanal (PDR)",
-      precio: "Presupuesto según Inspección",
+      precio: "Consultar Presupuesto",
       descripcion:
         "Reparamos bollos de estacionamiento, toques cotidianos y granizo con herramientas artesanales sin masillar ni pintar. Mantiene el auto 100% con su pintura de fábrica y conserva su valor original.",
       ideal_si: "Sacar bollos manteniendo intacta la pintura original del auto.",
@@ -84,7 +89,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
     },
     {
       nombre: "Lavado de Interiores",
-      precio: "Presupuesto según Vehículo",
+      precio: "Desde $200.000",
       descripcion:
         "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
       ideal_si: "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
@@ -95,7 +100,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
     },
     {
       nombre: "Restauración de Ópticas",
-      precio: "A Cotizar / Presupuesto",
+      precio: "Desde $30.000",
       descripcion:
         "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
       ideal_si: "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
@@ -106,10 +111,10 @@ export const JDS_DETAILING_BUSINESS: Business = {
     },
     {
       nombre: "Preparación para la Venta",
-      precio: "Presupuesto Previo",
+      precio: "Consultar Presupuesto",
       descripcion:
-        "Acondicionamiento estético integral pensado para destacar al máximo el auto en fotos y visitas de compradores: lavado al detalle, abrillantado exterior y limpieza profunda del habitáculo para venderlo más rápido y al mejor precio del mercado.",
-      ideal_si: "Dejar el auto impecable para publicar en plataformas o entregarlo al comprador.",
+        "Incluye lavado de motor, tratamiento de abrillantado y limpieza interior.",
+      ideal_si: "Dejar el auto listo para publicar o entregar.",
       proteccion: "Revalorización Total del Vehículo",
       antes_img: "/servicios/jds/venta-antes.jpg",
       despues_img: "/servicios/jds/venta-despues.jpg",
@@ -117,7 +122,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
     },
     {
       nombre: "Limpieza de Chasis",
-      precio: "A Cotizar / Presupuesto",
+      precio: "Consultar Presupuesto",
       descripcion:
         "Lavado a fondo de los bajos del vehículo, pasarruedas, suspensión y partes inferiores. Remueve barro seco, grasa acumulada, tierra y salpicaduras del asfalto para proteger los componentes mecánicos y mantener el chasis libre de suciedad pesada.",
       ideal_si: "Limpiar a fondo la parte inferior del auto después de viajes, barro o para mantenimiento preventivo.",
