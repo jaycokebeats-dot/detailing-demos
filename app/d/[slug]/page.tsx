@@ -450,7 +450,7 @@ export default async function BusinessPage({ params }: Props) {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "AutoDetailing",
+    "@type": isTheZone ? "AutoRepair" : "AutoDetailing",
     "@id": `${canonicalBizUrl}/#localbusiness`,
     "name": brandName,
     "image": primaryImage,
@@ -517,11 +517,6 @@ export default async function BusinessPage({ params }: Props) {
             { "@type": "AdministrativeArea", "name": "Villa Magna" },
             { "@type": "AdministrativeArea", "name": "San Luis Potosí, S.L.P." },
           ],
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "5.0",
-            "reviewCount": "40",
-          },
         }
       : isPlatinum
       ? {
