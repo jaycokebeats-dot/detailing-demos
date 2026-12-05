@@ -10,6 +10,12 @@ import {
   TIPOS_VEHICULO,
 } from "@/components/mexico/CotizadorPlatinum";
 import {
+  PAQUETES_LAVADO,
+  DURACIONES_CERAMICO,
+  PELICULAS_XPEL,
+  SERVICIOS_DETALLADO_LISTA,
+} from "@/components/mexico/CotizadorTheZone";
+import {
   MedioPago,
   ChequeInfo,
   Trabajo,
@@ -267,10 +273,13 @@ function formatServiciosWhatsApp(
   return t.monto > 0 ? `• Servicio General: *${formatCurrency(t.monto, false, isMx)}*` : "• Servicio General";
 }
 
-// Datos iniciales por taller: Platinum arranca 100% vacío para que lo pruebe con su propia base de datos limpia
+// Datos iniciales por taller: TODOS los talleres reales arrancan 100% en cero (limpios).
+// Solo el modo demostración explícito ("demo-taller" / "demo") carga autos de prueba.
+// AM Estética Vehicular ya tiene sus propios datos reales guardados en Supabase ("taller_am-centro-de-estetica-vehicular").
 function getInitialData(slug: string): { trabajos: Trabajo[]; gastos: Gasto[]; presupuestos: PresupuestoGuardado[]; clientes?: ClienteFrecuente[] } {
   const clean = (slug || "").toLowerCase().trim();
-  if (clean.includes("platinum")) {
+  const isDemoMode = clean === "demo-taller" || clean === "demo";
+  if (!isDemoMode) {
     return { trabajos: [], gastos: [], presupuestos: [], clientes: [] };
   }
   const hoy = new Date();
@@ -431,7 +440,7 @@ function getEstadoCardClasses(estadoTrabajo?: EstadoTrabajo): string {
 
 export default function TallerGestionPage() {
   const [biz, setBiz] = useState<Business>(DEFAULT_DEMO_BUSINESS);
-  const [currentSlug, setCurrentSlug] = useState<string>("am-centro-de-estetica-vehicular");
+  const [currentSlug, setCurrentSlug] = useState<string>("demo-taller");
   const [loading, setLoading] = useState<boolean>(true);
   const [formTipoVehiculo, setFormTipoVehiculo] = useState<VehiculoId>("auto");
 
@@ -442,9 +451,22 @@ export default function TallerGestionPage() {
     [currentSlug, biz.slug]
   );
 
+  const isTheZone = useMemo(
+    () =>
+      currentSlug.includes("the-zone") ||
+      currentSlug.includes("thezone") ||
+      biz.slug === "the-zone-car-autospa-detailing",
+    [currentSlug, biz.slug]
+  );
+
+  const isDemoMode = useMemo(
+    () => currentSlug === "demo-taller" || currentSlug === "demo",
+    [currentSlug]
+  );
+
   const isMx = useMemo(
-    () => isPlatinum || biz.pais === "MX" || biz.template === "mexico",
-    [isPlatinum, biz.pais, biz.template]
+    () => isPlatinum || isTheZone || biz.pais === "MX" || biz.template === "mexico",
+    [isPlatinum, isTheZone, biz.pais, biz.template]
   );
 
   const formatPesos = (monto: number, ocultar = false) =>
@@ -1043,12 +1065,11 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
 
     async function loadWorkshop() {
       try {
-        let defaultFallback = "am-centro-de-estetica-vehicular";
+        let defaultFallback = "demo-taller";
         if (typeof window !== "undefined") {
-          const path = (window.location.pathname || "").toLowerCase();
-          const query = (window.location.search || "").toLowerCase();
-          if (path.includes("demo") || query.includes("demo")) {
-            defaultFallback = "demo-taller";
+          const host = (window.location.hostname || "").toLowerCase();
+          if (host.includes("amesteticavehicular")) {
+            defaultFallback = "am-centro-de-estetica-vehicular";
           }
         }
         const slug = resolveWorkshopSlug(defaultFallback);
@@ -1480,6 +1501,70 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
         });
       }
 
+      return items;
+    }
+
+    if (isTheZone) {
+      const items: ServicioFormItem[] = [];
+      for (const p of PAQUETES_LAVADO) {
+        items.push({
+          id: p.id,
+          grupo: "servicio",
+          categoriaLabel: "Lavado",
+          nombre: p.nombre,
+          precioNum: p.precios.auto,
+          precioManual: p.precios.auto.toString(),
+          detalle: "",
+          activo: false,
+        });
+      }
+      items.push({
+        id: "interiores-completo",
+        grupo: "servicio",
+        categoriaLabel: "Interiores",
+        nombre: "Detallado Interior Completo",
+        precioNum: 2500,
+        precioManual: "2500",
+        detalle: "",
+        activo: false,
+      });
+      for (const d of DURACIONES_CERAMICO) {
+        items.push({
+          id: d.id,
+          grupo: "servicio",
+          categoriaLabel: "Cerámico",
+          nombre: `Recubrimiento Cerámico (${d.duracion})`,
+          precioNum: d.precios.auto,
+          precioManual: d.precios.auto.toString(),
+          detalle: "",
+          activo: false,
+        });
+      }
+      for (const x of PELICULAS_XPEL) {
+        items.push({
+          id: x.id,
+          grupo: "servicio",
+          categoriaLabel: "Películas XPEL",
+          nombre: x.nombre,
+          precioNum: x.precio,
+          precioManual: x.precio.toString(),
+          detalle: "",
+          activo: false,
+        });
+      }
+      for (const s of SERVICIOS_DETALLADO_LISTA) {
+        const p = s.precios.auto ?? 0;
+        items.push({
+          id: s.id,
+          grupo: "adicional",
+          categoriaLabel: "Detallado",
+          nombre: s.nombre,
+          precioNum: p,
+          precioManual: p > 0 ? p.toString() : "",
+          detalle: "",
+          activo: false,
+        });
+      }
       return items;
     }
 
@@ -2149,15 +2234,17 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     }
   };
 
-  // Restablecer datos de ejemplo o limpiar caja
+  // Restablecer datos de ejemplo (solo Demo) o limpiar caja a cero (talleres reales)
   const handleRestablecerEjemplos = async () => {
-    if (isPlatinum) {
+    if (!isDemoMode) {
       if (
         window.confirm(
-          "¿Quieres vaciar todos los registros de prueba para dejar la caja en cero nuevamente?"
+          isMx
+            ? "¿Quieres vaciar todos los registros de prueba para dejar la caja en cero nuevamente?"
+            : "¿Querés vaciar todos los registros de prueba para dejar la caja en cero nuevamente?"
         )
       ) {
-        await guardarDatos([], [], []);
+        await guardarDatos([], [], [], []);
         showToast("✨ Todos los registros de prueba fueron limpiados.");
       }
       return;
@@ -2168,7 +2255,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
       )
     ) {
       const init = getInitialData(currentSlug);
-      await guardarDatos(init.trabajos, init.gastos, init.presupuestos);
+      await guardarDatos(init.trabajos, init.gastos, init.presupuestos, init.clientes);
       showToast("✅ Datos de demostración restablecidos con éxito.");
     }
   };
@@ -2202,7 +2289,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     ];
     const nombreMes = meses[parseInt(m, 10) - 1] || mesFiltro;
 
-    const lineaCheques = isPlatinum
+    const lineaCheques = isMx
       ? ""
       : `\n💳 *Cheques en Cartera:* ${formatPesos(metricas.chequesEnCarteraMonto)} (${chequesPendientes.length} pendientes)\n`;
 
@@ -2253,6 +2340,13 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
               src="/logo/platinum-logo.png"
               alt={biz.nombre || "Platinum Detallado"}
               className="h-9 sm:h-11 w-auto max-w-[180px] sm:max-w-[240px] object-contain drop-shadow-[0_2px_14px_rgba(255,255,255,0.28)]"
+            />
+          ) : isTheZone ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/logo/the-zone-logo.png"
+              alt={biz.nombre || "The Zone Car Detailing"}
+              className="h-10 sm:h-12 w-auto max-w-[180px] sm:max-w-[240px] object-contain drop-shadow-[0_2px_14px_rgba(0,102,255,0.45)]"
             />
           ) : biz.logo_url || (biz as any).logo ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -2440,7 +2534,7 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
               {formatPesos(metricas.totalPendiente, ocultarMontos)}
             </p>
             <span className="text-[10px] sm:text-[11px] text-amber-300/80 font-medium mt-1 truncate block">
-              {!isPlatinum && metricas.chequesEnCarteraMonto > 0
+              {!isMx && metricas.chequesEnCarteraMonto > 0
                 ? `${formatPesos(metricas.chequesEnCarteraMonto, ocultarMontos)} en cheques`
                 : isMx
                 ? "Servicios por liquidar"
@@ -2497,7 +2591,7 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
             <span>Gastos & Insumos ({gastosMes.length})</span>
           </button>
 
-          {!isPlatinum && (
+          {!isMx && (
             <button
               type="button"
               onClick={() => setActiveTab("cheques")}
@@ -3508,10 +3602,10 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                     type="button"
                     onClick={handleRestablecerEjemplos}
                     className="px-3.5 py-2 rounded-xl bg-sky-950/40 hover:bg-sky-900/50 text-sky-300 font-bold text-xs uppercase tracking-wide flex items-center gap-1.5 border border-sky-500/30 cursor-pointer transition-all"
-                    title={isPlatinum ? "Vaciar registros de prueba" : "Recargar ejemplos de prueba (Ranger con cheque, Hilux, Vento)"}
+                    title={!isDemoMode ? "Vaciar registros de prueba" : "Recargar ejemplos de prueba (Ranger con cheque, Hilux, Vento)"}
                   >
                     <FaUndo className="size-3" />
-                    <span>{isPlatinum ? "Vaciar Prueba" : "Restablecer Ejemplos"}</span>
+                    <span>{!isDemoMode ? "Vaciar Prueba" : "Restablecer Ejemplos"}</span>
                   </button>
                 </div>
               </div>
@@ -3936,7 +4030,7 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                   >
                     <option value="efectivo">Efectivo</option>
                     <option value="transferencia">Transferencia SPEI / Bancaria</option>
-                    {!isPlatinum && <option value="cheque">Cheque (A fecha / Cartera)</option>}
+                    {!isMx && <option value="cheque">Cheque (A fecha / Cartera)</option>}
                     <option value="tarjeta">{isMx ? "Tarjeta / Terminal" : "Tarjeta / Posnet"}</option>
                   </select>
                 </div>
@@ -4178,7 +4272,7 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                   >
                     <option value="transferencia">Transferencia</option>
                     <option value="efectivo">Efectivo</option>
-                    {!isPlatinum && <option value="cheque">Cheque propio emitido</option>}
+                    {!isMx && <option value="cheque">Cheque propio emitido</option>}
                   </select>
                 </div>
               </div>

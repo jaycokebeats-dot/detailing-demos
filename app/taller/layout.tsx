@@ -10,6 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const isPlatinum =
     host.includes("platinumdetallado.com") ||
     activeSlug.includes("platinum");
+  const isTheZone =
+    host.includes("thezonecardetailing.com") ||
+    activeSlug.includes("thezone") ||
+    activeSlug.includes("the-zone");
+  const isAm =
+    host.includes("amesteticavehicular") ||
+    activeSlug.includes("am-centro");
 
   if (isPlatinum) {
     return {
@@ -33,13 +40,57 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   }
 
+  if (isTheZone) {
+    return {
+      title: "Panel de Taller & Caja — The Zone Car Detailing",
+      description: "Panel operativo de citas, registro de vehículos y control de ingresos/gastos para The Zone Car Detailing",
+      manifest: "/manifest-thezone.json",
+      icons: {
+        icon: [
+          { url: "/favicon-thezone-32.png", sizes: "32x32", type: "image/png" },
+          { url: "/favicon-thezone-192.png", sizes: "192x192", type: "image/png" },
+        ],
+        apple: [
+          { url: "/apple-touch-icon-thezone.png", sizes: "180x180", type: "image/png" },
+        ],
+      },
+      appleWebApp: {
+        capable: true,
+        statusBarStyle: "black-translucent",
+        title: "Taller The Zone",
+      },
+    };
+  }
+
+  if (isAm) {
+    return {
+      title: "Panel de Taller & Caja — AM Estética Vehicular",
+      description: "Panel de control operativo, gestión de vehículos en taller y arqueo de caja",
+      manifest: "/manifest-taller.json",
+      icons: {
+        icon: [
+          { url: "/favicon-am-32.png", sizes: "32x32", type: "image/png" },
+          { url: "/icon-taller.png", sizes: "512x512", type: "image/png" },
+        ],
+        apple: [
+          { url: "/apple-touch-icon-taller.png", sizes: "180x180", type: "image/png" },
+        ],
+      },
+      appleWebApp: {
+        capable: true,
+        statusBarStyle: "black-translucent",
+        title: "Taller AM",
+      },
+    };
+  }
+
   return {
-    title: "Panel de Taller & Caja — AM Estética Vehicular",
+    title: "Panel de Taller & Control de Caja — Detailing Studio",
     description: "Panel de control operativo, gestión de vehículos en taller y arqueo de caja",
     manifest: "/manifest-taller.json",
     icons: {
       icon: [
-        { url: "/favicon-am-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon.ico" },
         { url: "/icon-taller.png", sizes: "512x512", type: "image/png" },
       ],
       apple: [
@@ -49,7 +100,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "Taller AM",
+      title: "Panel Taller",
     },
   };
 }
