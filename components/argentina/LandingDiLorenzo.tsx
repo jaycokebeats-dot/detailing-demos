@@ -721,21 +721,15 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                     setCurrentView("venta-automotor");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="group relative h-[380px] xs:h-[410px] sm:h-[440px] rounded-[28px] overflow-hidden border border-white/15 hover:border-white/40 flex flex-col justify-between p-6 text-left transition-all duration-300 cursor-pointer"
+                  className="group relative h-[380px] xs:h-[410px] sm:h-[440px] rounded-[28px] overflow-hidden border border-white/15 hover:border-white/40 flex flex-col justify-end p-6 text-left transition-all duration-300 cursor-pointer"
                 >
                   <img
                     src="/ec-detail/foto-1.jpg"
                     alt="Venta Automotor en El Palomar"
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-110 contrast-105"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/60 pointer-events-none" />
-
-                  <div className="relative z-10 flex items-center justify-between">
-                    <span className="text-[11px] uppercase font-bold tracking-widest text-white px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20">
-                      Disponible
-                    </span>
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 via-55% to-transparent pointer-events-none" />
 
                   <div className="relative z-10 space-y-2">
                     <h2 className="font-bold text-2xl text-white leading-tight">

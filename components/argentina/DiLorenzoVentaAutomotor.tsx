@@ -155,25 +155,25 @@ export default function DiLorenzoVentaAutomotor({
   const activeSlide = VW_CAROUSEL_SLIDES[heroIndex];
 
   return (
-    <section className="min-h-screen bg-[#000000] text-white pt-20 pb-16">
-      {/* Barra superior de navegación */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onBackToVenta}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-slate-200 transition-colors"
-        >
-          <HiOutlineArrowLeft className="size-4" />
-          Volver a Venta Automotor
-        </button>
-        <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-          Volkswagen 0 km
-        </span>
-      </div>
+    <section className="min-h-screen bg-[#000000] text-white pb-16">
+      {/* Carrusel principal estilo Volkswagen con barra superior superpuesta */}
+      <div className="w-full relative">
+        {/* Barra superior de navegación superpuesta */}
+        <div className="absolute top-0 left-0 right-0 z-20 max-w-6xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onBackToVenta}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-xs font-semibold text-white transition-colors"
+          >
+            <HiOutlineArrowLeft className="size-4" />
+            Volver a Venta Automotor
+          </button>
+          <span className="text-xs font-semibold uppercase tracking-widest text-white/90 drop-shadow">
+            Volkswagen 0 km
+          </span>
+        </div>
 
-      {/* Carrusel principal estilo Volkswagen */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-8">
-        <div className="relative h-[260px] sm:h-[400px] md:h-[460px] rounded-[24px] overflow-hidden border border-white/10 bg-[#0a0a0a]">
+        <div className="relative h-[460px] sm:h-[520px] md:h-[580px] w-full overflow-hidden bg-[#0a0a0a]">
           <img
             src={activeSlide.image}
             alt={activeSlide.titulo}
@@ -240,17 +240,17 @@ export default function DiLorenzoVentaAutomotor({
               key={car.id}
               type="button"
               onClick={() => handleOpenCar(car)}
-              className="group bg-[#0a0a0a] hover:bg-[#141414] border border-white/10 hover:border-white/30 rounded-2xl p-2.5 sm:p-3.5 flex flex-col items-center text-center transition-all duration-200 cursor-pointer"
+              className="group flex flex-col items-center text-center cursor-pointer"
             >
-              <div className="w-full h-24 sm:h-32 flex items-center justify-center overflow-hidden rounded-xl">
+              <div className="w-full h-36 sm:h-44 overflow-hidden rounded-2xl border border-white/10 group-hover:border-white/30 bg-[#0a0a0a] transition-colors">
                 <img
                   src={car.imagenes[0]}
                   alt={car.modelo}
-                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   loading="lazy"
                 />
               </div>
-              <span className="mt-2 text-xs sm:text-sm font-semibold text-white tracking-tight">
+              <span className="mt-2.5 text-xs sm:text-sm font-semibold text-white tracking-tight">
                 {car.modelo}
               </span>
             </button>
