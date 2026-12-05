@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isColombia = biz.pais === "CO" || biz.template === "colombia";
   const isPlatinum = slug === "platinum-detallado-automotriz-a-domicilio" || biz.slug === "platinum-detallado-automotriz-a-domicilio";
   const isShalom = slug === "shalom-estetica-automotriz" || slug === "shalom" || biz.slug === "shalom-estetica-automotriz";
+  const isTheZone = slug === "the-zone-car-autospa-detailing" || slug === "thezone" || slug === "the-zone" || biz.slug === "the-zone-car-autospa-detailing";
   const isMcDetail = slug === "mc-detail-detailing" || slug === "mc-detail" || biz.slug === "mc-detail-detailing";
   const isAmCentro = slug === "am-centro-de-estetica-vehicular" || slug === "am-centro" || biz.slug === "am-centro-de-estetica-vehicular";
   const isJds = slug === "jds-detailing" || slug === "jds-detailing-car-estudio" || biz.slug === "jds-detailing";
@@ -51,6 +52,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } else if (isShalom) {
     titulo = "Shalom Estética Automotriz | Detailing, Películas Antiasalto & Cerámico en Toluca";
     descripcion = "Estudio profesional de estética automotriz y detailing en Toluca, Estado de México: películas antiasalto 3M y Llumar con garantía por escrito, blindaje PPF, corrección de pintura y recubrimientos cerámicos. ¡Cotiza tu auto al instante!";
+  } else if (isTheZone) {
+    titulo = "The Zone Car Detailing | Estética Automotriz, Cerámico, PPF & Mecánica en San Luis Potosí";
+    descripcion = "Estudio profesional de autospa, detallado automotriz y taller mecánico en San Luis Potosí: recubrimiento cerámico, películas de seguridad y control solar XPEL, pulido de pintura, interiores a vapor y mantenimiento mecánico. ¡Cotiza tu servicio en línea!";
   } else if (isJds) {
     titulo = "JDS Detailing Car Studio | Detailing Profesional & Estética en Villa Ballester";
     descripcion = "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y limpieza de motor a vapor. Tu auto, en las mejores manos.";
@@ -87,11 +91,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "https://mcdetail.com.ar/og-mcdetail.jpg"
       : isShalom
         ? "https://shalomdetailing.com/logo/shalom-og.jpg"
-        : isJds
-          ? "https://detailing-demos-three.vercel.app/og-jds.jpg"
-          : (biz.fotos && biz.fotos.length > 0 && biz.fotos[0])
-          ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `https://detailing-demos-three.vercel.app${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
-          : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
+        : isTheZone
+          ? "https://thezonecardetailing.com/og-thezone.jpg"
+          : isJds
+            ? "https://detailing-demos-three.vercel.app/og-jds.jpg"
+            : (biz.fotos && biz.fotos.length > 0 && biz.fotos[0])
+            ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `https://detailing-demos-three.vercel.app${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
+            : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
 
   const canonicalUrl = isAmCentro
     ? "https://amesteticavehicular.com.ar"
@@ -101,7 +107,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "https://mcdetail.com.ar"
       : isShalom
         ? "https://shalomdetailing.com"
-        : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
+        : isTheZone
+          ? "https://thezonecardetailing.com"
+          : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
 
   const cleanNombre = biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim();
   const brandName = isAmCentro
@@ -114,6 +122,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? "Platinum Detallado Automotriz"
     : isShalom
     ? "Shalom Estética Automotriz"
+    : isTheZone
+    ? "The Zone Car Detailing"
     : isDiLorenzo
     ? "Di Lorenzo Detailing"
     : cleanNombre;
@@ -128,7 +138,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           ? "https://mcdetail.com.ar"
           : isShalom
             ? "https://shalomdetailing.com"
-            : "https://detailing-demos-three.vercel.app"
+            : isTheZone
+              ? "https://thezonecardetailing.com"
+              : "https://detailing-demos-three.vercel.app"
     ),
     title: {
       absolute: titulo,
@@ -155,7 +167,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: canonicalUrl,
     },
-    manifest: isAmCentro ? "/manifest-am.json" : undefined,
+    manifest: isAmCentro ? "/manifest-am.json" : isTheZone ? "/manifest-thezone.json" : undefined,
     keywords: isAmCentro
       ? [
           "am estetica vehicular",
@@ -241,6 +253,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             "detailing metepec",
             "detailing estado de mexico",
           ]
+      : isTheZone
+        ? [
+            "the zone car detailing",
+            "the zone car autospa",
+            "detailing san luis potosi",
+            "detallado automotriz san luis potosi",
+            "estetica automotriz san luis potosi",
+            "tratamiento ceramico san luis potosi",
+            "recubrimiento ceramico slp",
+            "ppf san luis potosi",
+            "peliculas xpel san luis potosi",
+            "polarizado ceramico san luis potosi",
+            "pulido de autos san luis potosi",
+            "lavado de vestiduras san luis potosi",
+            "taller mecanico san luis potosi",
+            "afinaciones y frenos san luis potosi",
+          ]
       : ["detailing", "pulido de autos", "tratamiento ceramico", biz.ciudad],
     icons: isAmCentro
       ? {
@@ -293,6 +322,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             shortcut: "/favicon-shalom.ico",
             apple: [
               { url: "/apple-touch-icon-shalom.png", sizes: "180x180", type: "image/png" },
+            ],
+          }
+      : isTheZone
+        ? {
+            icon: [
+              { url: "/favicon-thezone-48.png", sizes: "48x48", type: "image/png" },
+              { url: "/favicon-thezone-192.png", sizes: "192x192", type: "image/png" },
+              { url: "/favicon-thezone-512.png", sizes: "512x512", type: "image/png" },
+              { url: "/favicon-thezone.ico" },
+              { url: "/favicon-thezone.svg", type: "image/svg+xml" },
+            ],
+            shortcut: "/favicon-thezone.ico",
+            apple: [
+              { url: "/apple-touch-icon-thezone.png", sizes: "180x180", type: "image/png" },
             ],
           }
       : isJds
@@ -359,6 +402,7 @@ export default async function BusinessPage({ params }: Props) {
 
   const isPlatinum = slug === "platinum-detallado-automotriz-a-domicilio" || biz.slug === "platinum-detallado-automotriz-a-domicilio";
   const isShalom = slug === "shalom-estetica-automotriz" || slug === "shalom" || slug === "shalom-detailing" || biz.slug === "shalom-estetica-automotriz";
+  const isTheZone = slug === "the-zone-car-autospa-detailing" || slug === "thezone" || slug === "the-zone" || biz.slug === "the-zone-car-autospa-detailing";
   const isMcDetail = slug === "mc-detail-detailing" || slug === "mc-detail" || biz.slug === "mc-detail-detailing";
   const isJds = slug === "jds-detailing" || slug === "jds-detailing-car-estudio" || biz.slug === "jds-detailing";
   const isDiLorenzo = slug === "di-lorenzo-detailing" || slug === "di-lorenzo" || biz.slug === "di-lorenzo-detailing";
@@ -371,16 +415,20 @@ export default async function BusinessPage({ params }: Props) {
       ? "https://mcdetail.com.ar"
       : isShalom
         ? "https://shalomdetailing.com"
-        : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
+        : isTheZone
+          ? "https://thezonecardetailing.com"
+          : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
   const defaultImage = isPlatinum
     ? "https://platinumdetallado.com/og-platinum.jpg"
     : isMcDetail
       ? "https://mcdetail.com.ar/og-mcdetail.jpg"
       : isShalom
         ? "https://shalomdetailing.com/logo/shalom-og.jpg"
-        : isJds
-          ? "https://detailing-demos-three.vercel.app/og-jds.jpg"
-          : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
+        : isTheZone
+          ? "https://thezonecardetailing.com/og-thezone.jpg"
+          : isJds
+            ? "https://detailing-demos-three.vercel.app/og-jds.jpg"
+            : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
   const primaryImage = (biz.fotos && biz.fotos.length > 0)
     ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `${canonicalBizUrl}${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
     : defaultImage;
@@ -394,6 +442,8 @@ export default async function BusinessPage({ params }: Props) {
     ? "Platinum Detallado Automotriz"
     : isShalom
     ? "Shalom Estética Automotriz"
+    : isTheZone
+    ? "The Zone Car Detailing"
     : isDiLorenzo
     ? "Di Lorenzo Detailing"
     : cleanBizNombre;
@@ -404,27 +454,38 @@ export default async function BusinessPage({ params }: Props) {
     "@id": `${canonicalBizUrl}/#localbusiness`,
     "name": brandName,
     "image": primaryImage,
+    ...(isTheZone
+      ? {
+          "logo": "https://thezonecardetailing.com/favicon-thezone-512.png",
+          "sameAs": [
+            "https://www.instagram.com/The_zone_car",
+            "https://www.facebook.com/Thezonecar",
+          ],
+        }
+      : {}),
     "url": canonicalBizUrl,
-    "telephone": isShalom ? "+52 55 8031 4077" : isJds ? "+54 9 11 5451-4393" : isDiLorenzo ? "+54 9 11 3376-7004" : (biz.telefono || (isPlatinum ? "+52-442-715-1535" : "+54 9 299 413-4806")),
+    "telephone": isShalom ? "+52 55 8031 4077" : isTheZone ? "+52 444 234 6440" : isJds ? "+54 9 11 5451-4393" : isDiLorenzo ? "+54 9 11 3376-7004" : (biz.telefono || (isPlatinum ? "+52-442-715-1535" : "+54 9 299 413-4806")),
     "priceRange": "$$",
     "description": isShalom
       ? "Estudio profesional de estética automotriz y detailing en Toluca, Estado de México: películas antiasalto 3M y Llumar con garantía por escrito, protección PPF, recubrimientos cerámicos y lavado de vestiduras a vapor."
-      : isPlatinum
-        ? "Servicio profesional de detallado automotriz a domicilio en Querétaro: tratamientos cerámicos Gyeon®, pulido de pintura, interiores a vapor y paquetes express."
-        : isMcDetail
-          ? "Estudio profesional de detailing en Neuquén: polarizados nano cerámicos, protección PPF, tratamientos cerámicos 9H y estética vehicular completa."
-          : isJds
-            ? "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y limpieza de motor a vapor."
-            : isDiLorenzo
-              ? "Estudio profesional de detailing y estética vehicular en Haedo: tratamientos cerámicos 9H, corrección de laca, limpieza de interiores y PPF."
-              : `Detailing profesional y estética automotriz en ${biz.ciudad}.`,
+      : isTheZone
+        ? "Estudio profesional de autospa, detallado automotriz y taller mecánico en San Luis Potosí: recubrimiento cerámico, películas de seguridad y control solar XPEL, pulido de pintura, interiores a vapor y mantenimiento mecánico."
+        : isPlatinum
+          ? "Servicio profesional de detallado automotriz a domicilio en Querétaro: tratamientos cerámicos Gyeon®, pulido de pintura, interiores a vapor y paquetes express."
+          : isMcDetail
+            ? "Estudio profesional de detailing en Neuquén: polarizados nano cerámicos, protección PPF, tratamientos cerámicos 9H y estética vehicular completa."
+            : isJds
+              ? "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y limpieza de motor a vapor."
+              : isDiLorenzo
+                ? "Estudio profesional de detailing y estética vehicular en Haedo: tratamientos cerámicos 9H, corrección de laca, limpieza de interiores y PPF."
+                : `Detailing profesional y estética automotriz en ${biz.ciudad}.`,
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": isShalom ? "Toluca Centro" : isJds ? "Lynch Pueyrredón 4386" : isDiLorenzo ? "Orense 711" : (biz.direccion || (isMcDetail ? "Gdor. Anaya 614, Barrio La Sirena" : "Servicio a Domicilio")),
-      "addressLocality": isShalom ? "Toluca" : isJds ? "Villa Ballester" : isDiLorenzo ? "Haedo" : (biz.ciudad || (isMcDetail ? "Neuquén" : "Querétaro")),
-      "addressRegion": isShalom ? "Estado de México" : isJds ? "Buenos Aires" : isDiLorenzo ? "Buenos Aires" : (isPlatinum ? "Querétaro" : (isMcDetail ? "Neuquén" : (biz.ciudad || ""))),
-      "postalCode": isShalom ? "50000" : isJds ? "B1653" : isDiLorenzo ? "B1706" : undefined,
-      "addressCountry": isShalom ? "MX" : (biz.pais || (isMcDetail ? "AR" : (isPlatinum ? "MX" : "AR"))),
+      "streetAddress": isShalom ? "Toluca Centro" : isTheZone ? "Fluorita 130, Albino García" : isJds ? "Lynch Pueyrredón 4386" : isDiLorenzo ? "Orense 711" : (biz.direccion || (isMcDetail ? "Gdor. Anaya 614, Barrio La Sirena" : "Servicio a Domicilio")),
+      "addressLocality": isShalom ? "Toluca" : isTheZone ? "San Luis Potosí" : isJds ? "Villa Ballester" : isDiLorenzo ? "Haedo" : (biz.ciudad || (isMcDetail ? "Neuquén" : "Querétaro")),
+      "addressRegion": isShalom ? "Estado de México" : isTheZone ? "San Luis Potosí" : isJds ? "Buenos Aires" : isDiLorenzo ? "Buenos Aires" : (isPlatinum ? "Querétaro" : (isMcDetail ? "Neuquén" : (biz.ciudad || ""))),
+      "postalCode": isShalom ? "50000" : isTheZone ? "78153" : isJds ? "B1653" : isDiLorenzo ? "B1706" : undefined,
+      "addressCountry": isShalom || isTheZone ? "MX" : (biz.pais || (isMcDetail ? "AR" : (isPlatinum ? "MX" : "AR"))),
     },
     ...(isShalom
       ? {
@@ -441,6 +502,26 @@ export default async function BusinessPage({ params }: Props) {
             { "@type": "City", "name": "Zinacantepec" },
             { "@type": "AdministrativeArea", "name": "Estado de México" },
           ],
+        }
+      : isTheZone
+      ? {
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 22.1449,
+            "longitude": -100.9964,
+          },
+          "areaServed": [
+            { "@type": "City", "name": "San Luis Potosí" },
+            { "@type": "City", "name": "Soledad de Graciano Sánchez" },
+            { "@type": "AdministrativeArea", "name": "Lomas de Chapultepec" },
+            { "@type": "AdministrativeArea", "name": "Villa Magna" },
+            { "@type": "AdministrativeArea", "name": "San Luis Potosí, S.L.P." },
+          ],
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "5.0",
+            "reviewCount": "40",
+          },
         }
       : isPlatinum
       ? {

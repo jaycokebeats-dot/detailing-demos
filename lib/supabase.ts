@@ -74,6 +74,12 @@ export function resolveWorkshopSlug(defaultFallback: string = "demo"): string {
   if (host.includes("platinumdetallado.com")) {
     return "platinum-detallado-automotriz-a-domicilio";
   }
+  if (host.includes("shalomdetailing.com")) {
+    return "shalom-estetica-automotriz";
+  }
+  if (host.includes("thezonecardetailing.com")) {
+    return "the-zone-car-autospa-detailing";
+  }
   if (host.includes("dentisaludgroup.com.ar")) {
     return "dentisalud";
   }
@@ -90,6 +96,12 @@ export function resolveWorkshopSlug(defaultFallback: string = "demo"): string {
       }
       if (refUrl.hostname.includes("platinumdetallado.com") || refUrl.pathname.includes("platinum-detallado")) {
         return "platinum-detallado-automotriz-a-domicilio";
+      }
+      if (refUrl.hostname.includes("shalomdetailing.com") || refUrl.pathname.includes("shalom")) {
+        return "shalom-estetica-automotriz";
+      }
+      if (refUrl.hostname.includes("thezonecardetailing.com") || refUrl.pathname.includes("thezone") || refUrl.pathname.includes("the-zone")) {
+        return "the-zone-car-autospa-detailing";
       }
       if (refUrl.pathname.includes("/d/")) {
         const parts = refUrl.pathname.split("/d/")[1]?.split("/")[0]?.split("?")[0];

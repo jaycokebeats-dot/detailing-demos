@@ -58,6 +58,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   }
 
+  // Si acceden desde el dominio de The Zone Car Detailing San Luis Potosí (Google Search Console thezonecardetailing.com)
+  if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
+    return [
+      {
+        url: "https://thezonecardetailing.com",
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 1.0,
+      },
+    ];
+  }
+
   // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio
   if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
     return [

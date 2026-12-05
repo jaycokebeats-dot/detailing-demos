@@ -26,6 +26,9 @@ export function middleware(request: NextRequest) {
     if (cleanHost === "shalomdetailing.com" || cleanHost === "www.shalomdetailing.com" || referer.includes("shalom") || activeSlug.includes("shalom")) {
       return NextResponse.rewrite(new URL("/favicon-shalom.ico", request.url));
     }
+    if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com" || referer.includes("thezone") || referer.includes("the-zone") || activeSlug.includes("thezone") || activeSlug.includes("the-zone")) {
+      return NextResponse.rewrite(new URL("/favicon-thezone.ico", request.url));
+    }
     return NextResponse.rewrite(new URL("/favicon-platinum.ico", request.url));
   }
 
@@ -264,6 +267,58 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", "mc-detail-detailing");
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", "mc-detail-detailing", { path: "/" });
+      return res;
+    }
+  }
+
+  // Si acceden desde el dominio exclusivo de The Zone Car Detailing (San Luis Potosí)
+  if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
+    const theZoneSlug = "the-zone-car-autospa-detailing";
+    if (pathname === "/") {
+      const res = NextResponse.rewrite(
+        new URL(`/d/${theZoneSlug}`, request.url)
+      );
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return res;
+    }
+
+    if (pathname === "/admin") {
+      const url = new URL("/admin", request.url);
+      url.searchParams.set("taller", theZoneSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return res;
+    }
+
+    if (pathname === "/presupuesto") {
+      const url = new URL("/presupuesto", request.url);
+      url.searchParams.set("slug", theZoneSlug);
+      url.searchParams.set("taller", theZoneSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return res;
+    }
+
+    if (pathname === "/checkin") {
+      const url = new URL("/checkin", request.url);
+      url.searchParams.set("slug", theZoneSlug);
+      url.searchParams.set("taller", theZoneSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return res;
+    }
+
+    if (
+      pathname === "/caja" ||
+      pathname === "/taller" ||
+      pathname === "/panel-caja" ||
+      pathname === "/gestion"
+    ) {
+      const url = new URL(pathname === "/gestion" ? "/gestion" : "/taller", request.url);
+      url.searchParams.set("slug", theZoneSlug);
+      url.searchParams.set("taller", theZoneSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
       return res;
     }
   }

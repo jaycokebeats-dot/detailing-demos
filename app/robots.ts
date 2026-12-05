@@ -17,6 +17,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     sitemapUrl = "https://platinumdetallado.com/sitemap.xml";
   } else if (cleanHost === "shalomdetailing.com" || cleanHost === "www.shalomdetailing.com") {
     sitemapUrl = "https://shalomdetailing.com/sitemap.xml";
+  } else if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
+    sitemapUrl = "https://thezonecardetailing.com/sitemap.xml";
   } else if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
     sitemapUrl = `https://${cleanHost}/sitemap.xml`;
   }

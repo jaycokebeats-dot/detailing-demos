@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0066ff"/>
+    </linearGradient>
+    <linearGradient id="zGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5ce1ff"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0a6eff"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="50%" cy="52%" r="45%">
+      <stop offset="0%" stop-color="#0066ff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#050810" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="240" fill="#050810" stroke="url(#rimGrad)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="228" fill="url(#bgGlow)" stroke="#1e3a8a" stroke-width="3"/>
+  <polygon points="101.8,152.5 271.8,152.5 265.3,202.5 95.3,202.5" fill="#ffffff"/>
+  <polygon points="153.4,197.5 209.4,197.5 187.3,367.5 131.3,367.5" fill="#f1f5f9"/>
+  <polygon points="264.3,152.5 436.8,152.5 430.5,201.0 258.0,201.0" fill="url(#zGrad)"/>
+  <polygon points="370.9,197.5 430.9,197.5 294.7,322.5 234.7,322.5" fill="url(#zGrad)"/>
+  <polygon points="235.2,319.0 410.2,319.0 403.9,367.5 228.8,367.5" fill="url(#zGrad)"/>
+  <polygon points="402.5,93.5 408.0,107.0 421.5,112.5 408.0,118.0 402.5,131.5 397.0,118.0 383.5,112.5 397.0,107.0" fill="#7dd3fc"/>
+</svg>

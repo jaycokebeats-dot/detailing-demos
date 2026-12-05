@@ -33,9 +33,6 @@ export const metadata: Metadata = {
   creator: "Detailing Studio",
   publisher: "Detailing Studio",
   applicationName: "Detailing Studio",
-  alternates: {
-    canonical: SITE_URL,
-  },
   robots: {
     index: true,
     follow: true,
