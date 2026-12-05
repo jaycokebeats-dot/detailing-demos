@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     descripcion = "Estudio profesional de autospa, detallado automotriz y taller mecánico en San Luis Potosí: recubrimiento cerámico, películas de seguridad y control solar XPEL, pulido de pintura, interiores a vapor y mantenimiento mecánico. ¡Cotiza tu servicio en línea!";
   } else if (isJds) {
     titulo = "JDS Detailing Car Studio | Detailing Profesional & Estética en Villa Ballester";
-    descripcion = "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y limpieza de motor a vapor. Tu auto, en las mejores manos.";
+    descripcion = "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, acrílicos y abrillantado, limpieza de motor a vapor, PPF brillante y lavado premium. Tu auto, en las mejores manos.";
   } else if (isDiLorenzo) {
     titulo = "Di Lorenzo Detailing | Detailing Profesional & Tratamiento Cerámico en Haedo";
     descripcion = "Estudio profesional de estética vehicular en Haedo: tratamientos cerámicos 9H, corrección de laca, limpieza profunda de tapizados y PPF. Pedí tu turno por WhatsApp.";
@@ -475,7 +475,7 @@ export default async function BusinessPage({ params }: Props) {
           : isMcDetail
             ? "Estudio profesional de detailing en Neuquén: polarizados nano cerámicos, protección PPF, tratamientos cerámicos 9H y estética vehicular completa."
             : isJds
-              ? "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y limpieza de motor a vapor."
+              ? "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, acrílicos y abrillantado, limpieza de motor a vapor, PPF brillante, lavado premium, sacabollos, interiores y ópticas."
               : isDiLorenzo
                 ? "Estudio profesional de detailing y estética vehicular en Haedo: tratamientos cerámicos 9H, corrección de laca, limpieza de interiores y PPF."
                 : `Detailing profesional y estética automotriz en ${biz.ciudad}.`,

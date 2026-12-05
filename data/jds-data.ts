@@ -11,7 +11,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
   ciudad: "Villa Ballester",
   provincia: "Buenos Aires",
   rating: 5,
-  reviews_count: 20,
+  reviews_count: 350,
   horario: "Lunes a Viernes: 10:00 a 18:00 | Sábados: 10:00 a 16:00 (Turno previo)",
   color_theme: "rojo",
   logo_url: "/logo/jds/jds-logo-transparent.png",
@@ -24,6 +24,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
   hero_titulo_gold: "Tu Auto, en las Mejores Manos",
   hero_subtitulo: "",
   servicios: [
+    // === 4 SERVICIOS PRINCIPALES (CARDS GRANDES EN ESTE ORDEN) ===
     {
       nombre: "Tratamiento Cerámico / Acrílico / Abrillantado",
       precio: "A Cotizar / Presupuesto",
@@ -33,26 +34,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
       proteccion: "Cerámico · Acrílico · Abrillantado",
       antes_img: "/servicios/ceramico-antes.png",
       despues_img: "/servicios/ceramico-despues.png",
-    },
-    {
-      nombre: "Pulido y Corrección de Pintura",
-      precio: "Presupuesto Previo",
-      descripcion:
-        "Pulido artesanal para eliminar las marcas circulares que dejan los lavaderos, rayas superficiales y manchas. Le devuelve a la pintura la profundidad de color y la claridad que tenía cuando el auto salió de 0km.",
-      ideal_si: "Sacar las rayas del lavado y renovar la pintura para que se vea como nueva.",
-      proteccion: "Pintura Renovada Sin Rayas",
-      antes_img: "/before-after/pintura-antes.jpg",
-      despues_img: "/before-after/pintura-despues.jpg",
-    },
-    {
-      nombre: "Restauración de Ópticas",
-      precio: "A Cotizar / Presupuesto",
-      descripcion:
-        "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
-      ideal_si: "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
-      proteccion: "Ópticas Transparentes & Protección UV",
-      antes_img: "/before-after/faros-antes.jpg",
-      despues_img: "/before-after/faros-despues.jpg",
+      destacado: true,
     },
     {
       nombre: "Limpieza de Motor a Vapor",
@@ -63,6 +45,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
       proteccion: "Limpieza Segura a Vapor",
       antes_img: "/before-after/motor-antes.jpg",
       despues_img: "/before-after/motor-despues.jpg",
+      destacado: true,
     },
     {
       nombre: "PPF Brillante | Paint Protection Film",
@@ -73,26 +56,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
       proteccion: "Escudo Anti-Piedrazos Autorregenerable",
       antes_img: "/servicios/ppf-brilloso-antes.png",
       despues_img: "/servicios/ppf-brilloso-despues.png",
-    },
-    {
-      nombre: "Polarizado Vehicular",
-      precio: "Consultar Presupuesto",
-      descripcion:
-        "Láminas de polarizado de alta calidad para reducir el calor del sol dentro del habitáculo, viajar con total privacidad y proteger los tapizados y plásticos del desgaste de los rayos UV. Conducción más fresca, segura y confortable.",
-      ideal_si: "Bajar la temperatura del interior, cuidar los tapizados del sol y tener mayor privacidad.",
-      proteccion: "Filtro UV 99% & Rechazo Térmico",
-      antes_img: "/servicios/polarizado-antes.png",
-      despues_img: "/servicios/polarizado-despues.png",
-    },
-    {
-      nombre: "Limpieza de Interior Full",
-      precio: "Presupuesto según Vehículo",
-      descripcion:
-        "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
-      ideal_si: "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
-      proteccion: "Desinfección Total & Habitáculo Impecable",
-      antes_img: "/servicios/limpieza-tapizado-antes.png",
-      despues_img: "/servicios/limpieza-tapizado-despues.png",
+      destacado: true,
     },
     {
       nombre: "Lavado Premium",
@@ -103,7 +67,10 @@ export const JDS_DETAILING_BUSINESS: Business = {
       proteccion: "Lavado Artesanal Sin Rayas",
       antes_img: "/before-after/platinum-full-detail-antes.jpg",
       despues_img: "/before-after/platinum-full-detail-despues.jpg",
+      destacado: true,
     },
+
+    // === 5 SERVICIOS SECUNDARIOS (ÍTEMS COMPACTOS CON DETALLE ANTES/DESPUÉS AL CLICKEAR) ===
     {
       nombre: "Sacabollos Artesanal (PDR)",
       precio: "Presupuesto según Inspección",
@@ -113,6 +80,29 @@ export const JDS_DETAILING_BUSINESS: Business = {
       proteccion: "100% Pintura Original de Fábrica",
       antes_img: "/servicios/sacabollos-antes.png",
       despues_img: "/servicios/sacabollos-despues.png",
+      destacado: false,
+    },
+    {
+      nombre: "Lavado de Interiores",
+      precio: "Presupuesto según Vehículo",
+      descripcion:
+        "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
+      ideal_si: "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
+      proteccion: "Desinfección Total & Habitáculo Impecable",
+      antes_img: "/servicios/limpieza-tapizado-antes.png",
+      despues_img: "/servicios/limpieza-tapizado-despues.png",
+      destacado: false,
+    },
+    {
+      nombre: "Restauración de Ópticas",
+      precio: "A Cotizar / Presupuesto",
+      descripcion:
+        "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
+      ideal_si: "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
+      proteccion: "Ópticas Transparentes & Protección UV",
+      antes_img: "/before-after/faros-antes.jpg",
+      despues_img: "/before-after/faros-despues.jpg",
+      destacado: false,
     },
     {
       nombre: "Preparación para la Venta",
@@ -121,7 +111,9 @@ export const JDS_DETAILING_BUSINESS: Business = {
         "Acondicionamiento estético integral pensado para destacar al máximo el auto en fotos y visitas de compradores: lavado al detalle, abrillantado exterior y limpieza profunda del habitáculo para venderlo más rápido y al mejor precio del mercado.",
       ideal_si: "Dejar el auto impecable para publicar en plataformas o entregarlo al comprador.",
       proteccion: "Revalorización Total del Vehículo",
-      img: "/servicios/exterior.jpg",
+      antes_img: "/servicios/jds/venta-antes.jpg",
+      despues_img: "/servicios/jds/venta-despues.jpg",
+      destacado: false,
     },
     {
       nombre: "Limpieza de Chasis",
@@ -130,7 +122,9 @@ export const JDS_DETAILING_BUSINESS: Business = {
         "Lavado a fondo de los bajos del vehículo, pasarruedas, suspensión y partes inferiores. Remueve barro seco, grasa acumulada, tierra y salpicaduras del asfalto para proteger los componentes mecánicos y mantener el chasis libre de suciedad pesada.",
       ideal_si: "Limpiar a fondo la parte inferior del auto después de viajes, barro o para mantenimiento preventivo.",
       proteccion: "Chasis & Bajos Descontaminados",
-      img: "/servicios/exterior.jpg",
+      antes_img: "/servicios/jds/chasis-antes.jpg",
+      despues_img: "/servicios/jds/chasis-despues.jpg",
+      destacado: false,
     },
   ],
 };

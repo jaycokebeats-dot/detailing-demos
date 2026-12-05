@@ -10,7 +10,7 @@
     "ciudad": "Villa Ballester",
     "provincia": "Buenos Aires",
     "rating": 5,
-    "reviews_count": 20,
+    "reviews_count": 350,
     "horario": "Lunes a Viernes: 10:00 a 18:00 | Sábados: 10:00 a 16:00 (Turno previo)",
     "color_theme": "rojo",
     "logo_url": "/logo/jds/jds-logo-transparent.png",
@@ -24,31 +24,14 @@
     "hero_subtitulo": "",
     "servicios": [
       {
-        "nombre": "Tratamiento Cerámico",
-        "precio": "Consultar Presupuesto",
-        "descripcion": "Un sellado transparente de alta duración que le da a la pintura un brillo increíble tipo espejo. Hace que el agua y la suciedad resbalen solas, protegiendo el color del sol y haciendo que lavar el auto sea mucho más fácil y rápido.",
-        "ideal_si": "Proteger la pintura a largo plazo y tener el auto siempre con brillo impecable.",
-        "proteccion": "Brillo Espejo & Protección Duradera",
-        "antes_img": "/servicios/ceramico-antes.png",
-        "despues_img": "/servicios/ceramico-despues.png"
-      },
-      {
-        "nombre": "Pulido y Corrección de Pintura",
-        "precio": "Presupuesto Previo",
-        "descripcion": "Pulido artesanal para eliminar las marcas circulares que dejan los lavaderos, rayas superficiales y manchas. Le devuelve a la pintura la profundidad de color y la claridad que tenía cuando el auto salió de 0km.",
-        "ideal_si": "Sacar las rayas del lavado y renovar la pintura para que se vea como nueva.",
-        "proteccion": "Pintura Renovada Sin Rayas",
-        "antes_img": "/before-after/pintura-antes.jpg",
-        "despues_img": "/before-after/pintura-despues.jpg"
-      },
-      {
-        "nombre": "Restauración de Ópticas",
+        "nombre": "Tratamiento Cerámico / Acrílico / Abrillantado",
         "precio": "A Cotizar / Presupuesto",
-        "descripcion": "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
-        "ideal_si": "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
-        "proteccion": "Ópticas Transparentes & Protección UV",
-        "antes_img": "/before-after/faros-antes.jpg",
-        "despues_img": "/before-after/faros-despues.jpg"
+        "descripcion": "Tres opciones de sellado y protección a elección: Cerámico (máxima duración de años, brillo espejo y efecto hidrofóbico que repele agua y suciedad), Acrílico (protección intermedia de meses contra el sol y marcas de lavado) y Abrillantado (sellado rápido para revivir el color y darle un brillo impecable).",
+        "ideal_si": "Elegir el nivel de protección, brillo y duración ideal según el uso de tu auto y presupuesto.",
+        "proteccion": "Cerámico · Acrílico · Abrillantado",
+        "antes_img": "/servicios/ceramico-antes.png",
+        "despues_img": "/servicios/ceramico-despues.png",
+        "destacado": true
       },
       {
         "nombre": "Limpieza de Motor a Vapor",
@@ -57,7 +40,8 @@
         "ideal_si": "Tener el vano motor impecable y cuidado sin correr ningún riesgo eléctrico.",
         "proteccion": "Limpieza Segura a Vapor",
         "antes_img": "/before-after/motor-antes.jpg",
-        "despues_img": "/before-after/motor-despues.jpg"
+        "despues_img": "/before-after/motor-despues.jpg",
+        "destacado": true
       },
       {
         "nombre": "PPF Brillante | Paint Protection Film",
@@ -66,16 +50,8 @@
         "ideal_si": "Cuidar la pintura original de piedras en la ruta y toques de estacionamiento.",
         "proteccion": "Escudo Anti-Piedrazos Autorregenerable",
         "antes_img": "/servicios/ppf-brilloso-antes.png",
-        "despues_img": "/servicios/ppf-brilloso-despues.png"
-      },
-      {
-        "nombre": "Limpieza de Interior Full",
-        "precio": "Presupuesto según Vehículo",
-        "descripcion": "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
-        "ideal_si": "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
-        "proteccion": "Desinfección Total & Habitáculo Impecable",
-        "antes_img": "/servicios/limpieza-tapizado-antes.png",
-        "despues_img": "/servicios/limpieza-tapizado-despues.png"
+        "despues_img": "/servicios/ppf-brilloso-despues.png",
+        "destacado": true
       },
       {
         "nombre": "Lavado Premium",
@@ -84,7 +60,8 @@
         "ideal_si": "Un lavado a fondo superior al lavadero común que cuida la pintura de tu auto.",
         "proteccion": "Lavado Artesanal Sin Rayas",
         "antes_img": "/before-after/platinum-full-detail-antes.jpg",
-        "despues_img": "/before-after/platinum-full-detail-despues.jpg"
+        "despues_img": "/before-after/platinum-full-detail-despues.jpg",
+        "destacado": true
       },
       {
         "nombre": "Sacabollos Artesanal (PDR)",
@@ -93,15 +70,48 @@
         "ideal_si": "Sacar bollos manteniendo intacta la pintura original del auto.",
         "proteccion": "100% Pintura Original de Fábrica",
         "antes_img": "/servicios/sacabollos-antes.png",
-        "despues_img": "/servicios/sacabollos-despues.png"
+        "despues_img": "/servicios/sacabollos-despues.png",
+        "destacado": false
       },
       {
-        "nombre": "Preparación para la Venta & Limpieza de Chasis",
+        "nombre": "Lavado de Interiores",
+        "precio": "Presupuesto según Vehículo",
+        "descripcion": "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
+        "ideal_si": "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
+        "proteccion": "Desinfección Total & Habitáculo Impecable",
+        "antes_img": "/servicios/limpieza-tapizado-antes.png",
+        "despues_img": "/servicios/limpieza-tapizado-despues.png",
+        "destacado": false
+      },
+      {
+        "nombre": "Restauración de Ópticas",
+        "precio": "A Cotizar / Presupuesto",
+        "descripcion": "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
+        "ideal_si": "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
+        "proteccion": "Ópticas Transparentes & Protección UV",
+        "antes_img": "/before-after/faros-antes.jpg",
+        "despues_img": "/before-after/faros-despues.jpg",
+        "destacado": false
+      },
+      {
+        "nombre": "Preparación para la Venta",
         "precio": "Presupuesto Previo",
-        "descripcion": "Acondicionamiento estético completo para que el auto destaque al máximo en fotos y visitas de compradores: lavado de chasis, abrillantado exterior y habitáculo impecable para venderlo más rápido y al mejor precio.",
-        "ideal_si": "Dejar el auto listo para publicar y conseguir un mejor precio de venta.",
+        "descripcion": "Acondicionamiento estético integral pensado para destacar al máximo el auto en fotos y visitas de compradores: lavado al detalle, abrillantado exterior y limpieza profunda del habitáculo para venderlo más rápido y al mejor precio del mercado.",
+        "ideal_si": "Dejar el auto impecable para publicar en plataformas o entregarlo al comprador.",
         "proteccion": "Revalorización Total del Vehículo",
-        "img": "/servicios/exterior.jpg"
+        "antes_img": "/servicios/jds/venta-antes.jpg",
+        "despues_img": "/servicios/jds/venta-despues.jpg",
+        "destacado": false
+      },
+      {
+        "nombre": "Limpieza de Chasis",
+        "precio": "A Cotizar / Presupuesto",
+        "descripcion": "Lavado a fondo de los bajos del vehículo, pasarruedas, suspensión y partes inferiores. Remueve barro seco, grasa acumulada, tierra y salpicaduras del asfalto para proteger los componentes mecánicos y mantener el chasis libre de suciedad pesada.",
+        "ideal_si": "Limpiar a fondo la parte inferior del auto después de viajes, barro o para mantenimiento preventivo.",
+        "proteccion": "Chasis & Bajos Descontaminados",
+        "antes_img": "/servicios/jds/chasis-antes.jpg",
+        "despues_img": "/servicios/jds/chasis-despues.jpg",
+        "destacado": false
       }
     ]
   },
@@ -25534,7 +25544,7 @@
     "ciudad": "Villa Ballester",
     "provincia": "Buenos Aires",
     "rating": 5,
-    "reviews_count": 20,
+    "reviews_count": 350,
     "horario": "Lunes a Viernes: 10:00 a 18:00 | Sábados: 10:00 a 16:00 (Turno previo)",
     "color_theme": "rojo",
     "logo_url": "/logo/jds/jds-logo-transparent.png",
@@ -25548,31 +25558,14 @@
     "hero_subtitulo": "",
     "servicios": [
       {
-        "nombre": "Tratamiento Cerámico",
-        "precio": "Consultar Presupuesto",
-        "descripcion": "Un sellado transparente de alta duración que le da a la pintura un brillo increíble tipo espejo. Hace que el agua y la suciedad resbalen solas, protegiendo el color del sol y haciendo que lavar el auto sea mucho más fácil y rápido.",
-        "ideal_si": "Proteger la pintura a largo plazo y tener el auto siempre con brillo impecable.",
-        "proteccion": "Brillo Espejo & Protección Duradera",
-        "antes_img": "/servicios/ceramico-antes.png",
-        "despues_img": "/servicios/ceramico-despues.png"
-      },
-      {
-        "nombre": "Pulido y Corrección de Pintura",
-        "precio": "Presupuesto Previo",
-        "descripcion": "Pulido artesanal para eliminar las marcas circulares que dejan los lavaderos, rayas superficiales y manchas. Le devuelve a la pintura la profundidad de color y la claridad que tenía cuando el auto salió de 0km.",
-        "ideal_si": "Sacar las rayas del lavado y renovar la pintura para que se vea como nueva.",
-        "proteccion": "Pintura Renovada Sin Rayas",
-        "antes_img": "/before-after/pintura-antes.jpg",
-        "despues_img": "/before-after/pintura-despues.jpg"
-      },
-      {
-        "nombre": "Restauración de Ópticas",
+        "nombre": "Tratamiento Cerámico / Acrílico / Abrillantado",
         "precio": "A Cotizar / Presupuesto",
-        "descripcion": "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
-        "ideal_si": "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
-        "proteccion": "Ópticas Transparentes & Protección UV",
-        "antes_img": "/before-after/faros-antes.jpg",
-        "despues_img": "/before-after/faros-despues.jpg"
+        "descripcion": "Tres opciones de sellado y protección a elección: Cerámico (máxima duración de años, brillo espejo y efecto hidrofóbico que repele agua y suciedad), Acrílico (protección intermedia de meses contra el sol y marcas de lavado) y Abrillantado (sellado rápido para revivir el color y darle un brillo impecable).",
+        "ideal_si": "Elegir el nivel de protección, brillo y duración ideal según el uso de tu auto y presupuesto.",
+        "proteccion": "Cerámico · Acrílico · Abrillantado",
+        "antes_img": "/servicios/ceramico-antes.png",
+        "despues_img": "/servicios/ceramico-despues.png",
+        "destacado": true
       },
       {
         "nombre": "Limpieza de Motor a Vapor",
@@ -25581,7 +25574,8 @@
         "ideal_si": "Tener el vano motor impecable y cuidado sin correr ningún riesgo eléctrico.",
         "proteccion": "Limpieza Segura a Vapor",
         "antes_img": "/before-after/motor-antes.jpg",
-        "despues_img": "/before-after/motor-despues.jpg"
+        "despues_img": "/before-after/motor-despues.jpg",
+        "destacado": true
       },
       {
         "nombre": "PPF Brillante | Paint Protection Film",
@@ -25590,16 +25584,8 @@
         "ideal_si": "Cuidar la pintura original de piedras en la ruta y toques de estacionamiento.",
         "proteccion": "Escudo Anti-Piedrazos Autorregenerable",
         "antes_img": "/servicios/ppf-brilloso-antes.png",
-        "despues_img": "/servicios/ppf-brilloso-despues.png"
-      },
-      {
-        "nombre": "Limpieza de Interior Full",
-        "precio": "Presupuesto según Vehículo",
-        "descripcion": "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
-        "ideal_si": "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
-        "proteccion": "Desinfección Total & Habitáculo Impecable",
-        "antes_img": "/servicios/limpieza-tapizado-antes.png",
-        "despues_img": "/servicios/limpieza-tapizado-despues.png"
+        "despues_img": "/servicios/ppf-brilloso-despues.png",
+        "destacado": true
       },
       {
         "nombre": "Lavado Premium",
@@ -25608,7 +25594,8 @@
         "ideal_si": "Un lavado a fondo superior al lavadero común que cuida la pintura de tu auto.",
         "proteccion": "Lavado Artesanal Sin Rayas",
         "antes_img": "/before-after/platinum-full-detail-antes.jpg",
-        "despues_img": "/before-after/platinum-full-detail-despues.jpg"
+        "despues_img": "/before-after/platinum-full-detail-despues.jpg",
+        "destacado": true
       },
       {
         "nombre": "Sacabollos Artesanal (PDR)",
@@ -25617,15 +25604,48 @@
         "ideal_si": "Sacar bollos manteniendo intacta la pintura original del auto.",
         "proteccion": "100% Pintura Original de Fábrica",
         "antes_img": "/servicios/sacabollos-antes.png",
-        "despues_img": "/servicios/sacabollos-despues.png"
+        "despues_img": "/servicios/sacabollos-despues.png",
+        "destacado": false
       },
       {
-        "nombre": "Preparación para la Venta & Limpieza de Chasis",
+        "nombre": "Lavado de Interiores",
+        "precio": "Presupuesto según Vehículo",
+        "descripcion": "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
+        "ideal_si": "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
+        "proteccion": "Desinfección Total & Habitáculo Impecable",
+        "antes_img": "/servicios/limpieza-tapizado-antes.png",
+        "despues_img": "/servicios/limpieza-tapizado-despues.png",
+        "destacado": false
+      },
+      {
+        "nombre": "Restauración de Ópticas",
+        "precio": "A Cotizar / Presupuesto",
+        "descripcion": "Pulido y sellado protector para ópticas opacas, gastadas o amarillentas por el sol. Vuelven a quedar totalmente transparentes, mejorando la facha del auto y permitiendo ver mucho mejor de noche para viajar seguro y pasar la VTV.",
+        "ideal_si": "Recuperar la transparencia de los faros sin tener que cambiarlos por unos nuevos.",
+        "proteccion": "Ópticas Transparentes & Protección UV",
+        "antes_img": "/before-after/faros-antes.jpg",
+        "despues_img": "/before-after/faros-despues.jpg",
+        "destacado": false
+      },
+      {
+        "nombre": "Preparación para la Venta",
         "precio": "Presupuesto Previo",
-        "descripcion": "Acondicionamiento estético completo para que el auto destaque al máximo en fotos y visitas de compradores: lavado de chasis, abrillantado exterior y habitáculo impecable para venderlo más rápido y al mejor precio.",
-        "ideal_si": "Dejar el auto listo para publicar y conseguir un mejor precio de venta.",
+        "descripcion": "Acondicionamiento estético integral pensado para destacar al máximo el auto en fotos y visitas de compradores: lavado al detalle, abrillantado exterior y limpieza profunda del habitáculo para venderlo más rápido y al mejor precio del mercado.",
+        "ideal_si": "Dejar el auto impecable para publicar en plataformas o entregarlo al comprador.",
         "proteccion": "Revalorización Total del Vehículo",
-        "img": "/servicios/exterior.jpg"
+        "antes_img": "/servicios/jds/venta-antes.jpg",
+        "despues_img": "/servicios/jds/venta-despues.jpg",
+        "destacado": false
+      },
+      {
+        "nombre": "Limpieza de Chasis",
+        "precio": "A Cotizar / Presupuesto",
+        "descripcion": "Lavado a fondo de los bajos del vehículo, pasarruedas, suspensión y partes inferiores. Remueve barro seco, grasa acumulada, tierra y salpicaduras del asfalto para proteger los componentes mecánicos y mantener el chasis libre de suciedad pesada.",
+        "ideal_si": "Limpiar a fondo la parte inferior del auto después de viajes, barro o para mantenimiento preventivo.",
+        "proteccion": "Chasis & Bajos Descontaminados",
+        "antes_img": "/servicios/jds/chasis-antes.jpg",
+        "despues_img": "/servicios/jds/chasis-despues.jpg",
+        "destacado": false
       }
     ]
   },

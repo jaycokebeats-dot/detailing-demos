@@ -5,7 +5,6 @@ import { FaWhatsapp, FaMapMarkerAlt, FaStar, FaClock, FaInstagram } from "react-
 import {
   HiOutlineCheckCircle,
   HiOutlineSparkles,
-  HiShieldCheck,
   HiChevronLeft,
   HiChevronRight,
   HiXMark,
@@ -14,6 +13,7 @@ import {
 } from "react-icons/hi2";
 import type { Business, ServiceItem } from "@/data/business-helpers";
 import { waHref, mapsHref } from "@/data/business-helpers";
+import { JDS_DETAILING_BUSINESS } from "@/data/jds-data";
 import SectionDivider from "@/components/SectionDivider";
 import CompareSlider from "@/components/CompareSlider";
 import PpfColorVisualizer from "@/components/PpfColorVisualizer";
@@ -249,7 +249,7 @@ function JdsReelCard({
 
   return (
     <div className="group relative rounded-[28px] overflow-hidden border border-white/10 hover:border-red-500/50 bg-[#101010] shadow-2xl transition-all duration-300 flex flex-col hover:shadow-[0_0_35px_rgba(239,68,68,0.25)]">
-      {/* Video Container (Vertical Reel aspect ratio) */}
+      {/* Video Container (Vertical Reel aspect ratio, pelado sin textos ni badges) */}
       <div
         className="relative aspect-[9/15] overflow-hidden bg-black cursor-pointer select-none"
         onClick={togglePlay}
@@ -267,36 +267,31 @@ function JdsReelCard({
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
-        {/* Top Badges */}
-        <div className="absolute top-4 inset-x-4 flex items-center justify-between z-20 pointer-events-none">
-          <span className="backdrop-blur-md px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider bg-black/80 border-red-500/40 text-red-200 shadow-lg">
-            {item.servicio}
-          </span>
-          <div className="flex items-center gap-2 pointer-events-auto">
-            <button
-              type="button"
-              onClick={toggleMute}
-              className="size-9 rounded-full bg-black/75 hover:bg-black backdrop-blur-md border border-white/20 hover:border-red-500/60 text-white flex items-center justify-center text-xs transition-all shadow-lg active:scale-90"
-              aria-label={isMuted ? "Activar audio" : "Silenciar"}
-              title={isMuted ? "Activar audio" : "Silenciar"}
-            >
-              {isMuted ? "🔇" : "🔊"}
-            </button>
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="size-9 rounded-full bg-black/75 hover:bg-black backdrop-blur-md border border-white/20 hover:border-red-500/60 text-white flex items-center justify-center text-xs transition-all shadow-lg active:scale-90"
-              aria-label="Ver en pantalla completa"
-              title="Ver en pantalla completa"
-            >
-              <HiArrowsPointingOut className="size-4 text-white" />
-            </button>
-          </div>
+        {/* Controles discretos de audio y pantalla completa */}
+        <div className="absolute top-3.5 right-3.5 flex items-center gap-2 z-20 pointer-events-auto">
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="size-9 rounded-full bg-black/70 hover:bg-black backdrop-blur-md border border-white/20 hover:border-red-500/60 text-white flex items-center justify-center text-xs transition-all shadow-lg active:scale-90"
+            aria-label={isMuted ? "Activar audio" : "Silenciar"}
+            title={isMuted ? "Activar audio" : "Silenciar"}
+          >
+            {isMuted ? "🔇" : "🔊"}
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="size-9 rounded-full bg-black/70 hover:bg-black backdrop-blur-md border border-white/20 hover:border-red-500/60 text-white flex items-center justify-center text-xs transition-all shadow-lg active:scale-90"
+            aria-label="Ver en pantalla completa"
+            title="Ver en pantalla completa"
+          >
+            <HiArrowsPointingOut className="size-4 text-white" />
+          </button>
         </div>
 
         {/* Play Icon Overlay if paused */}
         {!isPlaying && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 z-10 transition-opacity">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30 z-10 transition-opacity">
             <div className="size-16 sm:size-20 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-[0_0_35px_rgba(239,68,68,0.7)] backdrop-blur-sm group-hover:scale-110 transition-transform">
               <svg className="size-8 sm:size-10 translate-x-0.5 fill-current" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />
@@ -305,31 +300,20 @@ function JdsReelCard({
           </div>
         )}
 
-        {/* Dark Gradient Bottom */}
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black via-black/85 to-transparent pointer-events-none z-10" />
+        {/* Sombra inferior sutil solo para apoyar el botón */}
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none z-10" />
 
-        {/* Bottom Content inside Video Overlay */}
-        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 z-20 flex flex-col gap-3">
-          <div>
-            <h3 className="font-bold text-lg sm:text-xl text-white tracking-tight leading-snug" style={{ textTransform: "none", fontFamily: "inherit" }}>
-              {item.titulo}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2 leading-relaxed font-light">
-              {item.descripcion}
-            </p>
-          </div>
-
-          <div className="pt-1" onClick={(e) => e.stopPropagation()}>
-            <a
-              href={waHref(biz, item.whatsappMsg)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-jds w-full py-2.5 sm:py-3 px-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 text-center active:scale-95 shadow-lg shadow-red-950/40"
-            >
-              <FaWhatsapp className="size-4 shrink-0" />
-              <span className="whitespace-nowrap">Pedir Presupuesto</span>
-            </a>
-          </div>
+        {/* Único CTA inferior: Consultar por servicio */}
+        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 z-20" onClick={(e) => e.stopPropagation()}>
+          <a
+            href={waHref(biz, item.whatsappMsg)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-jds w-full py-2.5 sm:py-3 px-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 text-center active:scale-95 shadow-lg shadow-red-950/40"
+          >
+            <FaWhatsapp className="size-4 shrink-0" />
+            <span className="whitespace-nowrap">Consultar por Servicio</span>
+          </a>
         </div>
       </div>
     </div>
@@ -444,7 +428,7 @@ function JdsPhotoCarousel({ biz }: { biz: Business }) {
         </div>
       </div>
 
-      {/* Touch-swipeable Horizontal Scroll Container */}
+      {/* Touch-swipeable Horizontal Scroll Container (Foto pelada + botón Consultar por Servicio) */}
       <div
         ref={scrollRef}
         className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scrollbar-none -mx-5 px-5 sm:mx-0 sm:px-0"
@@ -454,53 +438,33 @@ function JdsPhotoCarousel({ biz }: { biz: Business }) {
           <div
             key={foto.titulo + idx}
             onClick={() => setSelectedFoto(foto)}
-            className="group shrink-0 w-[84vw] xs:w-[320px] sm:w-[380px] md:w-[420px] snap-center cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 hover:border-red-500/60 bg-[#121212] transition-all duration-300 hover:shadow-[0_0_35px_rgba(239,68,68,0.3)] flex flex-col select-none"
+            className="group shrink-0 w-[84vw] xs:w-[320px] sm:w-[380px] md:w-[420px] snap-center cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 hover:border-red-500/60 bg-[#101010] transition-all duration-300 hover:shadow-[0_0_35px_rgba(239,68,68,0.3)] flex flex-col select-none"
           >
-            <div className="relative aspect-[16/11] overflow-hidden bg-black">
+            <div className="relative aspect-[4/3] overflow-hidden bg-black">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={foto.img}
-                alt={foto.titulo}
+                alt="Trabajo realizado en JDS Detailing Car Studio"
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
-
-              {/* Badge Categoria */}
-              <div className="absolute top-3.5 left-3.5 z-10">
-                <span className="backdrop-blur-md px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider bg-black/80 border-red-500/40 text-red-200 shadow-md">
-                  {foto.categoria}
-                </span>
-              </div>
+              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
 
               {/* Zoom Icon indicator */}
               <div className="absolute top-3.5 right-3.5 size-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-white/80 group-hover:text-white group-hover:border-red-500/50 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100">
                 <HiMagnifyingGlassPlus className="size-4" />
               </div>
-            </div>
 
-            <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 gap-3 bg-[#121212]">
-              <div>
-                <h4 className="font-semibold text-base sm:text-lg text-white group-hover:text-red-400 transition-colors">
-                  {foto.titulo}
-                </h4>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                  {foto.descripcion}
-                </p>
-              </div>
-
-              <div className="pt-1 border-t border-white/5 flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                  🔍 Tocá para ampliar
-                </span>
+              {/* Único CTA inferior sobre la foto */}
+              <div className="absolute inset-x-0 bottom-0 p-4 z-10" onClick={(e) => e.stopPropagation()}>
                 <a
                   href={waHref(biz, foto.whatsappMsg)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-jds text-[11px] sm:text-xs py-2 px-3 rounded-full flex items-center gap-1.5 font-semibold uppercase tracking-wider active:scale-95"
+                  className="btn-jds w-full py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 text-center active:scale-95 shadow-lg shadow-red-950/40"
                 >
-                  <FaWhatsapp className="size-3.5 shrink-0" />
-                  <span>Consultar</span>
+                  <FaWhatsapp className="size-4 shrink-0" />
+                  <span className="whitespace-nowrap">Consultar por Servicio</span>
                 </a>
               </div>
             </div>
@@ -508,7 +472,7 @@ function JdsPhotoCarousel({ biz }: { biz: Business }) {
         ))}
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Lightbox Modal (Foto pelada + botón Consultar por Servicio) */}
       {selectedFoto && (
         <div
           role="dialog"
@@ -529,35 +493,24 @@ function JdsPhotoCarousel({ biz }: { biz: Business }) {
               <HiXMark className="size-5" />
             </button>
 
-            <div className="relative max-h-[70vh] bg-black flex items-center justify-center overflow-hidden">
+            <div className="relative max-h-[75vh] bg-black flex items-center justify-center overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={selectedFoto.img}
-                alt={selectedFoto.titulo}
-                className="max-h-[70vh] w-auto max-w-full object-contain mx-auto"
+                alt="Trabajo realizado en JDS Detailing Car Studio"
+                className="max-h-[75vh] w-auto max-w-full object-contain mx-auto"
               />
             </div>
 
-            <div className="p-5 sm:p-6 bg-gradient-to-t from-black to-[#141414] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-red-400 text-xs font-bold uppercase tracking-wider">
-                  {selectedFoto.categoria}
-                </span>
-                <h4 className="text-lg sm:text-xl font-bold text-white mt-0.5">
-                  {selectedFoto.titulo}
-                </h4>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
-                  {selectedFoto.descripcion}
-                </p>
-              </div>
+            <div className="p-4 sm:p-5 bg-gradient-to-t from-black to-[#141414] border-t border-white/10 flex items-center justify-center">
               <a
                 href={waHref(biz, selectedFoto.whatsappMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-jds px-5 py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 active:scale-95 shadow-lg shadow-red-950/50"
+                className="btn-jds w-full sm:w-auto px-7 py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 shadow-lg shadow-red-950/50"
               >
                 <FaWhatsapp className="size-4 shrink-0" />
-                <span>Pedir Presupuesto</span>
+                <span>Consultar por Servicio</span>
               </a>
             </div>
           </div>
@@ -571,6 +524,7 @@ export default function LandingJds({ biz }: { biz: Business }) {
   const isCeleste = biz.color_theme === "celeste" || biz.slug === "am-centro-de-estetica-vehicular";
   const isRojo = biz.color_theme === "rojo" || biz.slug === "jds-detailing" || biz.slug === "jds-detailing-car-estudio";
   const [scrolled, setScrolled] = useState(false);
+  const [selectedServiceModal, setSelectedServiceModal] = useState<ServiceItem | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -579,6 +533,15 @@ export default function LandingJds({ biz }: { biz: Business }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!selectedServiceModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedServiceModal(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedServiceModal]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -598,9 +561,8 @@ export default function LandingJds({ biz }: { biz: Business }) {
 
   const stats = [
     biz.rating != null
-      ? `★ ${biz.rating === 5 ? "5.0" : biz.rating.toFixed(1)} en Google${biz.reviews_count != null ? ` (${biz.reviews_count} opiniones)` : ""}`
-      : "★ 5.0 en Google",
-    "Garantía escrita",
+      ? `★ ${biz.rating === 5 ? "5.0" : biz.rating.toFixed(1)} en Google (${isRojo ? "+350 opiniones" : biz.reviews_count != null ? `${biz.reviews_count} opiniones` : "+350 opiniones"})`
+      : "★ 5.0 en Google (+350 opiniones)",
     "Atención personalizada",
   ];
 
@@ -652,7 +614,6 @@ export default function LandingJds({ biz }: { biz: Business }) {
             <div className="hidden md:flex items-center gap-7 text-xs uppercase tracking-widest text-slate-400">
               <a href="#servicios" className="hover:text-white transition-colors">Servicios</a>
               <a href="#trabajos" className="hover:text-white transition-colors">Trabajos</a>
-              <a href="#garantia" className="hover:text-white transition-colors">Compromiso</a>
               <a href="#nosotros" className="hover:text-white transition-colors">Nosotros</a>
               <a href="#ubicacion" className="hover:text-white transition-colors">Ubicación</a>
             </div>
@@ -873,102 +834,168 @@ export default function LandingJds({ biz }: { biz: Business }) {
         <SectionDivider edge="top" fill={isRojo ? "#101010" : "#000000"} />
         <div className="max-w-7xl mx-auto">
           {(() => {
-            const serviciosList = (biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_ARGENTINA;
+            const serviciosList = isRojo
+              ? (JDS_DETAILING_BUSINESS.servicios ?? [])
+              : (biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_ARGENTINA;
+            const mainServicios = isRojo ? serviciosList.slice(0, 4) : serviciosList;
+            const extraServicios = isRojo ? serviciosList.slice(4) : [];
             const hasPrices = serviciosList.some((s) => Boolean(s.precio && s.precio.trim() && !s.precio.toLowerCase().includes("consultar") && !s.precio.toLowerCase().includes("presupuesto") && !s.precio.toLowerCase().includes("cotizar")));
+
             return (
-              <div className="text-center mb-14 max-w-2xl mx-auto">
-                <span className={isRojo ? "section-badge-jds mb-5" : isCeleste ? "section-badge-celeste mb-5" : "section-badge mb-5"}>Nuestros servicios</span>
-                <h2 className={`text-3xl md:text-5xl font-medium ${isRojo ? "text-jds" : isCeleste ? "text-celeste" : "text-gold"} mb-4`}>
-                  {hasPrices ? "Servicios & Tarifas" : "Servicios & Tratamientos"} en {biz.ciudad}
-                </h2>
-                <p className="text-slate-400">
-                  {hasPrices
-                    ? "Deslizá sobre cada trabajo para comparar los resultados reales. Detallado de motor, tratamiento cerámico, protección PPF, tapizados y más."
-                    : "Deslizá sobre cada trabajo para comparar los resultados reales. Consultanos por WhatsApp para recibir asesoramiento y presupuesto personalizado."}
-                </p>
-              </div>
-            );
-          })()}
+              <>
+                <div className="text-center mb-14 max-w-2xl mx-auto">
+                  <span className={isRojo ? "section-badge-jds mb-5" : isCeleste ? "section-badge-celeste mb-5" : "section-badge mb-5"}>Nuestros servicios</span>
+                  <h2 className={`text-3xl md:text-5xl font-medium ${isRojo ? "text-jds" : isCeleste ? "text-celeste" : "text-gold"} mb-4`}>
+                    {hasPrices ? "Servicios & Tarifas" : "Servicios & Tratamientos"} en {biz.ciudad}
+                  </h2>
+                  <p className="text-slate-400">
+                    {hasPrices
+                      ? "Deslizá sobre cada trabajo para comparar los resultados reales. Detallado de motor, tratamiento cerámico, protección PPF, tapizados y más."
+                      : "Deslizá sobre cada trabajo para comparar los resultados reales. Consultanos por WhatsApp para recibir asesoramiento y presupuesto personalizado."}
+                  </p>
+                </div>
 
-          <div className="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto">
-            {((biz.servicios && biz.servicios.length > 0) ? biz.servicios : SERVICIOS_ARGENTINA).map((s, idx) => {
-              const reservaMsg = `Hola! Me gustaría pedir información o presupuesto para el servicio: ${s.nombre} en ${biz.nombre}.`;
-              const imgSource = s.img ?? "/servicios/exterior.jpg";
-              const isPpfColor = s.nombre.toLowerCase().includes("ppf color");
+                <div className="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto">
+                  {mainServicios.map((s, idx) => {
+                    const reservaMsg = `Hola! Me gustaría pedir información o presupuesto para el servicio: ${s.nombre} en ${biz.nombre}.`;
+                    const imgSource = s.img ?? "/servicios/exterior.jpg";
+                    const isPpfColor = s.nombre.toLowerCase().includes("ppf color");
 
-              return (
-                <div
-                  key={`${s.nombre}-${idx}`}
-                  className={`product-card rounded-[24px] overflow-hidden flex flex-col relative border ${isRojo ? "border-white/10 hover:border-red-500/40 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]" : isCeleste ? "border-white/10 hover:border-sky-500/40 hover:shadow-[0_0_20px_rgba(56,189,248,0.15)]" : "border-white/10 hover:border-white/25"} transition w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] max-w-md justify-between`}
-                  style={{ background: "#101010" }}
-                >
-                  <div className="aspect-[4/3] overflow-hidden relative" style={{ background: "#141414" }}>
-                    {isPpfColor ? (
-                      <PpfColorVisualizer biz={biz} />
-                    ) : (s.modo_foto === "before_after" ? (s.antes_img || s.despues_img) : (s.antes_img && s.despues_img)) ? (
-                      <CompareSlider before={s.antes_img || s.despues_img || imgSource} after={s.despues_img || s.antes_img || imgSource} alt={s.nombre} real fit={s.foto_fit} />
-                    ) : (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <div className="relative w-full h-full bg-[#0d0d0d] overflow-hidden">
-                        {s.foto_fit === "contain" && (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={s.img || imgSource}
-                            alt=""
-                            aria-hidden
-                            className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
-                          />
-                        )}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={s.img || imgSource}
-                          alt={s.nombre}
-                          className={`w-full h-full relative z-10 ${s.foto_fit === "contain" ? "object-contain" : "object-cover"}`}
-                        />
-                      </div>
-                    )}
-                    {s.proteccion && !isPpfColor && (
+                    return (
                       <div
-                        className="absolute bottom-2 left-2 right-2 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[11px] font-semibold text-white/95 flex items-center gap-1.5 shadow-lg z-20 pointer-events-none"
-                        style={{ background: "rgba(10,10,10,0.85)" }}
+                        key={`${s.nombre}-${idx}`}
+                        className={`product-card rounded-[24px] overflow-hidden flex flex-col relative border ${isRojo ? "border-white/10 hover:border-red-500/40 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]" : isCeleste ? "border-white/10 hover:border-sky-500/40 hover:shadow-[0_0_20px_rgba(56,189,248,0.15)]" : "border-white/10 hover:border-white/25"} transition w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] max-w-md justify-between`}
+                        style={{ background: "#101010" }}
                       >
-                        <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
-                        <span>{s.proteccion}</span>
+                        <div className="aspect-[4/3] overflow-hidden relative" style={{ background: "#141414" }}>
+                          {isPpfColor ? (
+                            <PpfColorVisualizer biz={biz} />
+                          ) : (s.modo_foto === "before_after" ? (s.antes_img || s.despues_img) : (s.antes_img && s.despues_img)) ? (
+                            <CompareSlider before={s.antes_img || s.despues_img || imgSource} after={s.despues_img || s.antes_img || imgSource} alt={s.nombre} real fit={s.foto_fit} />
+                          ) : (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <div className="relative w-full h-full bg-[#0d0d0d] overflow-hidden">
+                              {s.foto_fit === "contain" && (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={s.img || imgSource}
+                                  alt=""
+                                  aria-hidden
+                                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
+                                />
+                              )}
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={s.img || imgSource}
+                                alt={s.nombre}
+                                className={`w-full h-full relative z-10 ${s.foto_fit === "contain" ? "object-contain" : "object-cover"}`}
+                              />
+                            </div>
+                          )}
+                          {s.proteccion && !isPpfColor && (
+                            <div
+                              className="absolute bottom-2 left-2 right-2 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[11px] font-semibold text-white/95 flex items-center gap-1.5 shadow-lg z-20 pointer-events-none"
+                              style={{ background: "rgba(10,10,10,0.85)" }}
+                            >
+                              <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+                              <span>{s.proteccion}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-5 flex flex-col gap-2 flex-1 justify-between">
+                          <div className="space-y-2">
+                            <h3 className="font-bold text-lg text-white leading-tight" style={{ textTransform: "none", fontFamily: "inherit" }}>
+                              {s.nombre}
+                            </h3>
+                            {s.precio && s.precio.trim() ? (
+                              <p className={`text-base font-extrabold ${isRojo ? "text-red-400" : isCeleste ? "text-sky-400" : "text-gold"}`}>{s.precio}</p>
+                            ) : null}
+                            <p className="text-xs text-slate-300 leading-relaxed">{s.descripcion}</p>
+
+                            {s.ideal_si && (
+                              <p className="text-[11px] text-slate-400 pt-1">
+                                <span className="font-semibold text-slate-300">Detalles:</span> {s.ideal_si}
+                              </p>
+                            )}
+                          </div>
+
+                          <a
+                            href={waHref(biz, reservaMsg)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`${isRojo ? "btn-outline-jds" : isCeleste ? "btn-outline-celeste" : "btn-outline-gold"} mt-4 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider`}
+                          >
+                            <FaWhatsapp aria-hidden className={`size-3.5 ${isRojo ? "text-red-400" : "text-emerald-400"}`} />
+                            Pedir Presupuesto por WhatsApp
+                          </a>
+                        </div>
                       </div>
-                    )}
-                  </div>
+                    );
+                  })}
+                </div>
 
-                  <div className="p-5 flex flex-col gap-2 flex-1 justify-between">
-                    <div className="space-y-2">
-                      <h3 className="font-bold text-lg text-white leading-tight" style={{ textTransform: "none", fontFamily: "inherit" }}>
-                        {s.nombre}
+                {/* Cuadraditos compactos de Servicios Adicionales (clickeables para abrir card Antes/Después) */}
+                {extraServicios.length > 0 && (
+                  <div className="mt-14 pt-10 border-t border-white/10 max-w-5xl mx-auto">
+                    <div className="text-center mb-7">
+                      <span className="section-badge-jds mb-2.5 inline-block">Más Tratamientos</span>
+                      <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight" style={{ textTransform: "none", fontFamily: "inherit" }}>
+                        Otros Servicios Especializados
                       </h3>
-                      {s.precio && s.precio.trim() ? (
-                        <p className={`text-base font-extrabold ${isRojo ? "text-red-400" : isCeleste ? "text-sky-400" : "text-gold"}`}>{s.precio}</p>
-                      ) : null}
-                      <p className="text-xs text-slate-300 leading-relaxed">{s.descripcion}</p>
-
-                      {s.ideal_si && (
-                        <p className="text-[11px] text-slate-400 pt-1">
-                          <span className="font-semibold text-slate-300">Detalles:</span> {s.ideal_si}
-                        </p>
-                      )}
+                      <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                        Tocá cualquier servicio para ver el detalle completo y el antes y después.
+                      </p>
                     </div>
 
-                    <a
-                      href={waHref(biz, reservaMsg)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`${isRojo ? "btn-outline-jds" : isCeleste ? "btn-outline-celeste" : "btn-outline-gold"} mt-4 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider`}
-                    >
-                      <FaWhatsapp aria-hidden className={`size-3.5 ${isRojo ? "text-red-400" : "text-emerald-400"}`} />
-                      Pedir Presupuesto por WhatsApp
-                    </a>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                      {extraServicios.map((s, idx) => {
+                        const thumb = s.despues_img || s.img || "/servicios/exterior.jpg";
+                        return (
+                          <button
+                            key={`${s.nombre}-extra-${idx}`}
+                            type="button"
+                            onClick={() => setSelectedServiceModal(s)}
+                            className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-red-500/60 bg-[#141414] hover:bg-[#191213] p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.22)] active:scale-[0.98] flex flex-col justify-between gap-2.5 cursor-pointer"
+                          >
+                            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-black border border-white/5">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={thumb}
+                                alt={s.nombre}
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-90 group-hover:opacity-100"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                              <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-sm border border-red-500/40 text-[9px] font-bold uppercase tracking-wider text-red-200">
+                                Antes / Después
+                              </span>
+                            </div>
+
+                            <div className="space-y-1">
+                              <h4 className="font-bold text-xs sm:text-sm text-white group-hover:text-red-300 transition-colors leading-snug" style={{ textTransform: "none", fontFamily: "inherit" }}>
+                                {s.nombre}
+                              </h4>
+                              {s.proteccion && (
+                                <p className="text-[10px] text-slate-400 line-clamp-1">
+                                  {s.proteccion}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="pt-1.5 border-t border-white/5 flex items-center justify-between text-[11px] font-semibold text-red-400 group-hover:text-red-300">
+                              <span>Ver detalles</span>
+                              <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                )}
+              </>
+            );
+          })()}
 
           {/* Banner de fotos y asesoramiento */}
           {!isRojo && (
@@ -1173,58 +1200,96 @@ export default function LandingJds({ biz }: { biz: Business }) {
         </div>
       </section>
 
-      {/* 5. GARANTÍA & COMPROMISO */}
-      <section id="garantia" className="relative px-5 sm:px-8 pt-24 pb-32 sm:pb-36" style={{ background: "#101010" }}>
-        <SectionDivider edge="top" shape="asymmetric" mirror />
-        <SectionDivider edge="bottom" />
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14 max-w-2xl mx-auto">
-            <span className={isRojo ? "section-badge-jds mb-5" : isCeleste ? "section-badge-celeste mb-5" : "section-badge mb-5"}>Compromiso de calidad</span>
-            <h2 className={`text-3xl md:text-4xl font-medium ${isRojo ? "text-jds" : isCeleste ? "text-celeste" : "text-gold"} mb-4`}>Tratamientos con Garantía Escrita</h2>
-            <p className="text-slate-400 max-w-xl mx-auto text-sm">
-              Cada vehículo se atiende de forma individual, dedicando el tiempo necesario para alcanzar el estándar más exigente.
-            </p>
-          </div>
+      {/* Raya de transición entre Nuestros Trabajos y Ubicación */}
+      <div className="relative bg-black">
+        <SectionDivider edge="top" shape="asymmetric" mirror fill="#0b0b0b" />
+      </div>
 
-          <div className="grid md:grid-cols-3 gap-6 text-left">
-            <div className="glass-panel rounded-[24px] p-7 space-y-3 border border-white/10" style={{ background: "#141414" }}>
-              <div className="w-11 h-11 rounded-full flex items-center justify-center mb-5" style={{ background: isRojo ? "rgba(239,68,68,0.12)" : "rgba(184,194,204,0.1)" }}>
-                <HiShieldCheck className="size-5" style={{ color: isRojo ? "#ef4444" : "#b8c2cc" }} />
-              </div>
-              <h4 className="font-semibold text-white text-base" style={{ textTransform: "none", fontFamily: "inherit" }}>
-                Marcas Premium Mundiales
-              </h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Utilizamos recubrimientos nanocerámicos y compuestos de pulido de marcas líderes globales.
-              </p>
+      {/* Modal de detalle de servicio secundario (Card con Antes y Después al clickear) */}
+      {selectedServiceModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6 animate-fade-in"
+          onClick={() => setSelectedServiceModal(null)}
+        >
+          <div
+            className="product-card relative w-full max-w-md rounded-[24px] overflow-hidden flex flex-col border border-red-500/45 shadow-[0_0_45px_rgba(239,68,68,0.28)] max-h-[90dvh] overflow-y-auto"
+            style={{ background: "#101010" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedServiceModal(null)}
+              className="absolute top-3 right-3 z-30 size-9 rounded-full bg-black/80 hover:bg-black border border-white/25 hover:border-red-500/60 text-white flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+              aria-label="Cerrar detalle del servicio"
+            >
+              <HiXMark className="size-5" />
+            </button>
+
+            <div className="aspect-[4/3] overflow-hidden relative shrink-0" style={{ background: "#141414" }}>
+              {selectedServiceModal.antes_img && selectedServiceModal.despues_img ? (
+                <CompareSlider
+                  key={selectedServiceModal.nombre}
+                  before={selectedServiceModal.antes_img}
+                  after={selectedServiceModal.despues_img}
+                  alt={selectedServiceModal.nombre}
+                  real
+                  fit={selectedServiceModal.foto_fit}
+                />
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={selectedServiceModal.despues_img || selectedServiceModal.img || "/servicios/exterior.jpg"}
+                  alt={selectedServiceModal.nombre}
+                  className="w-full h-full object-cover"
+                />
+              )}
+              {selectedServiceModal.proteccion && (
+                <div
+                  className="absolute bottom-2 left-2 right-2 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[11px] font-semibold text-white/95 flex items-center gap-1.5 shadow-lg z-20 pointer-events-none"
+                  style={{ background: "rgba(10,10,10,0.85)" }}
+                >
+                  <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  <span>{selectedServiceModal.proteccion}</span>
+                </div>
+              )}
             </div>
 
-            <div className="glass-panel rounded-[24px] p-7 space-y-3 border border-white/10" style={{ background: "#141414" }}>
-              <div className="w-11 h-11 rounded-full flex items-center justify-center mb-5" style={{ background: isRojo ? "rgba(239,68,68,0.12)" : "rgba(184,194,204,0.1)" }}>
-                <HiOutlineSparkles className="size-5" style={{ color: isRojo ? "#ef4444" : "#b8c2cc" }} />
+            <div className="p-5 flex flex-col gap-2 justify-between">
+              <div className="space-y-2">
+                <h3 className="font-bold text-lg sm:text-xl text-white leading-tight" style={{ textTransform: "none", fontFamily: "inherit" }}>
+                  {selectedServiceModal.nombre}
+                </h3>
+                {selectedServiceModal.precio && selectedServiceModal.precio.trim() ? (
+                  <p className="text-base font-extrabold text-red-400">{selectedServiceModal.precio}</p>
+                ) : null}
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {selectedServiceModal.descripcion}
+                </p>
+                {selectedServiceModal.ideal_si && (
+                  <p className="text-[11px] sm:text-xs text-slate-400 pt-1">
+                    <span className="font-semibold text-slate-300">Detalles:</span> {selectedServiceModal.ideal_si}
+                  </p>
+                )}
               </div>
-              <h4 className="font-semibold text-white text-base" style={{ textTransform: "none", fontFamily: "inherit" }}>
-                Técnica Segura y Precisa
-              </h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Inspección minuciosa bajo luz LED de alta fidelidad. Cero rodillos, cero métodos abrasivos. Cuidado total de la laca y la pintura original.
-              </p>
-            </div>
 
-            <div className="glass-panel rounded-[24px] p-7 space-y-3 border border-white/10" style={{ background: "#141414" }}>
-              <div className="w-11 h-11 rounded-full flex items-center justify-center mb-5" style={{ background: isRojo ? "rgba(239,68,68,0.12)" : "rgba(184,194,204,0.1)" }}>
-                <HiOutlineCheckCircle className="size-5" style={{ color: isRojo ? "#ef4444" : "#b8c2cc" }} />
-              </div>
-              <h4 className="font-semibold text-white text-base" style={{ textTransform: "none", fontFamily: "inherit" }}>
-                Asesoramiento Post-Servicio
-              </h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Te damos recomendaciones claras para los lavados posteriores, asegurando que el tratamiento mantenga sus propiedades hidrofóbicas y brillo por años.
-              </p>
+              <a
+                href={waHref(
+                  biz,
+                  `Hola! Me gustaría pedir información o presupuesto para el servicio: ${selectedServiceModal.nombre} en ${biz.nombre}.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-jds mt-4 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider active:scale-95"
+              >
+                <FaWhatsapp aria-hidden className="size-4 shrink-0" />
+                Pedir Presupuesto por WhatsApp
+              </a>
             </div>
           </div>
         </div>
-      </section>
+      )}
 
       {/* 6. UBICACIÓN & CONTACTO */}
       <section id="ubicacion" className="px-5 sm:px-8 py-24 bg-black">

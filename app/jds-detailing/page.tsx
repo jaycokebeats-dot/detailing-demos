@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://detailing-demos-three.vercel.app"),
   title: "JDS Detailing Car Studio — Detailing Profesional en Villa Ballester",
   description:
-    "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y limpieza de motor a vapor. Tu auto, en las mejores manos.",
+    "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, acrílicos y abrillantado, limpieza de motor a vapor, PPF brillante, lavado premium, sacabollos, interiores y ópticas. Tu auto, en las mejores manos.",
   applicationName: "JDS Detailing Car Studio",
   alternates: {
     canonical: "https://detailing-demos-three.vercel.app/d/jds-detailing",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "JDS Detailing Car Studio — Detailing Profesional en Villa Ballester",
     description:
-      "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, restauración de ópticas y motor a vapor. Pedí tu turno por WhatsApp al 11 5451-4393.",
+      "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos y acrílicos, limpieza de motor a vapor, PPF brillante y lavado premium. Pedí tu turno por WhatsApp al 11 5451-4393.",
     url: "https://detailing-demos-three.vercel.app/d/jds-detailing",
     siteName: "JDS Detailing Car Studio",
     locale: "es_AR",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "JDS Detailing Car Studio — Detailing Profesional en Villa Ballester",
     description:
-      "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, pulido de pintura, PPF brillante, ópticas y motor a vapor.",
+      "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos y acrílicos, motor a vapor, PPF brillante y lavado premium.",
     images: ["https://detailing-demos-three.vercel.app/og-jds.jpg"],
   },
 };
