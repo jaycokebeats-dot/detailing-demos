@@ -6,6 +6,29 @@ export function middleware(request: NextRequest) {
   const cleanHost = hostname.split(":")[0].toLowerCase();
   const { pathname } = request.nextUrl;
 
+  // 1) Redirección canónica 308 de www -> apex para todos los dominios exclusivos
+  //    Evita que https://www.<dominio>/ sirva HTTP 200 duplicado en Google Search Console
+  const CUSTOM_APEX_DOMAINS: Record<string, string> = {
+    "www.thezonecardetailing.com": "thezonecardetailing.com",
+    "www.shalomdetailing.com": "shalomdetailing.com",
+    "www.platinumdetallado.com": "platinumdetallado.com",
+    "www.amesteticavehicular.com.ar": "amesteticavehicular.com.ar",
+    "www.mcdetail.com.ar": "mcdetail.com.ar",
+  };
+  if (CUSTOM_APEX_DOMAINS[cleanHost]) {
+    const targetUrl = new URL(request.url);
+    targetUrl.protocol = "https:";
+    targetUrl.hostname = CUSTOM_APEX_DOMAINS[cleanHost];
+    targetUrl.port = "";
+    return NextResponse.redirect(targetUrl, 308);
+  }
+
+  // Helper para marcar rutas internas del taller como noindex a nivel cabecera HTTP
+  const withNoIndex = (res: NextResponse) => {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res;
+  };
+
   // Servir favicon.ico específico según el dominio (para Google Search Console y navegadores)
   if (pathname === "/favicon.ico") {
     const referer = (request.headers.get("referer") || "").toLowerCase();
@@ -282,12 +305,17 @@ export function middleware(request: NextRequest) {
       return res;
     }
 
+    // Evitar URL duplicada /d/the-zone-car-autospa-detailing y bloquear catálogo de otros talleres dentro del dominio exclusivo
+    if (pathname.startsWith("/d/") || pathname === "/jds-detailing" || pathname === "/antes-despues") {
+      return NextResponse.redirect(new URL("https://thezonecardetailing.com/", request.url), 308);
+    }
+
     if (pathname === "/admin") {
       const url = new URL("/admin", request.url);
       url.searchParams.set("taller", theZoneSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
 
     if (pathname === "/presupuesto") {
@@ -296,7 +324,7 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", theZoneSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
 
     if (pathname === "/checkin") {
@@ -305,7 +333,7 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", theZoneSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
 
     if (
@@ -319,12 +347,12 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", theZoneSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
   }
 
   // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio
-  if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
+  if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing")) {
     const jdsSlug = "jds-detailing";
     if (pathname === "/") {
       const res = NextResponse.rewrite(new URL(`/d/${jdsSlug}`, request.url));
@@ -333,6 +361,35 @@ export function middleware(request: NextRequest) {
     }
     if (pathname === "/admin") {
       const url = new URL("/admin", request.url);
+      url.searchParams.set("taller", jdsSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
+      return res;
+    }
+    if (pathname === "/presupuesto") {
+      const url = new URL("/presupuesto", request.url);
+      url.searchParams.set("slug", jdsSlug);
+      url.searchParams.set("taller", jdsSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
+      return res;
+    }
+    if (pathname === "/checkin") {
+      const url = new URL("/checkin", request.url);
+      url.searchParams.set("slug", jdsSlug);
+      url.searchParams.set("taller", jdsSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
+      return res;
+    }
+    if (
+      pathname === "/caja" ||
+      pathname === "/taller" ||
+      pathname === "/panel-caja" ||
+      pathname === "/gestion"
+    ) {
+      const url = new URL(pathname === "/gestion" ? "/gestion" : "/taller", request.url);
+      url.searchParams.set("slug", jdsSlug);
       url.searchParams.set("taller", jdsSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Landing from "@/components/Landing";
 import DemoClientLanding from "@/components/DemoClientLanding";
@@ -83,6 +84,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     descripcion = `Cambio de color (wrap), lámina protectora PPF y polarizado nanocerámico en ${biz.ciudad}. Probá colores en vivo y cotizá por WhatsApp.`;
   }
 
+  const headersList = await headers();
+  const hostHeader = (headersList.get("host") || "").split(":")[0].toLowerCase();
+  const cleanJdsDomain = hostHeader.replace(/^www\./, "");
+  const isJdsCustomDomain =
+    isJds &&
+    Boolean(cleanJdsDomain) &&
+    !cleanJdsDomain.includes("vercel.app") &&
+    !cleanJdsDomain.includes("localhost") &&
+    !cleanJdsDomain.startsWith("127.");
+  const jdsBaseOrigin = isJdsCustomDomain
+    ? `https://${cleanJdsDomain}`
+    : "https://detailing-demos-three.vercel.app";
+
   const ogImageUrl = isAmCentro
     ? "https://amesteticavehicular.com.ar/og-am-centro.jpg"
     : isPlatinum
@@ -94,7 +108,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : isTheZone
           ? "https://thezonecardetailing.com/og-thezone.jpg"
           : isJds
-            ? "https://detailing-demos-three.vercel.app/og-jds.jpg"
+            ? `${jdsBaseOrigin}/og-jds.jpg`
             : (biz.fotos && biz.fotos.length > 0 && biz.fotos[0])
             ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `https://detailing-demos-three.vercel.app${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
             : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
@@ -109,7 +123,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? "https://shalomdetailing.com"
         : isTheZone
           ? "https://thezonecardetailing.com"
-          : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
+          : isJds
+            ? (isJdsCustomDomain ? jdsBaseOrigin : "https://detailing-demos-three.vercel.app/d/jds-detailing")
+            : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
 
   const cleanNombre = biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim();
   const brandName = isAmCentro
@@ -140,7 +156,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             ? "https://shalomdetailing.com"
             : isTheZone
               ? "https://thezonecardetailing.com"
-              : "https://detailing-demos-three.vercel.app"
+              : isJds
+                ? jdsBaseOrigin
+                : "https://detailing-demos-three.vercel.app"
     ),
     title: {
       absolute: titulo,
@@ -163,11 +181,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? {
             google: "m5kJSl7blPgMw13V7pfZRJTbpAmH89FNQxqqFUBRzx4",
           }
+        : isJds && process.env.NEXT_PUBLIC_GSC_JDS
+        ? {
+            google: process.env.NEXT_PUBLIC_GSC_JDS,
+          }
         : undefined,
     alternates: {
       canonical: canonicalUrl,
     },
-    manifest: isAmCentro ? "/manifest-am.json" : isTheZone ? "/manifest-thezone.json" : undefined,
+    manifest: isAmCentro ? "/manifest-am.json" : isTheZone ? "/manifest-thezone.json" : isJds ? "/manifest-jds.json" : undefined,
     keywords: isAmCentro
       ? [
           "am estetica vehicular",
@@ -342,7 +364,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? {
             icon: [
               { url: "/favicon-jds-48.png", sizes: "48x48", type: "image/png" },
+              { url: "/favicon-jds-96.png", sizes: "96x96", type: "image/png" },
               { url: "/favicon-jds-192.png", sizes: "192x192", type: "image/png" },
+              { url: "/favicon-jds-512.png", sizes: "512x512", type: "image/png" },
               { url: "/favicon-jds.ico" },
               { url: "/favicon-jds.svg", type: "image/svg+xml" },
             ],
@@ -408,6 +432,19 @@ export default async function BusinessPage({ params }: Props) {
   const isDiLorenzo = slug === "di-lorenzo-detailing" || slug === "di-lorenzo" || biz.slug === "di-lorenzo-detailing";
   const isCaribeGang = slug === "polarizados-wrap-caribe-gang" || biz.slug === "polarizados-wrap-caribe-gang";
 
+  const headersList = await headers();
+  const hostHeader = (headersList.get("host") || "").split(":")[0].toLowerCase();
+  const cleanJdsDomain = hostHeader.replace(/^www\./, "");
+  const isJdsCustomDomain =
+    isJds &&
+    Boolean(cleanJdsDomain) &&
+    !cleanJdsDomain.includes("vercel.app") &&
+    !cleanJdsDomain.includes("localhost") &&
+    !cleanJdsDomain.startsWith("127.");
+  const jdsBaseOrigin = isJdsCustomDomain
+    ? `https://${cleanJdsDomain}`
+    : "https://detailing-demos-three.vercel.app";
+
   // Schema.org JSON-LD para posicionamiento SEO local y Google Rich Results
   const canonicalBizUrl = isPlatinum
     ? "https://platinumdetallado.com"
@@ -417,7 +454,9 @@ export default async function BusinessPage({ params }: Props) {
         ? "https://shalomdetailing.com"
         : isTheZone
           ? "https://thezonecardetailing.com"
-          : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
+          : isJds
+            ? (isJdsCustomDomain ? jdsBaseOrigin : "https://detailing-demos-three.vercel.app/d/jds-detailing")
+            : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
   const defaultImage = isPlatinum
     ? "https://platinumdetallado.com/og-platinum.jpg"
     : isMcDetail
@@ -427,7 +466,7 @@ export default async function BusinessPage({ params }: Props) {
         : isTheZone
           ? "https://thezonecardetailing.com/og-thezone.jpg"
           : isJds
-            ? "https://detailing-demos-three.vercel.app/og-jds.jpg"
+            ? `${jdsBaseOrigin}/og-jds.jpg`
             : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
   const primaryImage = (biz.fotos && biz.fotos.length > 0)
     ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `${canonicalBizUrl}${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
@@ -450,7 +489,7 @@ export default async function BusinessPage({ params }: Props) {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": isTheZone ? "AutoRepair" : "AutoDetailing",
+    "@type": isTheZone || isJds ? "AutoRepair" : "AutoDetailing",
     "@id": `${canonicalBizUrl}/#localbusiness`,
     "name": brandName,
     "image": primaryImage,
@@ -461,6 +500,14 @@ export default async function BusinessPage({ params }: Props) {
             "https://www.instagram.com/The_zone_car",
             "https://www.facebook.com/Thezonecar",
           ],
+        }
+      : isJds
+      ? {
+          "logo": `${jdsBaseOrigin}/favicon-jds-512.png`,
+          "sameAs": [
+            "https://www.instagram.com/jdscardetail_/",
+          ],
+          "hasMap": "https://www.google.com/maps/place/Jds+detailing+Car+estudio/@-34.5652775,-58.5639934,17z",
         }
       : {}),
     "url": canonicalBizUrl,
@@ -475,7 +522,7 @@ export default async function BusinessPage({ params }: Props) {
           : isMcDetail
             ? "Estudio profesional de detailing en Neuquén: polarizados nano cerámicos, protección PPF, tratamientos cerámicos 9H y estética vehicular completa."
             : isJds
-              ? "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, acrílicos y abrillantado, limpieza de motor a vapor, PPF brillante, lavado premium, sacabollos, interiores y ópticas."
+              ? "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, acrílicos y abrillantado, limpieza de motor a vapor, PPF brillante, lavado premium, sacabollos, limpieza interior y ópticas."
               : isDiLorenzo
                 ? "Estudio profesional de detailing y estética vehicular en Haedo: tratamientos cerámicos 9H, corrección de laca, limpieza de interiores y PPF."
                 : `Detailing profesional y estética automotriz en ${biz.ciudad}.`,
@@ -555,8 +602,8 @@ export default async function BusinessPage({ params }: Props) {
           ? {
               "geo": {
                 "@type": "GeoCoordinates",
-                "latitude": -34.5492,
-                "longitude": -58.5552,
+                "latitude": -34.5652775,
+                "longitude": -58.5639934,
               },
               "areaServed": [
                 { "@type": "City", "name": "Villa Ballester" },

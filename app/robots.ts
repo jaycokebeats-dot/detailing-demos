@@ -19,8 +19,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     sitemapUrl = "https://shalomdetailing.com/sitemap.xml";
   } else if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
     sitemapUrl = "https://thezonecardetailing.com/sitemap.xml";
-  } else if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
-    sitemapUrl = `https://${cleanHost}/sitemap.xml`;
+  } else if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing")) {
+    const apexJds = cleanHost.replace(/^www\./, "");
+    sitemapUrl = `https://${apexJds}/sitemap.xml`;
   }
 
   return {

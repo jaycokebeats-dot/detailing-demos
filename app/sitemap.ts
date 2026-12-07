@@ -71,10 +71,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio
-  if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
+  if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing") || cleanHost.includes("jdscardetailing")) {
+    const apexJds = cleanHost.replace(/^www\./, "");
     return [
       {
-        url: `https://${cleanHost}`,
+        url: `https://${apexJds}`,
         lastModified: now,
         changeFrequency: "daily",
         priority: 1.0,
@@ -102,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const businesses = getAllBusinesses();
   const businessRoutes: MetadataRoute.Sitemap = businesses
-    .filter((b) => b.slug && !b.slug.includes("demo"))
+    .filter((b) => b.slug && !b.slug.includes("demo") && b.slug !== "jds-detailing-car-estudio")
     .map((b) => ({
       url: `${baseUrl}/d/${b.slug}`,
       lastModified: now,

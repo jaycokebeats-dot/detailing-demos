@@ -74,7 +74,7 @@
         "destacado": false
       },
       {
-        "nombre": "Lavado de Interiores",
+        "nombre": "Limpieza Interior",
         "precio": "Presupuesto según Vehículo",
         "descripcion": "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
         "ideal_si": "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",
@@ -25608,7 +25608,7 @@
         "destacado": false
       },
       {
-        "nombre": "Lavado de Interiores",
+        "nombre": "Limpieza Interior",
         "precio": "Presupuesto según Vehículo",
         "descripcion": "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
         "ideal_si": "Dejar el interior como nuevo, desinfectado, sin manchas ni malos olores.",

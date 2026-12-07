@@ -1,0 +1,27 @@
+{
+  "name": "JDS Detailing Car Studio",
+  "short_name": "JDS Detailing",
+  "description": "Detailing Profesional y Estética del Automotor en Villa Ballester: Tratamiento Cerámico, Acrílico, Abrillantado, Motor a Vapor, PPF y Limpieza Interior",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090c",
+  "theme_color": "#09090c",
+  "icons": [
+    {
+      "src": "/apple-touch-icon-jds.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-jds-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-jds-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

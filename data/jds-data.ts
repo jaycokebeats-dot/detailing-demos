@@ -88,7 +88,7 @@ export const JDS_DETAILING_BUSINESS: Business = {
       destacado: false,
     },
     {
-      nombre: "Lavado de Interiores",
+      nombre: "Limpieza Interior",
       precio: "Desde $200.000",
       descripcion:
         "Limpieza profunda y desinfección completa del habitáculo. Lavamos y desmanchamos asientos de tela o acondicionamos cuero, limpiamos techo, alfombras, plásticos y desinfectamos los conductos del aire para eliminar olores y dejar olor a limpio.",
