@@ -26,9 +26,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   } else if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
     sitemapUrl = "https://thezonecardetailing.com/sitemap.xml";
     isCustomDomain = true;
-  } else if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing") || cleanHost.includes("jdscardetailing")) {
-    const cleanApex = cleanHost.replace(/^www\./, "");
-    sitemapUrl = `https://${cleanApex}/sitemap.xml`;
+  } else if (cleanHost === "jdsdetailing.com.ar" || cleanHost === "www.jdsdetailing.com.ar" || cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
+    sitemapUrl = "https://jdsdetailing.com.ar/sitemap.xml";
     isCustomDomain = true;
   }
 

@@ -70,14 +70,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   }
 
-  // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio
-  if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing") || cleanHost.includes("jdscardetailing")) {
-    const apexJds = cleanHost.replace(/^www\./, "");
+  // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio (Google Search Console jdsdetailing.com.ar)
+  if (cleanHost === "jdsdetailing.com.ar" || cleanHost === "www.jdsdetailing.com.ar" || cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
     return [
       {
-        url: `https://${apexJds}`,
+        url: "https://jdsdetailing.com.ar/",
         lastModified: now,
-        changeFrequency: "daily",
+        changeFrequency: "weekly",
         priority: 1.0,
       },
     ];

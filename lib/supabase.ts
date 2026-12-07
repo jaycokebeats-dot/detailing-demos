@@ -81,7 +81,7 @@ export function resolveWorkshopSlug(defaultFallback: string = "demo"): string {
   if (host.includes("thezonecardetailing.com")) {
     return "the-zone-car-autospa-detailing";
   }
-  if (host.includes("jdsdetailing") || host.includes("jdscardetail") || host.includes("jds-detailing")) {
+  if (host.includes("jdsdetailing.com.ar") || host.includes("jdsdetailing") || host.includes("jdscardetail") || host.includes("jds-detailing")) {
     return "jds-detailing";
   }
   if (host.includes("dentisaludgroup.com.ar")) {
@@ -107,7 +107,7 @@ export function resolveWorkshopSlug(defaultFallback: string = "demo"): string {
       if (refUrl.hostname.includes("thezonecardetailing.com") || refUrl.pathname.includes("thezone") || refUrl.pathname.includes("the-zone")) {
         return "the-zone-car-autospa-detailing";
       }
-      if (refUrl.hostname.includes("jdsdetailing") || refUrl.hostname.includes("jdscardetail") || refUrl.pathname.includes("jds-detailing")) {
+      if (refUrl.hostname.includes("jdsdetailing.com.ar") || refUrl.hostname.includes("jdsdetailing") || refUrl.hostname.includes("jdscardetail") || refUrl.pathname.includes("jds-detailing")) {
         return "jds-detailing";
       }
       if (refUrl.pathname.includes("/d/")) {

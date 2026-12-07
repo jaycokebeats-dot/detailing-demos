@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Landing from "@/components/Landing";
 import DemoClientLanding from "@/components/DemoClientLanding";
@@ -84,19 +83,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     descripcion = `Cambio de color (wrap), lámina protectora PPF y polarizado nanocerámico en ${biz.ciudad}. Probá colores en vivo y cotizá por WhatsApp.`;
   }
 
-  const headersList = await headers();
-  const hostHeader = (headersList.get("host") || "").split(":")[0].toLowerCase();
-  const cleanJdsDomain = hostHeader.replace(/^www\./, "");
-  const isJdsCustomDomain =
-    isJds &&
-    Boolean(cleanJdsDomain) &&
-    !cleanJdsDomain.includes("vercel.app") &&
-    !cleanJdsDomain.includes("localhost") &&
-    !cleanJdsDomain.startsWith("127.");
-  const jdsBaseOrigin = isJdsCustomDomain
-    ? `https://${cleanJdsDomain}`
-    : "https://detailing-demos-three.vercel.app";
-
   const ogImageUrl = isAmCentro
     ? "https://amesteticavehicular.com.ar/og-am-centro.jpg"
     : isPlatinum
@@ -108,7 +94,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : isTheZone
           ? "https://thezonecardetailing.com/og-thezone.jpg"
           : isJds
-            ? `${jdsBaseOrigin}/og-jds.jpg`
+            ? "https://jdsdetailing.com.ar/og-jds.jpg"
             : (biz.fotos && biz.fotos.length > 0 && biz.fotos[0])
             ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `https://detailing-demos-three.vercel.app${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
             : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
@@ -124,7 +110,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : isTheZone
           ? "https://thezonecardetailing.com"
           : isJds
-            ? (isJdsCustomDomain ? jdsBaseOrigin : "https://detailing-demos-three.vercel.app/d/jds-detailing")
+            ? "https://jdsdetailing.com.ar/"
             : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
 
   const cleanNombre = biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim();
@@ -157,7 +143,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             : isTheZone
               ? "https://thezonecardetailing.com"
               : isJds
-                ? jdsBaseOrigin
+                ? "https://jdsdetailing.com.ar"
                 : "https://detailing-demos-three.vercel.app"
     ),
     title: {
@@ -432,19 +418,6 @@ export default async function BusinessPage({ params }: Props) {
   const isDiLorenzo = slug === "di-lorenzo-detailing" || slug === "di-lorenzo" || biz.slug === "di-lorenzo-detailing";
   const isCaribeGang = slug === "polarizados-wrap-caribe-gang" || biz.slug === "polarizados-wrap-caribe-gang";
 
-  const headersList = await headers();
-  const hostHeader = (headersList.get("host") || "").split(":")[0].toLowerCase();
-  const cleanJdsDomain = hostHeader.replace(/^www\./, "");
-  const isJdsCustomDomain =
-    isJds &&
-    Boolean(cleanJdsDomain) &&
-    !cleanJdsDomain.includes("vercel.app") &&
-    !cleanJdsDomain.includes("localhost") &&
-    !cleanJdsDomain.startsWith("127.");
-  const jdsBaseOrigin = isJdsCustomDomain
-    ? `https://${cleanJdsDomain}`
-    : "https://detailing-demos-three.vercel.app";
-
   // Schema.org JSON-LD para posicionamiento SEO local y Google Rich Results
   const canonicalBizUrl = isPlatinum
     ? "https://platinumdetallado.com"
@@ -455,7 +428,7 @@ export default async function BusinessPage({ params }: Props) {
         : isTheZone
           ? "https://thezonecardetailing.com"
           : isJds
-            ? (isJdsCustomDomain ? jdsBaseOrigin : "https://detailing-demos-three.vercel.app/d/jds-detailing")
+            ? "https://jdsdetailing.com.ar"
             : `https://detailing-demos-three.vercel.app/d/${biz.slug}`;
   const defaultImage = isPlatinum
     ? "https://platinumdetallado.com/og-platinum.jpg"
@@ -466,7 +439,7 @@ export default async function BusinessPage({ params }: Props) {
         : isTheZone
           ? "https://thezonecardetailing.com/og-thezone.jpg"
           : isJds
-            ? `${jdsBaseOrigin}/og-jds.jpg`
+            ? "https://jdsdetailing.com.ar/og-jds.jpg"
             : "https://detailing-demos-three.vercel.app/og-detailing.jpg";
   const primaryImage = (biz.fotos && biz.fotos.length > 0)
     ? (biz.fotos[0].startsWith("http") ? biz.fotos[0] : `${canonicalBizUrl}${biz.fotos[0].startsWith("/") ? "" : "/"}${biz.fotos[0]}`)
@@ -503,7 +476,7 @@ export default async function BusinessPage({ params }: Props) {
         }
       : isJds
       ? {
-          "logo": `${jdsBaseOrigin}/favicon-jds-512.png`,
+          "logo": "https://jdsdetailing.com.ar/favicon-jds-512.png",
           "sameAs": [
             "https://www.instagram.com/jdscardetail_/",
           ],

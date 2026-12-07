@@ -14,6 +14,7 @@ export function middleware(request: NextRequest) {
     "www.platinumdetallado.com": "platinumdetallado.com",
     "www.amesteticavehicular.com.ar": "amesteticavehicular.com.ar",
     "www.mcdetail.com.ar": "mcdetail.com.ar",
+    "www.jdsdetailing.com.ar": "jdsdetailing.com.ar",
   };
   if (CUSTOM_APEX_DOMAINS[cleanHost]) {
     const targetUrl = new URL(request.url);
@@ -40,7 +41,7 @@ export function middleware(request: NextRequest) {
     if (cleanHost === "amesteticavehicular.com.ar" || cleanHost === "www.amesteticavehicular.com.ar" || referer.includes("am-centro") || activeSlug.includes("am-centro")) {
       return NextResponse.rewrite(new URL("/favicon-am.ico", request.url));
     }
-    if (cleanHost.includes("jds") || cleanHost.includes("jdscardetail") || referer.includes("jds") || activeSlug.includes("jds")) {
+    if (cleanHost === "jdsdetailing.com.ar" || cleanHost === "www.jdsdetailing.com.ar" || cleanHost.includes("jds") || cleanHost.includes("jdscardetail") || referer.includes("jds") || activeSlug.includes("jds")) {
       return NextResponse.rewrite(new URL("/favicon-jds.ico", request.url));
     }
     if (cleanHost === "platinumdetallado.com" || cleanHost === "www.platinumdetallado.com") {
@@ -55,13 +56,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(new URL("/favicon-platinum.ico", request.url));
   }
 
-  // Marcar cookie de taller activo para jds-detailing (solo en el dominio demo o el propio de JDS)
+  // Marcar cookie de taller activo para jds-detailing en el dominio demo
   if (
     (pathname === "/d/jds-detailing" || pathname === "/jds-detailing") &&
-    (cleanHost.includes("vercel.app") ||
-      cleanHost.includes("localhost") ||
-      cleanHost.includes("jds") ||
-      cleanHost.includes("jdscardetail"))
+    (cleanHost.includes("vercel.app") || cleanHost.includes("localhost"))
   ) {
     const res = NextResponse.next();
     res.cookies.set("black_line_active_slug", "jds-detailing", { path: "/" });
@@ -357,20 +355,23 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio
-  if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing")) {
+  // Si acceden desde el dominio exclusivo de JDS Detailing Car Studio (jdsdetailing.com.ar)
+  if (cleanHost === "jdsdetailing.com.ar" || cleanHost === "www.jdsdetailing.com.ar" || cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail")) {
     const jdsSlug = "jds-detailing";
     if (pathname === "/") {
       const res = NextResponse.rewrite(new URL(`/d/${jdsSlug}`, request.url));
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
       return res;
     }
+    if (pathname === "/d/jds-detailing" || pathname === "/jds-detailing" || pathname === "/d/jds-detailing-car-estudio") {
+      return NextResponse.redirect(new URL("https://jdsdetailing.com.ar/", request.url), 308);
+    }
     if (pathname === "/admin") {
       const url = new URL("/admin", request.url);
       url.searchParams.set("taller", jdsSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
     if (pathname === "/presupuesto") {
       const url = new URL("/presupuesto", request.url);
@@ -378,7 +379,7 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", jdsSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
     if (pathname === "/checkin") {
       const url = new URL("/checkin", request.url);
@@ -386,7 +387,7 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", jdsSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
     if (
       pathname === "/caja" ||
@@ -399,7 +400,7 @@ export function middleware(request: NextRequest) {
       url.searchParams.set("taller", jdsSlug);
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
-      return res;
+      return withNoIndex(res);
     }
   }
 
