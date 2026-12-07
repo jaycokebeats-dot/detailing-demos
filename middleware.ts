@@ -55,8 +55,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(new URL("/favicon-platinum.ico", request.url));
   }
 
-  // Marcar cookie de taller activo para jds-detailing
-  if (pathname === "/d/jds-detailing" || pathname === "/jds-detailing") {
+  // Marcar cookie de taller activo para jds-detailing (solo en el dominio demo o el propio de JDS)
+  if (
+    (pathname === "/d/jds-detailing" || pathname === "/jds-detailing") &&
+    (cleanHost.includes("vercel.app") ||
+      cleanHost.includes("localhost") ||
+      cleanHost.includes("jds") ||
+      cleanHost.includes("jdscardetail"))
+  ) {
     const res = NextResponse.next();
     res.cookies.set("black_line_active_slug", "jds-detailing", { path: "/" });
     return res;
