@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: "Ficha de Recepción & Control de Ingreso — Detailing Studio",
   description: "Ficha digital de recepción, inspección 360 y check-in de vehículos",
   manifest: "/manifest-recepcion.json",
+  robots: { index: false, follow: false },
   icons: {
     icon: [
       { url: "/favicon.ico" },

@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Cotizador & Presupuestador — The Zone Car Detailing",
       description: "Cotizador rápido de servicios y presupuestos oficiales para The Zone Car Detailing",
       manifest: "/manifest-thezone.json",
+      robots: { index: false, follow: false },
       icons: {
         icon: [
           { url: "/favicon-thezone-32.png", sizes: "32x32", type: "image/png" },

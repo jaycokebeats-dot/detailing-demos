@@ -14,9 +14,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (cleanHost === "amesteticavehicular.com.ar" || cleanHost === "www.amesteticavehicular.com.ar") {
     return [
       {
-        url: "https://amesteticavehicular.com.ar",
+        url: "https://amesteticavehicular.com.ar/",
         lastModified: now,
-        changeFrequency: "daily",
+        changeFrequency: "weekly",
         priority: 1.0,
       },
     ];
@@ -26,9 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (cleanHost === "mcdetail.com.ar" || cleanHost === "www.mcdetail.com.ar") {
     return [
       {
-        url: "https://mcdetail.com.ar",
+        url: "https://mcdetail.com.ar/",
         lastModified: now,
-        changeFrequency: "daily",
+        changeFrequency: "weekly",
         priority: 1.0,
       },
     ];
@@ -38,9 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (cleanHost === "platinumdetallado.com" || cleanHost === "www.platinumdetallado.com") {
     return [
       {
-        url: "https://platinumdetallado.com",
+        url: "https://platinumdetallado.com/",
         lastModified: now,
-        changeFrequency: "daily",
+        changeFrequency: "weekly",
         priority: 1.0,
       },
     ];
@@ -50,9 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (cleanHost === "shalomdetailing.com" || cleanHost === "www.shalomdetailing.com") {
     return [
       {
-        url: "https://shalomdetailing.com",
+        url: "https://shalomdetailing.com/",
         lastModified: now,
-        changeFrequency: "daily",
+        changeFrequency: "weekly",
         priority: 1.0,
       },
     ];
@@ -62,9 +62,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
     return [
       {
-        url: "https://thezonecardetailing.com",
+        url: "https://thezonecardetailing.com/",
         lastModified: now,
-        changeFrequency: "daily",
+        changeFrequency: "weekly",
         priority: 1.0,
       },
     ];
@@ -85,6 +85,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Catálogo completo para el dominio demostrador global
   const baseUrl = "https://detailing-demos-three.vercel.app";
+  const CUSTOM_DOMAIN_SLUGS = new Set([
+    "am-centro-de-estetica-vehicular",
+    "mc-detail-detailing",
+    "platinum-detallado-automotriz-a-domicilio",
+    "shalom-estetica-automotriz",
+    "the-zone-car-autospa-detailing",
+    "jds-detailing",
+    "jds-detailing-car-estudio",
+  ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -103,7 +112,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const businesses = getAllBusinesses();
   const businessRoutes: MetadataRoute.Sitemap = businesses
-    .filter((b) => b.slug && !b.slug.includes("demo") && b.slug !== "jds-detailing-car-estudio")
+    .filter((b) => b.slug && !b.slug.includes("demo") && !CUSTOM_DOMAIN_SLUGS.has(b.slug))
     .map((b) => ({
       url: `${baseUrl}/d/${b.slug}`,
       lastModified: now,

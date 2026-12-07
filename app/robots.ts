@@ -9,19 +9,63 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const cleanHost = host.split(":")[0].toLowerCase();
 
   let sitemapUrl = "https://detailing-demos-three.vercel.app/sitemap.xml";
+  let isCustomDomain = false;
+
   if (cleanHost === "amesteticavehicular.com.ar" || cleanHost === "www.amesteticavehicular.com.ar") {
     sitemapUrl = "https://amesteticavehicular.com.ar/sitemap.xml";
+    isCustomDomain = true;
   } else if (cleanHost === "mcdetail.com.ar" || cleanHost === "www.mcdetail.com.ar") {
     sitemapUrl = "https://mcdetail.com.ar/sitemap.xml";
+    isCustomDomain = true;
   } else if (cleanHost === "platinumdetallado.com" || cleanHost === "www.platinumdetallado.com") {
     sitemapUrl = "https://platinumdetallado.com/sitemap.xml";
+    isCustomDomain = true;
   } else if (cleanHost === "shalomdetailing.com" || cleanHost === "www.shalomdetailing.com") {
     sitemapUrl = "https://shalomdetailing.com/sitemap.xml";
+    isCustomDomain = true;
   } else if (cleanHost === "thezonecardetailing.com" || cleanHost === "www.thezonecardetailing.com") {
     sitemapUrl = "https://thezonecardetailing.com/sitemap.xml";
-  } else if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing")) {
-    const apexJds = cleanHost.replace(/^www\./, "");
-    sitemapUrl = `https://${apexJds}/sitemap.xml`;
+    isCustomDomain = true;
+  } else if (cleanHost.includes("jdsdetailing") || cleanHost.includes("jdscardetail") || cleanHost.includes("jds-detailing") || cleanHost.includes("jdscardetailing")) {
+    const cleanApex = cleanHost.replace(/^www\./, "");
+    sitemapUrl = `https://${cleanApex}/sitemap.xml`;
+    isCustomDomain = true;
+  }
+
+  if (isCustomDomain) {
+    const customDisallow = [
+      "/admin",
+      "/admin/*",
+      "/api/*",
+      "/checkin",
+      "/presupuesto",
+      "/taller",
+      "/caja",
+      "/panel-caja",
+      "/gestion",
+      "/d/*",
+      "/jds-detailing",
+      "/antes-despues",
+    ];
+    return {
+      rules: [
+        {
+          userAgent: "*",
+          allow: ["/", "/favicon*", "/og*", "/logo/*"],
+          disallow: customDisallow,
+        },
+        {
+          userAgent: "Googlebot",
+          allow: ["/", "/favicon*", "/og*", "/logo/*"],
+          disallow: customDisallow,
+        },
+        {
+          userAgent: "Googlebot-Image",
+          allow: ["/", "/favicon*", "/favicon.ico", "/*.png", "/*.svg", "/*.ico", "/*.jpg", "/og*", "/logo/*"],
+        },
+      ],
+      sitemap: sitemapUrl,
+    };
   }
 
   return {
@@ -29,12 +73,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       {
         userAgent: "*",
         allow: ["/", "/d/*", "/jds-detailing", "/antes-despues", "/favicon*", "/og*", "/logo/*"],
-        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/presupuesto"],
+        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
       },
       {
         userAgent: "Googlebot",
         allow: ["/", "/d/*", "/jds-detailing", "/antes-despues", "/favicon*", "/og*", "/logo/*"],
-        disallow: ["/admin", "/admin/*", "/api/*"],
+        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
       },
       {
         userAgent: "Googlebot-Image",

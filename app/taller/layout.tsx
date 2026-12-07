@@ -45,6 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Panel de Taller & Caja — The Zone Car Detailing",
       description: "Panel operativo de citas, registro de vehículos y control de ingresos/gastos para The Zone Car Detailing",
       manifest: "/manifest-thezone.json",
+      robots: { index: false, follow: false },
       icons: {
         icon: [
           { url: "/favicon-thezone-32.png", sizes: "32x32", type: "image/png" },
