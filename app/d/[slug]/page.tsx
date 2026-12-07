@@ -167,9 +167,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? {
             google: "m5kJSl7blPgMw13V7pfZRJTbpAmH89FNQxqqFUBRzx4",
           }
-        : isJds && process.env.NEXT_PUBLIC_GSC_JDS
+        : isJds
         ? {
-            google: process.env.NEXT_PUBLIC_GSC_JDS,
+            google: process.env.NEXT_PUBLIC_GSC_JDS || "pbVUYmfbysYcbNExax1UEo0h5RI4FBXQuTxfCY_RO9k",
           }
         : undefined,
     alternates: {

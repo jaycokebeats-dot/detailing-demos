@@ -10,9 +10,9 @@ export const metadata: Metadata = {
   description:
     "Taller de estética del automotor en Villa Ballester: tratamientos cerámicos, acrílicos y abrillantado, limpieza de motor a vapor, PPF brillante, lavado premium, sacabollos, limpieza interior y ópticas. Tu auto, en las mejores manos.",
   applicationName: "JDS Detailing Car Studio",
-  verification: process.env.NEXT_PUBLIC_GSC_JDS
-    ? { google: process.env.NEXT_PUBLIC_GSC_JDS }
-    : undefined,
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_JDS || "pbVUYmfbysYcbNExax1UEo0h5RI4FBXQuTxfCY_RO9k",
+  },
   alternates: {
     canonical: "https://jdsdetailing.com.ar/",
   },
