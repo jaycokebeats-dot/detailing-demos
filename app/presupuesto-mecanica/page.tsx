@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus, FaThumbtack, FaTimes } from "react-icons/fa";
+import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus, FaThumbtack, FaTimes, FaCamera } from "react-icons/fa";
 import { supabase } from "@/lib/supabase";
 
 type Item = { id: number; nombre: string; cant: number; precio: number; desc: number };
@@ -39,6 +39,7 @@ export default function PresupuestoMecanica() {
   const [combustible, setCombustible] = useState(50);
   const [combustibleTocado, setCombustibleTocado] = useState(false); // tilde "incluir combustible"
   const [estado, setEstado] = useState("");
+  const [fotos, setFotos] = useState<string[]>([]);
   const [inv, setInv] = useState<string[]>([]);
   const [conIva, setConIva] = useState(true);
   const [ivaPct] = useState(16);
@@ -63,7 +64,7 @@ export default function PresupuestoMecanica() {
     }
     if (d.auto) setAuto(d.auto);
     setKm(d.km || ""); setCombustible(d.combustible ?? 50); setCombustibleTocado(!!d.combustibleTocado);
-    setEstado(d.estado || ""); setInv(d.inv || []);
+    setEstado(d.estado || ""); setFotos(Array.isArray(d.fotos) ? d.fotos : []); setInv(d.inv || []);
     setConIva(d.conIva ?? true); setDescGlobal(d.descGlobal ?? 0); setNotas(d.notas || "");
   };
 
@@ -119,12 +120,12 @@ export default function PresupuestoMecanica() {
   // Borrador: local al instante, Supabase con pequeña espera
   useEffect(() => {
     if (!ready) return;
-    const draft = { ts: Date.now(), numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas };
+    const draft = { ts: Date.now(), numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, fotos, inv, conIva, descGlobal, notas };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => guardarNube({ borrador: draft }), 1500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas]);
+  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, fotos, inv, conIva, descGlobal, notas]);
 
   const guardarFijos = async (lista: Fijo[]) => {
     setFijos(lista);
@@ -137,7 +138,7 @@ export default function PresupuestoMecanica() {
     if (!items.some((i) => i.nombre.trim())) return;
     const reg = {
       numero, fecha: new Date().toISOString(), cliente, telefono, tipo, falla, items, auto, km,
-      combustible: combustibleTocado ? combustible : null, estado, inv, notas, conIva, descGlobal, total,
+      combustible: combustibleTocado ? combustible : null, estado, fotos, inv, notas, conIva, descGlobal, total,
     };
     const prev: any[] = Array.isArray(cloudDoc.current.historial) ? cloudDoc.current.historial : [];
     const sin = prev.filter((h) => h.numero !== numero);
@@ -176,6 +177,30 @@ export default function PresupuestoMecanica() {
   const upd = (id: number, patch: Partial<Item>) => setItems((l) => l.map((i) => (i.id === id ? { ...i, ...patch } : i)));
   const toggleInv = (n: string) => setInv((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n]));
 
+  const subirFotos = (files: FileList | null) => {
+    if (!files) return;
+    Array.from(files).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          setFotos((prev) => [...prev, dataUrl].slice(0, 8));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const validItems = items.filter((i) => i.nombre.trim());
   const autoTxt = [auto.marca, auto.modelo, auto.anio].filter(Boolean).join(" ");
   const fecha = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
@@ -207,7 +232,7 @@ export default function PresupuestoMecanica() {
     setNumero((n) => n + 1);
     setCliente(""); setTelefono(""); setTipo("Mantenimiento"); setFalla("");
     setItems([newItem()]); setAuto({ marca: "", modelo: "", patente: "", anio: "", color: "" });
-    setKm(""); setCombustible(50); setCombustibleTocado(false); setEstado(""); setInv([]); setDescGlobal(0); setNotas("");
+    setKm(""); setCombustible(50); setCombustibleTocado(false); setEstado(""); setFotos([]); setInv([]); setDescGlobal(0); setNotas("");
   };
 
   const inputCls =
@@ -440,6 +465,33 @@ export default function PresupuestoMecanica() {
             </div>
 
             <div className="mt-4">
+              <div className="mb-2 flex items-center justify-between">
+                <label className={labelCls + " !mb-0"}>Fotos del vehículo (golpes / estado)</label>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/10 px-3 py-1 text-xs font-bold text-sky-300 hover:bg-sky-500/20">
+                  <FaCamera className="size-3" /> Agregar fotos
+                  <input type="file" accept="image/*" multiple capture="environment" className="hidden" onChange={(e) => { subirFotos(e.target.files); e.target.value = ""; }} />
+                </label>
+              </div>
+              {fotos.length > 0 && (
+                <div className="grid grid-cols-4 gap-2">
+                  {fotos.map((src, idx) => (
+                    <div key={idx} className="group relative aspect-square overflow-hidden rounded-lg border border-[#2c3b5c] bg-[#0a101c]">
+                      <img src={src} alt={`Foto ${idx + 1}`} className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setFotos((prev) => prev.filter((_, i) => i !== idx))}
+                        className="absolute right-1 top-1 rounded-full bg-black/75 p-1 text-white hover:bg-rose-600"
+                        aria-label="Quitar foto"
+                      >
+                        <FaTimes className="size-2.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4">
               <label className={labelCls}>Inventario del vehículo</label>
               <div className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm text-white">
                 {INVENTARIO.map((n) => (
@@ -558,6 +610,18 @@ export default function PresupuestoMecanica() {
           </div>
           {ahorro > 0.5 && <div style={{ marginTop: 3, fontSize: 11, color: "#15803d", fontWeight: 700 }}>Ahorras {money(ahorro)} 🎉</div>}
         </div>
+
+        {/* Fotos del vehículo */}
+        {fotos.length > 0 && (
+          <div style={{ marginTop: 14, pageBreakInside: "avoid" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700, marginBottom: 6 }}>FOTOS DEL VEHÍCULO</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+              {fotos.map((src, idx) => (
+                <img key={idx} src={src} alt={`Foto ${idx + 1}`} style={{ width: "100%", height: 110, objectFit: "cover", borderRadius: 10, border: "1px solid #cbd5e1" }} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Inventario */}
         {inv.length > 0 && (
