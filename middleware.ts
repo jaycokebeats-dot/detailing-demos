@@ -341,6 +341,26 @@ export function middleware(request: NextRequest) {
     }
 
     if (
+      pathname === "/aceite" ||
+      pathname === "/cambio-aceite" ||
+      pathname === "/sticker-aceite" ||
+      pathname === "/control-aceite"
+    ) {
+      const url = new URL("/aceite", request.url);
+      url.searchParams.set("slug", theZoneSlug);
+      url.searchParams.set("taller", theZoneSlug);
+      const res = NextResponse.rewrite(url);
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return withNoIndex(res);
+    }
+
+    if (pathname.startsWith("/carnet/")) {
+      const res = NextResponse.next();
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return withNoIndex(res);
+    }
+
+    if (
       pathname === "/caja" ||
       pathname === "/taller" ||
       pathname === "/panel-caja" ||
@@ -401,6 +421,20 @@ export function middleware(request: NextRequest) {
       const res = NextResponse.rewrite(url);
       res.cookies.set("black_line_active_slug", jdsSlug, { path: "/" });
       return withNoIndex(res);
+    }
+  }
+
+  // Herramienta de Cambio de Aceite & Sticker QR: exclusiva únicamente para The Zone Car Detailing
+  if (
+    pathname === "/aceite" ||
+    pathname === "/cambio-aceite" ||
+    pathname === "/sticker-aceite" ||
+    pathname === "/control-aceite" ||
+    pathname.startsWith("/carnet/")
+  ) {
+    const isPreviewOrLocal = cleanHost.includes("vercel.app") || cleanHost.includes("localhost");
+    if (!isPreviewOrLocal) {
+      return NextResponse.redirect(new URL("/", request.url));
     }
   }
 

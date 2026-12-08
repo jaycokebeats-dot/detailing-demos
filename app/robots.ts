@@ -37,6 +37,11 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       "/admin/*",
       "/api/*",
       "/checkin",
+      "/aceite",
+      "/cambio-aceite",
+      "/sticker-aceite",
+      "/control-aceite",
+      "/carnet/*",
       "/presupuesto",
       "/taller",
       "/caja",
@@ -72,12 +77,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       {
         userAgent: "*",
         allow: ["/", "/d/*", "/jds-detailing", "/antes-despues", "/favicon*", "/og*", "/logo/*"],
-        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
+        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/aceite", "/cambio-aceite", "/sticker-aceite", "/control-aceite", "/carnet/*", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
       },
       {
         userAgent: "Googlebot",
         allow: ["/", "/d/*", "/jds-detailing", "/antes-despues", "/favicon*", "/og*", "/logo/*"],
-        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
+        disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/aceite", "/cambio-aceite", "/sticker-aceite", "/control-aceite", "/carnet/*", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
       },
       {
         userAgent: "Googlebot-Image",

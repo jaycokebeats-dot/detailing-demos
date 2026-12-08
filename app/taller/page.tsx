@@ -2433,6 +2433,18 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
             <span className="hidden sm:inline">{ocultarMontos ? "Montos ocultos" : "Privacidad"}</span>
           </button>
 
+          {/* Acceso directo a Sticker QR & Cambio de Aceite para The Zone */}
+          {isTheZone && (
+            <a
+              href="/aceite?taller=the-zone-car-autospa-detailing"
+              className="p-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 hover:text-white transition-all text-xs font-extrabold flex items-center gap-1.5"
+              title="Abrir Generador de PDF y Sticker QR de Cambio de Aceite"
+            >
+              <span>🛢️</span>
+              <span>Sticker Aceite QR</span>
+            </a>
+          )}
+
           {/* Ayuda Tablet / Instalar PWA */}
           <button
             type="button"
