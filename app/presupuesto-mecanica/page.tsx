@@ -36,9 +36,8 @@ export default function PresupuestoMecanica() {
   const [items, setItems] = useState<Item[]>([newItem()]);
   const [auto, setAuto] = useState({ marca: "", modelo: "", patente: "", anio: "", color: "" });
   const [km, setKm] = useState("");
-  const [combustible, setCombustibleRaw] = useState(50);
-  const [combustibleTocado, setCombustibleTocado] = useState(false);
-  const setCombustible = (v: number) => { setCombustibleRaw(v); setCombustibleTocado(true); };
+  const [combustible, setCombustible] = useState(50);
+  const [combustibleTocado, setCombustibleTocado] = useState(false); // tilde "incluir combustible"
   const [estado, setEstado] = useState("");
   const [inv, setInv] = useState<string[]>([]);
   const [conIva, setConIva] = useState(true);
@@ -50,68 +49,101 @@ export default function PresupuestoMecanica() {
   const taller = "The Zone Car Detailing";
   const fijosLoaded = useRef(false);
 
-  // Carga: borrador local + servicios fijos (Supabase)
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d.numero) setNumero(d.numero);
-        setCliente(d.cliente || ""); setTelefono(d.telefono || "");
-        setTipo(d.tipo || "Mantenimiento"); setFalla(d.falla || "");
-        if (d.items?.length) {
-          setItems(d.items);
-          nextId = Math.max(...d.items.map((i: Item) => i.id)) + 1;
-        }
-        if (d.auto) setAuto(d.auto);
-        setKm(d.km || ""); setCombustibleRaw(d.combustible ?? 50); setCombustibleTocado(!!d.combustibleTocado);
-        setEstado(d.estado || ""); setInv(d.inv || []);
-        setConIva(d.conIva ?? true); setDescGlobal(d.descGlobal ?? 0); setNotas(d.notas || "");
-      }
-      const f = localStorage.getItem(FIJOS_KEY);
-      if (f) setFijos(JSON.parse(f));
-    } catch {}
 
-    (async () => {
-      try {
-        const { data, error } = await supabase.from("businesses").select("data").eq("slug", DB_SLUG).maybeSingle();
-        if (error) throw error;
-        if (data?.data?.servicios && Array.isArray(data.data.servicios)) {
-          setFijos(data.data.servicios);
-          localStorage.setItem(FIJOS_KEY, JSON.stringify(data.data.servicios));
-        }
-        setNube("ok");
-      } catch {
-        setNube("local");
-      }
-      fijosLoaded.current = true;
-      setReady(true);
-    })();
-  }, []);
+  const cloudDoc = useRef<any>({});
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Borrador local
-  useEffect(() => {
-    if (!ready) return;
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas })
-    );
-  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas]);
+  const aplicar = (d: any) => {
+    if (d.numero) setNumero(d.numero);
+    setCliente(d.cliente || ""); setTelefono(d.telefono || "");
+    setTipo(d.tipo || "Mantenimiento"); setFalla(d.falla || "");
+    if (d.items?.length) {
+      setItems(d.items);
+      nextId = Math.max(...d.items.map((i: Item) => i.id)) + 1;
+    }
+    if (d.auto) setAuto(d.auto);
+    setKm(d.km || ""); setCombustible(d.combustible ?? 50); setCombustibleTocado(!!d.combustibleTocado);
+    setEstado(d.estado || ""); setInv(d.inv || []);
+    setConIva(d.conIva ?? true); setDescGlobal(d.descGlobal ?? 0); setNotas(d.notas || "");
+  };
 
-  const guardarFijos = async (lista: Fijo[]) => {
-    setFijos(lista);
-    localStorage.setItem(FIJOS_KEY, JSON.stringify(lista));
+  // Guarda en Supabase (fila única del taller): servicios fijos + borrador + historial
+  const guardarNube = async (patch: Record<string, any>) => {
+    cloudDoc.current = { ...cloudDoc.current, ...patch };
     setNube("guardando");
     try {
       const { error } = await supabase
         .from("businesses")
-        .upsert({ slug: DB_SLUG, data: { servicios: lista }, updated_at: new Date().toISOString() }, { onConflict: "slug" });
+        .upsert({ slug: DB_SLUG, data: cloudDoc.current, updated_at: new Date().toISOString() }, { onConflict: "slug" });
       if (error) throw error;
       setNube("ok");
     } catch {
       setNube("error");
     }
   };
+
+  // Carga: lo más nuevo entre borrador local y Supabase + servicios fijos
+  useEffect(() => {
+    let local: any = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) local = JSON.parse(raw);
+      const f = localStorage.getItem(FIJOS_KEY);
+      if (f) setFijos(JSON.parse(f));
+    } catch {}
+
+    (async () => {
+      let elegido = local;
+      try {
+        const { data, error } = await supabase.from("businesses").select("data").eq("slug", DB_SLUG).maybeSingle();
+        if (error) throw error;
+        if (data?.data) {
+          cloudDoc.current = data.data;
+          if (Array.isArray(data.data.servicios)) {
+            setFijos(data.data.servicios);
+            localStorage.setItem(FIJOS_KEY, JSON.stringify(data.data.servicios));
+          }
+          const nubeD = data.data.borrador;
+          if (nubeD && (!local || (nubeD.ts || 0) > (local.ts || 0))) elegido = nubeD;
+        }
+        setNube("ok");
+      } catch {
+        setNube("local");
+      }
+      if (elegido) aplicar(elegido);
+      setReady(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Borrador: local al instante, Supabase con pequeña espera
+  useEffect(() => {
+    if (!ready) return;
+    const draft = { ts: Date.now(), numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => guardarNube({ borrador: draft }), 1500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas]);
+
+  const guardarFijos = async (lista: Fijo[]) => {
+    setFijos(lista);
+    localStorage.setItem(FIJOS_KEY, JSON.stringify(lista));
+    await guardarNube({ servicios: lista });
+  };
+
+  // Historial de presupuestos emitidos (PDF / WhatsApp / Nuevo)
+  const archivar = () => {
+    if (!items.some((i) => i.nombre.trim())) return;
+    const reg = {
+      numero, fecha: new Date().toISOString(), cliente, telefono, tipo, falla, items, auto, km,
+      combustible: combustibleTocado ? combustible : null, estado, inv, notas, conIva, descGlobal, total,
+    };
+    const prev: any[] = Array.isArray(cloudDoc.current.historial) ? cloudDoc.current.historial : [];
+    const sin = prev.filter((h) => h.numero !== numero);
+    guardarNube({ historial: [reg, ...sin].slice(0, 300) });
+  };
+
 
   const esFijo = (nombre: string) => !!nombre.trim() && fijos.some((f) => key(f.nombre) === key(nombre));
   const toggleFijo = (i: Item) => {
@@ -165,15 +197,17 @@ export default function PresupuestoMecanica() {
   const enviarWhatsapp = () => {
     let tel = telefono.replace(/\D/g, "");
     if (tel.length === 10) tel = "52" + tel;
+    archivar();
     window.open(`https://wa.me/${tel}?text=${encodeURIComponent(mensaje())}`, "_blank");
   };
 
   const nuevo = () => {
+    archivar();
     if (!confirm("¿Empezar un presupuesto nuevo? Se borra el actual (los servicios fijos se mantienen).")) return;
     setNumero((n) => n + 1);
     setCliente(""); setTelefono(""); setTipo("Mantenimiento"); setFalla("");
     setItems([newItem()]); setAuto({ marca: "", modelo: "", patente: "", anio: "", color: "" });
-    setKm(""); setCombustibleRaw(50); setCombustibleTocado(false); setEstado(""); setInv([]); setDescGlobal(0); setNotas("");
+    setKm(""); setCombustible(50); setCombustibleTocado(false); setEstado(""); setInv([]); setDescGlobal(0); setNotas("");
   };
 
   const inputCls =
@@ -211,7 +245,7 @@ export default function PresupuestoMecanica() {
           </div>
           <div className="flex gap-2">
             <button onClick={nuevo} className="rounded-full border border-[#2c3b5c] px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">Nuevo</button>
-            <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600">
+            <button onClick={() => { archivar(); window.print(); }} className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600">
               <FaFilePdf /> PDF
             </button>
             <button onClick={enviarWhatsapp} className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600">
@@ -367,7 +401,7 @@ export default function PresupuestoMecanica() {
               </div>
               <div>
                 <label className={labelCls}>Total</label>
-                <div className="rounded-lg bg-sky-500 px-3 py-2 text-sm font-extrabold text-white">{money(total)}</div>
+                <div className="rounded-lg border border-sky-400/40 bg-blue-900 px-3 py-2 text-sm font-extrabold text-white">{money(total)}</div>
               </div>
             </div>
           </section>
@@ -391,8 +425,11 @@ export default function PresupuestoMecanica() {
                 <input className={inputCls} value={km} onChange={(e) => setKm(e.target.value)} placeholder="51,141 km" />
               </div>
               <div>
-                <label className={labelCls}>Combustible: {combustible}%</label>
-                <input type="range" min={0} max={100} step={25} value={combustible} onChange={(e) => setCombustible(Number(e.target.value))} className="w-full accent-emerald-400" />
+                <label className={labelCls + " flex cursor-pointer items-center gap-2"}>
+                  <input type="checkbox" checked={combustibleTocado} onChange={(e) => setCombustibleTocado(e.target.checked)} className="size-4 accent-sky-400" />
+                  Combustible{combustibleTocado ? `: ${combustible}%` : " (incluir)"}
+                </label>
+                <input type="range" min={0} max={100} step={25} value={combustible} disabled={!combustibleTocado} onChange={(e) => setCombustible(Number(e.target.value))} className="w-full accent-emerald-400 disabled:opacity-30" />
                 <div className="flex justify-between text-[10px] text-slate-300"><span>E</span><span>1/4</span><span>1/2</span><span>3/4</span><span>F</span></div>
               </div>
             </div>
@@ -413,7 +450,7 @@ export default function PresupuestoMecanica() {
               </div>
             </div>
 
-            <button onClick={() => window.print()} className="mt-6 w-full rounded-full bg-sky-500 py-3 text-sm font-extrabold text-white hover:bg-sky-400">
+            <button onClick={() => { archivar(); window.print(); }} className="mt-6 w-full rounded-full border border-sky-400/40 bg-blue-900 py-3 text-sm font-extrabold text-white hover:bg-blue-800">
               Imprimir / Guardar PDF
             </button>
           </section>
