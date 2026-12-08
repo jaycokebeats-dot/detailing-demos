@@ -1,9 +1,11 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus } from "react-icons/fa";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus, FaThumbtack, FaTimes } from "react-icons/fa";
+import { supabase } from "@/lib/supabase";
 
 type Item = { id: number; nombre: string; cant: number; precio: number; desc: number };
+type Fijo = { nombre: string; precio: number };
 type Tipo = "Reparación" | "Mantenimiento" | "Garantía";
 
 const INVENTARIO = [
@@ -12,16 +14,20 @@ const INVENTARIO = [
   "Extintor", "Llave de rueda", "Triángulos",
 ];
 
-const STORAGE_KEY = "presupuesto-mecanica-v1";
+const LOGO = "/logo/the-zone-logo.png";
+const DB_SLUG = "mecanica_the-zone-car-autospa-detailing";
+const STORAGE_KEY = "presupuesto-mecanica-v2";
+const FIJOS_KEY = "presupuesto-mecanica-fijos-v1";
+
 const money = (n: number) =>
   "$" + (isFinite(n) ? n : 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 let nextId = 1;
-const newItem = (): Item => ({ id: nextId++, nombre: "", cant: 1, precio: 0, desc: 0 });
+const newItem = (p: Partial<Item> = {}): Item => ({ id: nextId++, nombre: "", cant: 1, precio: 0, desc: 0, ...p });
+const key = (s: string) => s.trim().toLowerCase();
 
 export default function PresupuestoMecanica() {
   const [ready, setReady] = useState(false);
-  const [taller, setTaller] = useState("The Zone Car Detailing");
   const [numero, setNumero] = useState(1);
   const [cliente, setCliente] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -34,47 +40,95 @@ export default function PresupuestoMecanica() {
   const [estado, setEstado] = useState("");
   const [inv, setInv] = useState<string[]>([]);
   const [conIva, setConIva] = useState(true);
-  const [ivaPct, setIvaPct] = useState(16);
+  const [ivaPct] = useState(16);
   const [descGlobal, setDescGlobal] = useState(0);
   const [notas, setNotas] = useState("");
+  const [fijos, setFijos] = useState<Fijo[]>([]);
+  const [nube, setNube] = useState<"ok" | "guardando" | "error" | "local">("local");
+  const taller = "The Zone Car Detailing";
+  const fijosLoaded = useRef(false);
 
-  // Persistencia local
+  // Carga: borrador local + servicios fijos (Supabase)
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const d = JSON.parse(raw);
-        if (d.taller) setTaller(d.taller);
         if (d.numero) setNumero(d.numero);
-        setCliente(d.cliente || "");
-        setTelefono(d.telefono || "");
-        setTipo(d.tipo || "Mantenimiento");
-        setFalla(d.falla || "");
+        setCliente(d.cliente || ""); setTelefono(d.telefono || "");
+        setTipo(d.tipo || "Mantenimiento"); setFalla(d.falla || "");
         if (d.items?.length) {
           setItems(d.items);
           nextId = Math.max(...d.items.map((i: Item) => i.id)) + 1;
         }
         if (d.auto) setAuto(d.auto);
-        setKm(d.km || "");
-        setCombustible(d.combustible ?? 50);
-        setEstado(d.estado || "");
-        setInv(d.inv || []);
-        setConIva(d.conIva ?? true);
-        setIvaPct(d.ivaPct ?? 16);
-        setDescGlobal(d.descGlobal ?? 0);
-        setNotas(d.notas || "");
+        setKm(d.km || ""); setCombustible(d.combustible ?? 50);
+        setEstado(d.estado || ""); setInv(d.inv || []);
+        setConIva(d.conIva ?? true); setDescGlobal(d.descGlobal ?? 0); setNotas(d.notas || "");
       }
+      const f = localStorage.getItem(FIJOS_KEY);
+      if (f) setFijos(JSON.parse(f));
     } catch {}
-    setReady(true);
+
+    (async () => {
+      try {
+        const { data, error } = await supabase.from("businesses").select("data").eq("slug", DB_SLUG).maybeSingle();
+        if (error) throw error;
+        if (data?.data?.servicios && Array.isArray(data.data.servicios)) {
+          setFijos(data.data.servicios);
+          localStorage.setItem(FIJOS_KEY, JSON.stringify(data.data.servicios));
+        }
+        setNube("ok");
+      } catch {
+        setNube("local");
+      }
+      fijosLoaded.current = true;
+      setReady(true);
+    })();
   }, []);
 
+  // Borrador local
   useEffect(() => {
     if (!ready) return;
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ taller, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, estado, inv, conIva, ivaPct, descGlobal, notas })
+      JSON.stringify({ numero, cliente, telefono, tipo, falla, items, auto, km, combustible, estado, inv, conIva, descGlobal, notas })
     );
-  }, [ready, taller, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, estado, inv, conIva, ivaPct, descGlobal, notas]);
+  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, estado, inv, conIva, descGlobal, notas]);
+
+  const guardarFijos = async (lista: Fijo[]) => {
+    setFijos(lista);
+    localStorage.setItem(FIJOS_KEY, JSON.stringify(lista));
+    setNube("guardando");
+    try {
+      const { error } = await supabase
+        .from("businesses")
+        .upsert({ slug: DB_SLUG, data: { servicios: lista }, updated_at: new Date().toISOString() }, { onConflict: "slug" });
+      if (error) throw error;
+      setNube("ok");
+    } catch {
+      setNube("error");
+    }
+  };
+
+  const esFijo = (nombre: string) => !!nombre.trim() && fijos.some((f) => key(f.nombre) === key(nombre));
+  const toggleFijo = (i: Item) => {
+    if (!i.nombre.trim()) return;
+    if (esFijo(i.nombre)) guardarFijos(fijos.filter((f) => key(f.nombre) !== key(i.nombre)));
+    else guardarFijos([...fijos, { nombre: i.nombre.trim(), precio: i.precio }].sort((a, b) => a.nombre.localeCompare(b.nombre)));
+  };
+  // Si cambia el precio de un servicio fijo, se actualiza al re-tildar; aquí lo mantenemos al día
+  const syncPrecioFijo = (i: Item, precio: number) => {
+    if (!esFijo(i.nombre)) return;
+    guardarFijos(fijos.map((f) => (key(f.nombre) === key(i.nombre) ? { ...f, precio } : f)));
+  };
+
+  const agregarFijo = (f: Fijo) => {
+    setItems((l) => {
+      const vacio = l.length === 1 && !l[0].nombre.trim() && !l[0].precio;
+      return vacio ? [newItem(f)] : [...l, newItem(f)];
+    });
+  };
 
   const lineTotal = (i: Item) => i.cant * i.precio * (1 - i.desc / 100);
   const { subtotal, ahorro, iva, total } = useMemo(() => {
@@ -85,8 +139,7 @@ export default function PresupuestoMecanica() {
     return { subtotal: base, ahorro: bruto - base, iva: iv, total: base + iv };
   }, [items, descGlobal, conIva, ivaPct]);
 
-  const upd = (id: number, patch: Partial<Item>) =>
-    setItems((l) => l.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+  const upd = (id: number, patch: Partial<Item>) => setItems((l) => l.map((i) => (i.id === id ? { ...i, ...patch } : i)));
   const toggleInv = (n: string) => setInv((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n]));
 
   const validItems = items.filter((i) => i.nombre.trim());
@@ -114,7 +167,7 @@ export default function PresupuestoMecanica() {
   };
 
   const nuevo = () => {
-    if (!confirm("¿Empezar un presupuesto nuevo? Se borra el actual.")) return;
+    if (!confirm("¿Empezar un presupuesto nuevo? Se borra el actual (los servicios fijos se mantienen).")) return;
     setNumero((n) => n + 1);
     setCliente(""); setTelefono(""); setTipo("Mantenimiento"); setFalla("");
     setItems([newItem()]); setAuto({ marca: "", modelo: "", patente: "", anio: "", color: "" });
@@ -122,49 +175,52 @@ export default function PresupuestoMecanica() {
   };
 
   const inputCls =
-    "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
-  const labelCls = "text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1 block";
+    "w-full rounded-lg border border-[#2c3b5c] bg-[#0a101c] px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30";
+  const labelCls = "text-[11px] font-bold uppercase tracking-wide text-sky-300 mb-1 block";
+  const card = "rounded-2xl border border-[#1f2c48] bg-[#0f1626] p-5 shadow-lg shadow-black/40";
+
+  const nubeTxt = { ok: "☁️ Sincronizado", guardando: "⏳ Guardando…", error: "⚠️ Sin conexión (guardado local)", local: "💾 Guardado local" }[nube];
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-800 p-3 sm:p-6 print:bg-white print:p-0">
+    <main className="min-h-screen bg-[#05070d] text-white p-3 sm:p-6 print:bg-white print:p-0">
       <style>{`
         @media print {
           @page { size: A4; margin: 10mm; }
           .screen-only { display: none !important; }
           .print-only { display: block !important; }
-          body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          html, body { background: #fff !important; }
+          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
         .print-only { display: none; }
+        input[type=number]::-webkit-inner-spin-button { opacity: .4; }
+        input[type=checkbox], input[type=radio] { color-scheme: dark; }
       `}</style>
 
       {/* ============ PANTALLA ============ */}
       <div className="screen-only mx-auto max-w-6xl">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="text-lg font-bold">Orden #{numero}</div>
-            <input
-              value={taller}
-              onChange={(e) => setTaller(e.target.value)}
-              className="rounded-lg border border-transparent px-2 py-1 text-sm text-slate-500 hover:border-slate-200 focus:border-blue-300 outline-none"
-            />
-            <span className="text-xs text-slate-400">{fecha}</span>
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1f2c48] bg-gradient-to-r from-[#0b1220] to-[#0f1d3a] px-5 py-3 shadow-lg shadow-black/40">
+          <div className="flex items-center gap-4">
+            <img src={LOGO} alt="The Zone Car Detailing" className="h-16 w-auto object-contain drop-shadow-[0_4px_16px_rgba(0,102,255,0.6)]" />
+            <div>
+              <div className="text-xl font-extrabold">Orden #{numero}</div>
+              <div className="text-xs text-slate-300">{taller} · {fecha}</div>
+              <div className="text-[11px] text-sky-300">{nubeTxt}</div>
+            </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={nuevo} className="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">
-              Nuevo
-            </button>
-            <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600">
+            <button onClick={nuevo} className="rounded-full border border-[#2c3b5c] px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">Nuevo</button>
+            <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600">
               <FaFilePdf /> PDF
             </button>
-            <button onClick={enviarWhatsapp} className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-600">
+            <button onClick={enviarWhatsapp} className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600">
               <FaWhatsapp /> Enviar
             </button>
           </div>
         </header>
 
-        <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+        <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
           {/* IZQUIERDA */}
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
+          <section className={card}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelCls}>Cliente</label>
@@ -174,11 +230,7 @@ export default function PresupuestoMecanica() {
                 <label className={labelCls}>WhatsApp</label>
                 <div className="flex gap-2">
                   <input className={inputCls} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="444 123 4567" inputMode="tel" />
-                  <button
-                    onClick={enviarWhatsapp}
-                    title="Enviar presupuesto por WhatsApp"
-                    className="shrink-0 rounded-lg bg-emerald-500 px-3 text-white hover:bg-emerald-600"
-                  >
+                  <button onClick={enviarWhatsapp} title="Enviar presupuesto por WhatsApp" className="shrink-0 rounded-lg bg-emerald-500 px-3 text-white hover:bg-emerald-600">
                     <FaWhatsapp className="size-5" />
                   </button>
                 </div>
@@ -186,12 +238,12 @@ export default function PresupuestoMecanica() {
             </div>
 
             <div className="mt-4">
-              <div className="mb-1 flex items-center justify-between">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <label className={labelCls + " !mb-0"}>Falla o requerimiento</label>
-                <div className="flex gap-3 text-xs text-slate-500">
+                <div className="flex gap-3 text-xs text-slate-200">
                   {(["Reparación", "Mantenimiento", "Garantía"] as Tipo[]).map((t) => (
                     <label key={t} className="flex cursor-pointer items-center gap-1">
-                      <input type="radio" checked={tipo === t} onChange={() => setTipo(t)} className="accent-blue-600" /> {t}
+                      <input type="radio" checked={tipo === t} onChange={() => setTipo(t)} className="accent-sky-400" /> {t}
                     </label>
                   ))}
                 </div>
@@ -199,22 +251,49 @@ export default function PresupuestoMecanica() {
               <textarea className={inputCls} rows={2} value={falla} onChange={(e) => setFalla(e.target.value)} placeholder="Ej: Mantenimiento 50,000 km" />
             </div>
 
+            {/* Servicios fijos */}
+            <div className="mt-5 rounded-xl border border-sky-500/20 bg-sky-500/5 p-3">
+              <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-sky-300">
+                <FaThumbtack /> Servicios fijos <span className="font-normal normal-case text-slate-400">(toca uno para agregarlo)</span>
+              </div>
+              {fijos.length === 0 ? (
+                <p className="text-xs text-slate-400">Aún no hay. Escribe un servicio abajo y marca el 📌 para dejarlo fijo.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {fijos.map((f) => (
+                    <span key={f.nombre} className="inline-flex items-center overflow-hidden rounded-full border border-sky-400/40 bg-[#0a101c] text-xs">
+                      <button onClick={() => agregarFijo(f)} className="px-3 py-1.5 font-semibold text-white hover:bg-sky-500/20">
+                        {f.nombre} <span className="text-sky-300">{money(f.precio)}</span>
+                      </button>
+                      <button
+                        onClick={() => confirm(`¿Quitar "${f.nombre}" de los fijos?`) && guardarFijos(fijos.filter((x) => x.nombre !== f.nombre))}
+                        className="border-l border-sky-400/20 px-2 py-1.5 text-slate-400 hover:text-rose-400"
+                        aria-label="Quitar fijo"
+                      >
+                        <FaTimes className="size-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Tabla */}
             <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[520px] text-sm">
+              <table className="w-full min-w-[580px] text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
-                    <th className="pb-2 font-semibold">Servicio o producto</th>
-                    <th className="pb-2 font-semibold w-16">Cant</th>
-                    <th className="pb-2 font-semibold w-28">Precio</th>
-                    <th className="pb-2 font-semibold w-16">Desc</th>
-                    <th className="pb-2 font-semibold w-28 text-right">Total</th>
-                    <th className="w-8" />
+                  <tr className="text-left text-[11px] uppercase tracking-wide text-sky-300">
+                    <th className="pb-2 font-bold">Servicio o producto</th>
+                    <th className="pb-2 font-bold w-16">Cant</th>
+                    <th className="pb-2 font-bold w-28">Precio</th>
+                    <th className="pb-2 font-bold w-16">Desc</th>
+                    <th className="pb-2 font-bold w-28 text-right">Total</th>
+                    <th className="pb-2 font-bold w-16 text-center" title="Dejar fijo">Fijo</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((i) => (
-                    <tr key={i.id} className="border-t border-slate-100">
+                    <tr key={i.id} className="border-t border-[#1f2c48]">
                       <td className="py-2 pr-2">
                         <input className={inputCls} value={i.nombre} onChange={(e) => upd(i.id, { nombre: e.target.value })} placeholder="Ej: Cambio de aceite" />
                       </td>
@@ -222,7 +301,11 @@ export default function PresupuestoMecanica() {
                         <input type="number" min={1} className={inputCls} value={i.cant} onChange={(e) => upd(i.id, { cant: Number(e.target.value) || 0 })} />
                       </td>
                       <td className="py-2 pr-2">
-                        <input type="number" min={0} className={inputCls} value={i.precio || ""} onChange={(e) => upd(i.id, { precio: Number(e.target.value) || 0 })} placeholder="0" />
+                        <input
+                          type="number" min={0} className={inputCls} value={i.precio || ""} placeholder="0"
+                          onChange={(e) => upd(i.id, { precio: Number(e.target.value) || 0 })}
+                          onBlur={(e) => syncPrecioFijo(i, Number(e.target.value) || 0)}
+                        />
                       </td>
                       <td className="py-2 pr-2">
                         <div className="relative">
@@ -230,21 +313,31 @@ export default function PresupuestoMecanica() {
                           <span className="absolute right-2 top-2 text-xs text-slate-400">%</span>
                         </div>
                       </td>
-                      <td className="py-2 pr-2 text-right font-semibold">{money(lineTotal(i))}</td>
+                      <td className="py-2 pr-2 text-right font-bold text-white">{money(lineTotal(i))}</td>
                       <td className="py-2">
-                        <button
-                          onClick={() => setItems((l) => (l.length > 1 ? l.filter((x) => x.id !== i.id) : [newItem()]))}
-                          className="text-rose-400 hover:text-rose-600"
-                          aria-label="Quitar"
-                        >
-                          <FaTrash className="size-3.5" />
-                        </button>
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            onClick={() => toggleFijo(i)}
+                            disabled={!i.nombre.trim()}
+                            title={esFijo(i.nombre) ? "Es un servicio fijo (toca para quitar)" : "Dejar como servicio fijo"}
+                            className={`rounded-md p-1.5 transition ${esFijo(i.nombre) ? "bg-sky-500 text-white" : "border border-[#2c3b5c] text-slate-400 hover:text-sky-300"} disabled:opacity-30`}
+                          >
+                            <FaThumbtack className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setItems((l) => (l.length > 1 ? l.filter((x) => x.id !== i.id) : [newItem()]))}
+                            className="text-rose-400 hover:text-rose-300"
+                            aria-label="Quitar"
+                          >
+                            <FaTrash className="size-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <button onClick={() => setItems((l) => [...l, newItem()])} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700">
+              <button onClick={() => setItems((l) => [...l, newItem()])} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-sky-300 hover:text-sky-200">
                 <FaPlus className="size-3" /> Agregar nuevo producto o servicio
               </button>
             </div>
@@ -255,32 +348,32 @@ export default function PresupuestoMecanica() {
             </div>
 
             {/* Totales */}
-            <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-[#0a101c] p-3 sm:grid-cols-4">
               <div>
                 <label className={labelCls}>Descuento %</label>
                 <input type="number" min={0} max={100} className={inputCls} value={descGlobal || ""} onChange={(e) => setDescGlobal(Math.min(100, Number(e.target.value) || 0))} placeholder="0" />
               </div>
               <div>
                 <label className={labelCls}>Subtotal</label>
-                <div className="rounded-lg bg-white px-3 py-2 text-sm font-bold">{money(subtotal)}</div>
+                <div className="rounded-lg bg-[#131c30] px-3 py-2 text-sm font-bold text-white">{money(subtotal)}</div>
               </div>
               <div>
                 <label className={labelCls + " flex items-center gap-1"}>
-                  <input type="checkbox" checked={conIva} onChange={(e) => setConIva(e.target.checked)} className="accent-blue-600" /> IVA {ivaPct}%
+                  <input type="checkbox" checked={conIva} onChange={(e) => setConIva(e.target.checked)} className="accent-sky-400" /> IVA {ivaPct}%
                 </label>
-                <div className="rounded-lg bg-white px-3 py-2 text-sm font-bold">{money(iva)}</div>
+                <div className="rounded-lg bg-[#131c30] px-3 py-2 text-sm font-bold text-white">{money(iva)}</div>
               </div>
               <div>
                 <label className={labelCls}>Total</label>
-                <div className="rounded-lg bg-blue-100 px-3 py-2 text-sm font-extrabold text-blue-700">{money(total)}</div>
+                <div className="rounded-lg bg-sky-500 px-3 py-2 text-sm font-extrabold text-white">{money(total)}</div>
               </div>
             </div>
           </section>
 
           {/* DERECHA */}
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="rounded-xl border border-slate-200 p-4">
-              <div className="mb-3 text-sm font-bold">🚗 Vehículo</div>
+          <section className={card}>
+            <div className="rounded-xl border border-[#2c3b5c] bg-[#0a101c] p-4">
+              <div className="mb-3 text-sm font-extrabold text-white">🚗 Vehículo</div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className={labelCls}>Marca</label><input className={inputCls} value={auto.marca} onChange={(e) => setAuto({ ...auto, marca: e.target.value })} placeholder="Ford" /></div>
                 <div><label className={labelCls}>Modelo</label><input className={inputCls} value={auto.modelo} onChange={(e) => setAuto({ ...auto, modelo: e.target.value })} placeholder="Explorer" /></div>
@@ -296,9 +389,9 @@ export default function PresupuestoMecanica() {
                 <input className={inputCls} value={km} onChange={(e) => setKm(e.target.value)} placeholder="51,141 km" />
               </div>
               <div>
-                <label className={labelCls}>Nivel de combustible: {combustible}%</label>
-                <input type="range" min={0} max={100} step={25} value={combustible} onChange={(e) => setCombustible(Number(e.target.value))} className="w-full accent-emerald-500" />
-                <div className="flex justify-between text-[10px] text-slate-400"><span>E</span><span>1/4</span><span>1/2</span><span>3/4</span><span>F</span></div>
+                <label className={labelCls}>Combustible: {combustible}%</label>
+                <input type="range" min={0} max={100} step={25} value={combustible} onChange={(e) => setCombustible(Number(e.target.value))} className="w-full accent-emerald-400" />
+                <div className="flex justify-between text-[10px] text-slate-300"><span>E</span><span>1/4</span><span>1/2</span><span>3/4</span><span>F</span></div>
               </div>
             </div>
 
@@ -309,16 +402,16 @@ export default function PresupuestoMecanica() {
 
             <div className="mt-4">
               <label className={labelCls}>Inventario del vehículo</label>
-              <div className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
+              <div className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm text-white">
                 {INVENTARIO.map((n) => (
                   <label key={n} className="flex cursor-pointer items-center gap-2">
-                    <input type="checkbox" checked={inv.includes(n)} onChange={() => toggleInv(n)} className="size-4 accent-blue-600" /> {n}
+                    <input type="checkbox" checked={inv.includes(n)} onChange={() => toggleInv(n)} className="size-4 accent-sky-400" /> {n}
                   </label>
                 ))}
               </div>
             </div>
 
-            <button onClick={() => window.print()} className="mt-6 w-full rounded-full bg-blue-500 py-3 text-sm font-semibold text-white hover:bg-blue-600">
+            <button onClick={() => window.print()} className="mt-6 w-full rounded-full bg-sky-500 py-3 text-sm font-extrabold text-white hover:bg-sky-400">
               Imprimir / Guardar PDF
             </button>
           </section>
@@ -326,27 +419,25 @@ export default function PresupuestoMecanica() {
       </div>
 
       {/* ============ PDF AMIGABLE ============ */}
-      <div className="print-only" style={{ fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", color: "#1e293b" }}>
-        <div style={{ background: "linear-gradient(135deg,#2563eb,#38bdf8)", borderRadius: 20, padding: "22px 26px", color: "#fff" }}>
-          <div style={{ fontSize: 13, opacity: 0.9 }}>🔧 {taller}</div>
-          <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4 }}>¡Tu presupuesto está listo!</div>
-          <div style={{ fontSize: 13, marginTop: 6, opacity: 0.95 }}>
-            Orden #{numero} · {fecha}
+      <div className="print-only" style={{ fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", color: "#0f172a" }}>
+        <div style={{ background: "linear-gradient(135deg,#0a1330,#1d4ed8 70%,#38bdf8)", borderRadius: 22, padding: "18px 26px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+          <div>
+            <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15 }}>¡Tu presupuesto<br />está listo! 🎉</div>
+            <div style={{ fontSize: 13, marginTop: 8, opacity: 0.95 }}>Orden #{numero} · {fecha}</div>
           </div>
+          <img src={LOGO} alt="The Zone Car Detailing" style={{ height: 110, width: "auto", objectFit: "contain" }} />
         </div>
 
         <div style={{ display: "flex", gap: 12, marginTop: 14 }}>
-          <div style={{ flex: 1, background: "#f1f5f9", borderRadius: 16, padding: "12px 16px" }}>
-            <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700 }}>👤 CLIENTE</div>
-            <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>{cliente || "—"}</div>
-            {telefono && <div style={{ fontSize: 12, color: "#64748b" }}>{telefono}</div>}
+          <div style={{ flex: 1, background: "#e0f2fe", borderRadius: 16, padding: "12px 16px" }}>
+            <div style={{ fontSize: 11, color: "#0369a1", fontWeight: 800 }}>👤 CLIENTE</div>
+            <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2 }}>{cliente || "—"}</div>
+            {telefono && <div style={{ fontSize: 12, color: "#334155" }}>{telefono}</div>}
           </div>
-          <div style={{ flex: 1, background: "#f1f5f9", borderRadius: 16, padding: "12px 16px" }}>
-            <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700 }}>🚗 TU AUTO</div>
-            <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>{autoTxt || "—"}</div>
-            <div style={{ fontSize: 12, color: "#64748b" }}>
-              {[auto.patente, auto.color, km && `${km} km`].filter(Boolean).join(" · ")}
-            </div>
+          <div style={{ flex: 1, background: "#e0f2fe", borderRadius: 16, padding: "12px 16px" }}>
+            <div style={{ fontSize: 11, color: "#0369a1", fontWeight: 800 }}>🚗 TU AUTO</div>
+            <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2 }}>{autoTxt || "—"}</div>
+            <div style={{ fontSize: 12, color: "#334155" }}>{[auto.patente, auto.color, km && `${km} km`].filter(Boolean).join(" · ")}</div>
           </div>
         </div>
 
@@ -358,52 +449,46 @@ export default function PresupuestoMecanica() {
 
         <div style={{ marginTop: 16 }}>
           {validItems.map((i) => (
-            <div
-              key={i.id}
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "11px 16px", marginBottom: 8, borderRadius: 14, background: "#f8fafc", border: "1px solid #e2e8f0", pageBreakInside: "avoid" }}
-            >
+            <div key={i.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "11px 16px", marginBottom: 8, borderRadius: 14, background: "#f8fafc", border: "1px solid #cbd5e1", pageBreakInside: "avoid" }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>✅ {i.nombre}</div>
-                <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
+                <div style={{ fontSize: 15, fontWeight: 800 }}>✅ {i.nombre}</div>
+                <div style={{ fontSize: 11, color: "#475569", marginTop: 2 }}>
                   {i.cant} × {money(i.precio)}
-                  {i.desc > 0 && <span style={{ color: "#16a34a", fontWeight: 700 }}> · {i.desc}% off 🎉</span>}
+                  {i.desc > 0 && <span style={{ color: "#15803d", fontWeight: 800 }}> · {i.desc}% off 🎉</span>}
                 </div>
               </div>
-              <div style={{ fontSize: 16, fontWeight: 800 }}>{money(lineTotal(i))}</div>
+              <div style={{ fontSize: 16, fontWeight: 900 }}>{money(lineTotal(i))}</div>
             </div>
           ))}
         </div>
 
-        <div style={{ marginTop: 14, borderRadius: 20, padding: "16px 22px", background: "#eff6ff", border: "2px solid #bfdbfe", pageBreakInside: "avoid" }}>
+        <div style={{ marginTop: 14, borderRadius: 20, padding: "16px 22px", background: "#eff6ff", border: "2px solid #93c5fd", pageBreakInside: "avoid" }}>
           {(conIva || descGlobal > 0) && (
-            <div style={{ fontSize: 13, color: "#475569", display: "flex", justifyContent: "space-between" }}>
-              <span>Subtotal{descGlobal > 0 ? ` (con ${descGlobal}% de descuento)` : ""}</span>
-              <span>{money(subtotal)}</span>
+            <div style={{ fontSize: 13, color: "#334155", display: "flex", justifyContent: "space-between" }}>
+              <span>Subtotal{descGlobal > 0 ? ` (con ${descGlobal}% de descuento)` : ""}</span><span>{money(subtotal)}</span>
             </div>
           )}
           {conIva && (
-            <div style={{ fontSize: 13, color: "#475569", display: "flex", justifyContent: "space-between", marginTop: 3 }}>
-              <span>IVA {ivaPct}%</span>
-              <span>{money(iva)}</span>
+            <div style={{ fontSize: 13, color: "#334155", display: "flex", justifyContent: "space-between", marginTop: 3 }}>
+              <span>IVA {ivaPct}%</span><span>{money(iva)}</span>
             </div>
           )}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>Total</span>
-            <span style={{ fontSize: 30, fontWeight: 900, color: "#2563eb" }}>{money(total)}</span>
+            <span style={{ fontSize: 15, fontWeight: 800 }}>Total</span>
+            <span style={{ fontSize: 30, fontWeight: 900, color: "#1d4ed8" }}>{money(total)}</span>
           </div>
-          {ahorro > 0.5 && (
-            <div style={{ marginTop: 6, fontSize: 12, color: "#16a34a", fontWeight: 700 }}>🎉 ¡Te ahorras {money(ahorro)}!</div>
-          )}
+          {ahorro > 0.5 && <div style={{ marginTop: 6, fontSize: 12, color: "#15803d", fontWeight: 800 }}>🎉 ¡Te ahorras {money(ahorro)}!</div>}
         </div>
 
-        {notas && <div style={{ marginTop: 12, fontSize: 12, color: "#475569" }}>💬 {notas}</div>}
+        {notas && <div style={{ marginTop: 12, fontSize: 12, color: "#334155" }}>💬 {notas}</div>}
 
-        <div style={{ marginTop: 20, textAlign: "center", fontSize: 13, color: "#64748b" }}>
-          Gracias por confiar en <b>{taller}</b> 💙<br />
-          Cualquier duda, escríbenos por WhatsApp 🙌
+        <div style={{ marginTop: 22, background: "linear-gradient(135deg,#0a1330,#1d4ed8)", borderRadius: 20, padding: "14px 22px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", pageBreakInside: "avoid" }}>
+          <div style={{ fontSize: 13 }}>
+            Gracias por confiar en <b>{taller}</b> 💙<br />Cualquier duda, escríbenos por WhatsApp 🙌
+          </div>
+          <img src={LOGO} alt="" style={{ height: 70, width: "auto", objectFit: "contain" }} />
         </div>
       </div>
     </main>
   );
 }
-
