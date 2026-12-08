@@ -238,12 +238,12 @@ export default function PresupuestoMecanica() {
   const inputCls =
     "w-full rounded-lg border border-[#2c3b5c] bg-[#0a101c] px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30";
   const labelCls = "text-[11px] font-bold uppercase tracking-wide text-sky-300 mb-1 block";
-  const card = "rounded-2xl border border-[#1f2c48] bg-[#0f1626] p-5 shadow-lg shadow-black/40";
+  const card = "min-w-0 rounded-2xl border border-[#1f2c48] bg-[#0f1626] p-4 sm:p-5 shadow-lg shadow-black/40";
 
   const nubeTxt = { ok: "☁️ Sincronizado", guardando: "⏳ Guardando…", error: "⚠️ Sin conexión (guardado local)", local: "💾 Guardado local" }[nube];
 
   return (
-    <main className="min-h-screen bg-[#05070d] text-white p-3 sm:p-6 print:bg-white print:p-0">
+    <main className="min-h-screen overflow-x-hidden bg-[#05070d] text-white p-3 sm:p-6 print:bg-white print:p-0">
       <style>{`
         @media print {
           @page { size: A4; margin: 10mm; }
@@ -339,8 +339,49 @@ export default function PresupuestoMecanica() {
               )}
             </div>
 
-            {/* Tabla */}
-            <div className="mt-5 overflow-x-auto">
+            {/* Servicios (cards en móvil, tabla en PC) */}
+            <div className="mt-5 sm:hidden space-y-3">
+              {items.map((i) => (
+                <div key={i.id} className="rounded-xl border border-[#1f2c48] bg-[#0a101c] p-3 space-y-2.5">
+                  <input className={inputCls} value={i.nombre} onChange={(e) => upd(i.id, { nombre: e.target.value })} placeholder="Servicio o producto (ej: Cambio de aceite)" />
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase text-sky-300 block mb-0.5">Cant</span>
+                      <input type="number" min={1} className={inputCls} value={i.cant} onChange={(e) => upd(i.id, { cant: Number(e.target.value) || 0 })} />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase text-sky-300 block mb-0.5">Precio</span>
+                      <input type="number" min={0} className={inputCls} value={i.precio || ""} placeholder="0" onChange={(e) => upd(i.id, { precio: Number(e.target.value) || 0 })} onBlur={(e) => syncPrecioFijo(i, Number(e.target.value) || 0)} />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase text-sky-300 block mb-0.5">Desc %</span>
+                      <input type="number" min={0} max={100} className={inputCls} value={i.desc || ""} placeholder="0" onChange={(e) => upd(i.id, { desc: Math.min(100, Number(e.target.value) || 0) })} />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-[#1f2c48]">
+                    <span className="text-sm font-extrabold text-white">{money(lineTotal(i))}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => toggleFijo(i)}
+                        disabled={!i.nombre.trim()}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition ${esFijo(i.nombre) ? "bg-sky-500 text-white" : "border border-[#2c3b5c] text-slate-300"} disabled:opacity-30`}
+                      >
+                        <FaThumbtack className="size-3" /> Fijo
+                      </button>
+                      <button
+                        onClick={() => setItems((l) => (l.length > 1 ? l.filter((x) => x.id !== i.id) : [newItem()]))}
+                        className="rounded-md border border-rose-500/30 p-1.5 text-rose-400"
+                        aria-label="Quitar"
+                      >
+                        <FaTrash className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 hidden sm:block overflow-x-auto">
               <table className="w-full min-w-[580px] text-sm">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wide text-sky-300">
@@ -473,7 +514,7 @@ export default function PresupuestoMecanica() {
                 </label>
               </div>
               {fotos.length > 0 && (
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {fotos.map((src, idx) => (
                     <div key={idx} className="group relative aspect-square overflow-hidden rounded-lg border border-[#2c3b5c] bg-[#0a101c]">
                       <img src={src} alt={`Foto ${idx + 1}`} className="h-full w-full object-cover" />
@@ -493,7 +534,7 @@ export default function PresupuestoMecanica() {
 
             <div className="mt-4">
               <label className={labelCls}>Inventario del vehículo</label>
-              <div className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm text-white">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 text-sm text-white">
                 {INVENTARIO.map((n) => (
                   <label key={n} className="flex cursor-pointer items-center gap-2">
                     <input type="checkbox" checked={inv.includes(n)} onChange={() => toggleInv(n)} className="size-4 accent-sky-400" /> {n}
