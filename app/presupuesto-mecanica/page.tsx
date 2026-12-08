@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus, FaThumbtack, FaTimes } from "react-icons/fa";
@@ -36,7 +36,9 @@ export default function PresupuestoMecanica() {
   const [items, setItems] = useState<Item[]>([newItem()]);
   const [auto, setAuto] = useState({ marca: "", modelo: "", patente: "", anio: "", color: "" });
   const [km, setKm] = useState("");
-  const [combustible, setCombustible] = useState(50);
+  const [combustible, setCombustibleRaw] = useState(50);
+  const [combustibleTocado, setCombustibleTocado] = useState(false);
+  const setCombustible = (v: number) => { setCombustibleRaw(v); setCombustibleTocado(true); };
   const [estado, setEstado] = useState("");
   const [inv, setInv] = useState<string[]>([]);
   const [conIva, setConIva] = useState(true);
@@ -62,7 +64,7 @@ export default function PresupuestoMecanica() {
           nextId = Math.max(...d.items.map((i: Item) => i.id)) + 1;
         }
         if (d.auto) setAuto(d.auto);
-        setKm(d.km || ""); setCombustible(d.combustible ?? 50);
+        setKm(d.km || ""); setCombustibleRaw(d.combustible ?? 50); setCombustibleTocado(!!d.combustibleTocado);
         setEstado(d.estado || ""); setInv(d.inv || []);
         setConIva(d.conIva ?? true); setDescGlobal(d.descGlobal ?? 0); setNotas(d.notas || "");
       }
@@ -92,9 +94,9 @@ export default function PresupuestoMecanica() {
     if (!ready) return;
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ numero, cliente, telefono, tipo, falla, items, auto, km, combustible, estado, inv, conIva, descGlobal, notas })
+      JSON.stringify({ numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas })
     );
-  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, estado, inv, conIva, descGlobal, notas]);
+  }, [ready, numero, cliente, telefono, tipo, falla, items, auto, km, combustible, combustibleTocado, estado, inv, conIva, descGlobal, notas]);
 
   const guardarFijos = async (lista: Fijo[]) => {
     setFijos(lista);
@@ -171,7 +173,7 @@ export default function PresupuestoMecanica() {
     setNumero((n) => n + 1);
     setCliente(""); setTelefono(""); setTipo("Mantenimiento"); setFalla("");
     setItems([newItem()]); setAuto({ marca: "", modelo: "", patente: "", anio: "", color: "" });
-    setKm(""); setCombustible(50); setEstado(""); setInv([]); setDescGlobal(0); setNotas("");
+    setKm(""); setCombustibleRaw(50); setCombustibleTocado(false); setEstado(""); setInv([]); setDescGlobal(0); setNotas("");
   };
 
   const inputCls =
@@ -419,74 +421,134 @@ export default function PresupuestoMecanica() {
       </div>
 
       {/* ============ PDF AMIGABLE ============ */}
-      <div className="print-only" style={{ fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", color: "#0f172a" }}>
-        <div style={{ background: "linear-gradient(135deg,#0a1330,#1d4ed8 70%,#38bdf8)", borderRadius: 22, padding: "18px 26px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <div>
-            <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15 }}>¡Tu presupuesto<br />está listo! 🎉</div>
-            <div style={{ fontSize: 13, marginTop: 8, opacity: 0.95 }}>Orden #{numero} · {fecha}</div>
+      <div className="print-only" style={{ fontFamily: "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif", color: "#0f172a", fontSize: 12 }}>
+        {/* Encabezado */}
+        <div style={{ background: "#0b1530", borderRadius: 16, padding: "14px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "4px solid #38bdf8" }}>
+          <div style={{ color: "#fff" }}>
+            <div style={{ fontSize: 11, letterSpacing: 2, color: "#7dd3fc", fontWeight: 700 }}>PRESUPUESTO</div>
+            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 2 }}>{cliente ? `Hola, ${cliente.split(" ")[0]} 👋` : "¡Hola! 👋"}</div>
+            <div style={{ fontSize: 11, color: "#cbd5e1", marginTop: 4 }}>Orden #{numero} · {fecha}</div>
           </div>
-          <img src={LOGO} alt="The Zone Car Detailing" style={{ height: 110, width: "auto", objectFit: "contain" }} />
+          <img src={LOGO} alt="The Zone Car Detailing" style={{ height: 84, width: "auto", objectFit: "contain" }} />
         </div>
 
-        <div style={{ display: "flex", gap: 12, marginTop: 14 }}>
-          <div style={{ flex: 1, background: "#e0f2fe", borderRadius: 16, padding: "12px 16px" }}>
-            <div style={{ fontSize: 11, color: "#0369a1", fontWeight: 800 }}>👤 CLIENTE</div>
-            <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2 }}>{cliente || "—"}</div>
-            {telefono && <div style={{ fontSize: 12, color: "#334155" }}>{telefono}</div>}
+        {/* Cliente y auto */}
+        <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+          <div style={{ flex: 1, border: "1px solid #dbeafe", background: "#f0f9ff", borderRadius: 12, padding: "9px 14px" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700 }}>CLIENTE</div>
+            <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{cliente || "—"}</div>
+            {telefono && <div style={{ fontSize: 11, color: "#475569" }}>{telefono}</div>}
           </div>
-          <div style={{ flex: 1, background: "#e0f2fe", borderRadius: 16, padding: "12px 16px" }}>
-            <div style={{ fontSize: 11, color: "#0369a1", fontWeight: 800 }}>🚗 TU AUTO</div>
-            <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2 }}>{autoTxt || "—"}</div>
-            <div style={{ fontSize: 12, color: "#334155" }}>{[auto.patente, auto.color, km && `${km} km`].filter(Boolean).join(" · ")}</div>
+          <div style={{ flex: 1.3, border: "1px solid #dbeafe", background: "#f0f9ff", borderRadius: 12, padding: "9px 14px" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700 }}>VEHÍCULO</div>
+            <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{autoTxt || "—"}</div>
+            {[auto.patente && `Placas ${auto.patente}`, auto.color].filter(Boolean).length > 0 && (
+              <div style={{ fontSize: 11, color: "#475569" }}>{[auto.patente && `Placas ${auto.patente}`, auto.color].filter(Boolean).join(" · ")}</div>
+            )}
           </div>
         </div>
 
-        {falla && (
-          <div style={{ marginTop: 12, background: "#fef9c3", borderRadius: 16, padding: "10px 16px", fontSize: 13 }}>
-            📝 <b>{tipo}:</b> {falla}
+        {/* Km y combustible (solo si se llenaron) */}
+        {(km.trim() || combustibleTocado) && (
+          <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+            {km.trim() && (
+              <div style={{ flex: 1, border: "1px solid #e2e8f0", borderRadius: 12, padding: "8px 14px" }}>
+                <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700 }}>KILOMETRAJE</div>
+                <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>{km}{/km/i.test(km) ? "" : " km"}</div>
+              </div>
+            )}
+            {combustibleTocado && (
+              <div style={{ flex: 1, border: "1px solid #e2e8f0", borderRadius: 12, padding: "8px 14px" }}>
+                <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700 }}>COMBUSTIBLE · {combustible}%</div>
+                <div style={{ display: "flex", gap: 3, marginTop: 7 }}>
+                  {[0, 1, 2, 3].map((n) => (
+                    <div key={n} style={{ flex: 1, height: 8, borderRadius: 4, background: combustible > n * 25 ? "#22c55e" : "#e2e8f0" }} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        <div style={{ marginTop: 16 }}>
+        {/* Falla */}
+        {falla.trim() && (
+          <div style={{ marginTop: 10, background: "#fefce8", border: "1px solid #fde68a", borderRadius: 12, padding: "9px 14px" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#a16207", fontWeight: 700 }}>{tipo.toUpperCase()}</div>
+            <div style={{ fontSize: 12.5, marginTop: 2, whiteSpace: "pre-wrap" }}>{falla}</div>
+          </div>
+        )}
+
+        {/* Estado general */}
+        {estado.trim() && (
+          <div style={{ marginTop: 10, border: "1px solid #e2e8f0", borderRadius: 12, padding: "9px 14px" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700 }}>ESTADO GENERAL DEL VEHÍCULO</div>
+            <div style={{ fontSize: 12.5, marginTop: 2, whiteSpace: "pre-wrap" }}>{estado}</div>
+          </div>
+        )}
+
+        {/* Servicios */}
+        <div style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700, marginBottom: 6 }}>SERVICIOS</div>
           {validItems.map((i) => (
-            <div key={i.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "11px 16px", marginBottom: 8, borderRadius: 14, background: "#f8fafc", border: "1px solid #cbd5e1", pageBreakInside: "avoid" }}>
+            <div key={i.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 2px", borderBottom: "1px solid #e2e8f0", pageBreakInside: "avoid" }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 800 }}>✅ {i.nombre}</div>
-                <div style={{ fontSize: 11, color: "#475569", marginTop: 2 }}>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{i.nombre}</div>
+                <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 1 }}>
                   {i.cant} × {money(i.precio)}
-                  {i.desc > 0 && <span style={{ color: "#15803d", fontWeight: 800 }}> · {i.desc}% off 🎉</span>}
+                  {i.desc > 0 && <span style={{ color: "#15803d", fontWeight: 700 }}> · {i.desc}% de descuento</span>}
                 </div>
               </div>
-              <div style={{ fontSize: 16, fontWeight: 900 }}>{money(lineTotal(i))}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700 }}>{money(lineTotal(i))}</div>
             </div>
           ))}
         </div>
 
-        <div style={{ marginTop: 14, borderRadius: 20, padding: "16px 22px", background: "#eff6ff", border: "2px solid #93c5fd", pageBreakInside: "avoid" }}>
+        {/* Totales */}
+        <div style={{ marginTop: 12, marginLeft: "auto", width: "58%", border: "1px solid #bfdbfe", background: "#f0f9ff", borderRadius: 14, padding: "10px 16px", pageBreakInside: "avoid" }}>
           {(conIva || descGlobal > 0) && (
-            <div style={{ fontSize: 13, color: "#334155", display: "flex", justifyContent: "space-between" }}>
-              <span>Subtotal{descGlobal > 0 ? ` (con ${descGlobal}% de descuento)` : ""}</span><span>{money(subtotal)}</span>
+            <div style={{ fontSize: 11.5, color: "#475569", display: "flex", justifyContent: "space-between" }}>
+              <span>Subtotal{descGlobal > 0 ? ` (−${descGlobal}%)` : ""}</span><span>{money(subtotal)}</span>
             </div>
           )}
           {conIva && (
-            <div style={{ fontSize: 13, color: "#334155", display: "flex", justifyContent: "space-between", marginTop: 3 }}>
+            <div style={{ fontSize: 11.5, color: "#475569", display: "flex", justifyContent: "space-between", marginTop: 2 }}>
               <span>IVA {ivaPct}%</span><span>{money(iva)}</span>
             </div>
           )}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-            <span style={{ fontSize: 15, fontWeight: 800 }}>Total</span>
-            <span style={{ fontSize: 30, fontWeight: 900, color: "#1d4ed8" }}>{money(total)}</span>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 700 }}>Total</span>
+            <span style={{ fontSize: 24, fontWeight: 800, color: "#1d4ed8" }}>{money(total)}</span>
           </div>
-          {ahorro > 0.5 && <div style={{ marginTop: 6, fontSize: 12, color: "#15803d", fontWeight: 800 }}>🎉 ¡Te ahorras {money(ahorro)}!</div>}
+          {ahorro > 0.5 && <div style={{ marginTop: 3, fontSize: 11, color: "#15803d", fontWeight: 700 }}>Ahorras {money(ahorro)} 🎉</div>}
         </div>
 
-        {notas && <div style={{ marginTop: 12, fontSize: 12, color: "#334155" }}>💬 {notas}</div>}
-
-        <div style={{ marginTop: 22, background: "linear-gradient(135deg,#0a1330,#1d4ed8)", borderRadius: 20, padding: "14px 22px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", pageBreakInside: "avoid" }}>
-          <div style={{ fontSize: 13 }}>
-            Gracias por confiar en <b>{taller}</b> 💙<br />Cualquier duda, escríbenos por WhatsApp 🙌
+        {/* Inventario */}
+        {inv.length > 0 && (
+          <div style={{ marginTop: 14, pageBreakInside: "avoid" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700, marginBottom: 6 }}>INVENTARIO RECIBIDO</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {INVENTARIO.filter((n) => inv.includes(n)).map((n) => (
+                <span key={n} style={{ border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#166534", borderRadius: 999, padding: "3px 10px", fontSize: 11, fontWeight: 600 }}>✓ {n}</span>
+              ))}
+            </div>
           </div>
-          <img src={LOGO} alt="" style={{ height: 70, width: "auto", objectFit: "contain" }} />
+        )}
+
+        {/* Notas */}
+        {notas.trim() && (
+          <div style={{ marginTop: 14, borderLeft: "3px solid #38bdf8", background: "#f8fafc", borderRadius: 8, padding: "8px 14px", pageBreakInside: "avoid" }}>
+            <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700 }}>NOTAS</div>
+            <div style={{ fontSize: 12, marginTop: 2, whiteSpace: "pre-wrap" }}>{notas}</div>
+          </div>
+        )}
+
+        {/* Pie */}
+        <div style={{ marginTop: 18, background: "#0b1530", borderRadius: 14, padding: "10px 18px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", pageBreakInside: "avoid" }}>
+          <div style={{ fontSize: 11.5, lineHeight: 1.5 }}>
+            Gracias por confiar en <b>{taller}</b> 💙<br />
+            <span style={{ color: "#bae6fd" }}>Cualquier duda, escríbenos por WhatsApp.</span>
+          </div>
+          <img src={LOGO} alt="" style={{ height: 48, width: "auto", objectFit: "contain" }} />
         </div>
       </div>
     </main>
