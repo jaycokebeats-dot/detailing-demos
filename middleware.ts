@@ -331,6 +331,12 @@ export function middleware(request: NextRequest) {
       return withNoIndex(res);
     }
 
+    if (pathname === "/presupuesto-mecanica") {
+      const res = NextResponse.next();
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return withNoIndex(res);
+    }
+
     if (pathname === "/checkin") {
       const url = new URL("/checkin", request.url);
       url.searchParams.set("slug", theZoneSlug);
