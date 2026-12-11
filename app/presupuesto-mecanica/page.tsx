@@ -355,13 +355,20 @@ export default function PresupuestoMecanica() {
   const nubeTxt = { ok: "☁️ Sincronizado", guardando: "⏳ Guardando…", error: "⚠️ Sin conexión (guardado local)", local: "💾 Guardado local" }[nube];
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#05070d] text-white p-3 sm:p-6 print:bg-white print:p-0">
+    <main className="min-h-screen overflow-x-hidden bg-[#05070d] text-white p-3 sm:p-6 print:min-h-0 print:overflow-visible print:bg-white print:p-0 print:m-0">
       <style>{`
         @media print {
-          @page { size: A4; margin: 10mm; }
+          @page { size: auto; margin: 10mm; }
+          html, body, main {
+            background: #fff !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+          }
           .screen-only { display: none !important; }
-          .print-only { display: block !important; }
-          html, body { background: #fff !important; }
+          .print-only { display: block !important; page-break-after: avoid !important; break-after: avoid-page !important; }
           * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
         .print-only { display: none; }

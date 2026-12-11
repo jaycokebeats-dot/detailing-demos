@@ -95,12 +95,13 @@ export async function buildPresupuestoMecanicaPdf(
   p: PdfMecanicaPayload
 ): Promise<{ blob: Blob; file: File; filename: string }> {
   const { jsPDF: JsPDF } = await import("jspdf");
-  const doc: jsPDF = new JsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+  // Formato Carta (Letter: 215.9 x 279.4 mm) para que en México / iOS AirPrint jamás reescale ni genere 2da hoja en blanco
+  const doc: jsPDF = new JsPDF({ orientation: "portrait", unit: "mm", format: "letter", compress: true });
 
-  const pageW = 210;
-  const pageH = 297;
-  const margin = 12;
-  const contentW = pageW - margin * 2; // 186mm
+  const pageW = 215.9;
+  const pageH = 279.4;
+  const margin = 11;
+  const contentW = pageW - margin * 2;
   let y = margin;
 
   const ensureSpace = (neededMm: number) => {
