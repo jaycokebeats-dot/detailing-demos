@@ -1,4 +1,4 @@
-const CACHE_NAME = "mecanica-thezone-v1";
+const CACHE_NAME = "mecanica-thezone-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

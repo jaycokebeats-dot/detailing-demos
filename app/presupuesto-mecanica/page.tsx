@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus, FaThumbtack, FaTimes, FaCamera } from "react-icons/fa";
+import { FaWhatsapp, FaFilePdf, FaTrash, FaPlus, FaThumbtack, FaTimes, FaCamera, FaShareAlt, FaDownload, FaPrint } from "react-icons/fa";
 import { supabase } from "@/lib/supabase";
+import { buildPresupuestoMecanicaPdf, loadLogoAsPngDataUrl } from "./pdf-generator";
 
 type Item = { id: number; nombre: string; cant: number; precio: number; desc: number };
 type Fijo = { nombre: string; precio: number };
@@ -47,6 +48,11 @@ export default function PresupuestoMecanica() {
   const [notas, setNotas] = useState("");
   const [fijos, setFijos] = useState<Fijo[]>([]);
   const [nube, setNube] = useState<"ok" | "guardando" | "error" | "local">("local");
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfReady, setPdfReady] = useState<{ file: File; blobUrl: string; filename: string } | null>(null);
+  const [isIosStandalone, setIsIosStandalone] = useState(false);
+  const logoCacheRef = useRef<string | null>(null);
   const taller = "The Zone Car Detailing";
   const fijosLoaded = useRef(false);
 
@@ -235,6 +241,112 @@ export default function PresupuestoMecanica() {
     setKm(""); setCombustible(50); setCombustibleTocado(false); setEstado(""); setFotos([]); setInv([]); setDescGlobal(0); setNotas("");
   };
 
+  // Pre-carga logo en base64 y detecta si corre como PWA instalada en iPhone/iPad (donde Apple bloquea window.print)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const ua = window.navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
+    const isStandalone =
+      (window.navigator as any).standalone === true ||
+      window.matchMedia?.("(display-mode: standalone)")?.matches === true;
+    setIsIosStandalone(Boolean(isIOS && isStandalone));
+
+    loadLogoAsPngDataUrl(LOGO).then((dataUrl) => {
+      if (dataUrl) logoCacheRef.current = dataUrl;
+    });
+  }, []);
+
+  const cerrarModalPdf = () => {
+    setPdfOpen(false);
+    if (pdfReady?.blobUrl) {
+      URL.revokeObjectURL(pdfReady.blobUrl);
+    }
+    setPdfReady(null);
+  };
+
+  // Abre vista previa instantánea y genera el archivo PDF real (100% compatible con PWA en iPhone)
+  const abrirVistaPdf = async () => {
+    archivar();
+    setPdfOpen(true);
+    setPdfGenerating(true);
+    if (pdfReady?.blobUrl) {
+      URL.revokeObjectURL(pdfReady.blobUrl);
+      setPdfReady(null);
+    }
+    try {
+      const logoDataUrl = logoCacheRef.current || (await loadLogoAsPngDataUrl(LOGO));
+      if (logoDataUrl) logoCacheRef.current = logoDataUrl;
+
+      const { blob, file, filename } = await buildPresupuestoMecanicaPdf({
+        numero,
+        fecha,
+        taller,
+        cliente,
+        telefono,
+        tipo,
+        falla,
+        autoTxt,
+        patente: auto.patente,
+        color: auto.color,
+        km,
+        combustible: combustibleTocado ? combustible : null,
+        estado,
+        items,
+        subtotal,
+        ahorro,
+        conIva,
+        ivaPct,
+        iva,
+        descGlobal,
+        total,
+        fotos,
+        inv: INVENTARIO.filter((n) => inv.includes(n)),
+        notas,
+        logoDataUrl,
+      });
+      const blobUrl = URL.createObjectURL(blob);
+      setPdfReady({ file, blobUrl, filename });
+    } catch (err) {
+      console.error("Error al generar PDF:", err);
+    } finally {
+      setPdfGenerating(false);
+    }
+  };
+
+  // Comparte / Guarda en Archivos / Imprime con el menú nativo de iOS (navigator.share sin await previo)
+  const compartirOGuardarPdf = async () => {
+    if (!pdfReady) return;
+    const nav = typeof navigator !== "undefined" ? (navigator as any) : null;
+    if (nav?.share && nav?.canShare && nav.canShare({ files: [pdfReady.file] })) {
+      try {
+        await nav.share({
+          files: [pdfReady.file],
+          title: `Orden #${numero} — ${taller}`,
+        });
+        return;
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    // Fallback PC / Android / navegadores sin Web Share de archivos
+    const a = document.createElement("a");
+    a.href = pdfReady.blobUrl;
+    a.download = pdfReady.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const descargarPdfDirecto = () => {
+    if (!pdfReady) return;
+    const a = document.createElement("a");
+    a.href = pdfReady.blobUrl;
+    a.download = pdfReady.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
   const inputCls =
     "w-full rounded-lg border border-[#2c3b5c] bg-[#0a101c] px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30";
   const labelCls = "text-[11px] font-bold uppercase tracking-wide text-sky-300 mb-1 block";
@@ -270,7 +382,7 @@ export default function PresupuestoMecanica() {
           </div>
           <div className="flex gap-2">
             <button onClick={nuevo} className="rounded-full border border-[#2c3b5c] px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">Nuevo</button>
-            <button onClick={() => { archivar(); window.print(); }} className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600">
+            <button onClick={abrirVistaPdf} className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600 active:scale-95 transition">
               <FaFilePdf /> PDF
             </button>
             <button onClick={enviarWhatsapp} className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600">
@@ -379,6 +491,9 @@ export default function PresupuestoMecanica() {
                   </div>
                 </div>
               ))}
+              <button onClick={() => setItems((l) => [...l, newItem()])} className="w-full rounded-xl border border-dashed border-sky-400/40 bg-sky-500/10 py-2.5 inline-flex items-center justify-center gap-2 text-xs font-bold text-sky-300 active:bg-sky-500/20">
+                <FaPlus className="size-3" /> Agregar nuevo producto o servicio
+              </button>
             </div>
 
             <div className="mt-5 hidden sm:block overflow-x-auto">
@@ -543,12 +658,237 @@ export default function PresupuestoMecanica() {
               </div>
             </div>
 
-            <button onClick={() => { archivar(); window.print(); }} className="mt-6 w-full rounded-full border border-sky-400/40 bg-blue-900 py-3 text-sm font-extrabold text-white hover:bg-blue-800">
-              Imprimir / Guardar PDF
+            <button onClick={abrirVistaPdf} className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full border border-sky-400/40 bg-blue-900 py-3 text-sm font-extrabold text-white hover:bg-blue-800 active:scale-[0.99] transition">
+              <FaFilePdf /> Ver / Guardar PDF
             </button>
           </section>
         </div>
       </div>
+
+      {/* ============ MODAL VISTA PREVIA + GUARDAR/COMPARTIR PDF (100% COMPATIBLE CON APP iPHONE) ============ */}
+      {pdfOpen && (
+        <div className="screen-only fixed inset-0 z-50 flex flex-col bg-black/85 backdrop-blur-sm">
+          {/* Barra superior fija con safe-area para iPhone */}
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2c48] bg-[#0b1220] px-4 py-3 shadow-lg"
+            style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                onClick={cerrarModalPdf}
+                className="inline-flex items-center justify-center rounded-full border border-[#2c3b5c] bg-[#131d33] p-2 text-slate-200 hover:bg-white/10"
+                aria-label="Cerrar vista previa"
+              >
+                <FaTimes className="size-4" />
+              </button>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-extrabold text-white">Vista Previa · Orden #{numero}</div>
+                <div className="truncate text-[11px] text-sky-300">
+                  {pdfGenerating ? "Preparando archivo PDF…" : "Listo para guardar, enviar o imprimir"}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!isIosStandalone && (
+                <button
+                  onClick={() => window.print()}
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#2c3b5c] bg-[#131d33] px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"
+                >
+                  <FaPrint className="size-3.5" /> Imprimir
+                </button>
+              )}
+              {pdfReady && !isIosStandalone && (
+                <button
+                  onClick={descargarPdfDirecto}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-[#13203d] px-3.5 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/20"
+                >
+                  <FaDownload className="size-3.5" /> Descargar
+                </button>
+              )}
+              <button
+                onClick={compartirOGuardarPdf}
+                disabled={pdfGenerating || !pdfReady}
+                className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-rose-500/30 hover:bg-rose-600 disabled:opacity-50 active:scale-95 transition"
+              >
+                <FaShareAlt className="size-3.5" />
+                {pdfGenerating ? "Generando…" : "Guardar / Enviar PDF"}
+              </button>
+            </div>
+          </div>
+
+          {/* Hoja A4 desplazable */}
+          <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+            <div
+              className="mx-auto max-w-[760px] rounded-2xl bg-white p-4 sm:p-7 shadow-2xl"
+              style={{ fontFamily: "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif", color: "#0f172a", fontSize: 12 }}
+            >
+              {/* Encabezado */}
+              <div style={{ background: "#0b1530", borderRadius: 16, padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottom: "4px solid #38bdf8" }}>
+                <div style={{ color: "#fff", minWidth: 0 }}>
+                  <div style={{ fontSize: 10.5, letterSpacing: 2, color: "#7dd3fc", fontWeight: 700 }}>PRESUPUESTO</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, marginTop: 2 }}>{cliente ? `Hola, ${cliente.split(" ")[0]} 👋` : "¡Hola! 👋"}</div>
+                  <div style={{ fontSize: 11, color: "#cbd5e1", marginTop: 4 }}>Orden #{numero} · {fecha}</div>
+                </div>
+                <img src={LOGO} alt="The Zone Car Detailing" style={{ height: 68, width: "auto", objectFit: "contain", flexShrink: 0 }} />
+              </div>
+
+              {/* Cliente y auto */}
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.3fr]">
+                <div style={{ border: "1px solid #dbeafe", background: "#f0f9ff", borderRadius: 12, padding: "9px 14px" }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700 }}>CLIENTE</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{cliente || "—"}</div>
+                  {telefono && <div style={{ fontSize: 11, color: "#475569" }}>{telefono}</div>}
+                </div>
+                <div style={{ border: "1px solid #dbeafe", background: "#f0f9ff", borderRadius: 12, padding: "9px 14px" }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700 }}>VEHÍCULO</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{autoTxt || "—"}</div>
+                  {[auto.patente && `Placas ${auto.patente}`, auto.color].filter(Boolean).length > 0 && (
+                    <div style={{ fontSize: 11, color: "#475569" }}>{[auto.patente && `Placas ${auto.patente}`, auto.color].filter(Boolean).join(" · ")}</div>
+                  )}
+                </div>
+              </div>
+
+              {/* Km y combustible */}
+              {(km.trim() || combustibleTocado) && (
+                <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                  {km.trim() && (
+                    <div style={{ flex: 1, border: "1px solid #e2e8f0", borderRadius: 12, padding: "8px 14px" }}>
+                      <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700 }}>KILOMETRAJE</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>{km}{/km/i.test(km) ? "" : " km"}</div>
+                    </div>
+                  )}
+                  {combustibleTocado && (
+                    <div style={{ flex: 1, border: "1px solid #e2e8f0", borderRadius: 12, padding: "8px 14px" }}>
+                      <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700 }}>COMBUSTIBLE · {combustible}%</div>
+                      <div style={{ display: "flex", gap: 3, marginTop: 7 }}>
+                        {[0, 1, 2, 3].map((n) => (
+                          <div key={n} style={{ flex: 1, height: 8, borderRadius: 4, background: combustible > n * 25 ? "#22c55e" : "#e2e8f0" }} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Falla */}
+              {falla.trim() && (
+                <div style={{ marginTop: 10, background: "#fefce8", border: "1px solid #fde68a", borderRadius: 12, padding: "9px 14px" }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#a16207", fontWeight: 700 }}>{tipo.toUpperCase()}</div>
+                  <div style={{ fontSize: 12.5, marginTop: 2, whiteSpace: "pre-wrap" }}>{falla}</div>
+                </div>
+              )}
+
+              {/* Estado general */}
+              {estado.trim() && (
+                <div style={{ marginTop: 10, border: "1px solid #e2e8f0", borderRadius: 12, padding: "9px 14px" }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700 }}>ESTADO GENERAL DEL VEHÍCULO</div>
+                  <div style={{ fontSize: 12.5, marginTop: 2, whiteSpace: "pre-wrap" }}>{estado}</div>
+                </div>
+              )}
+
+              {/* Servicios */}
+              <div style={{ marginTop: 14 }}>
+                <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700, marginBottom: 6 }}>SERVICIOS</div>
+                {validItems.length === 0 ? (
+                  <div style={{ fontSize: 12, color: "#64748b", padding: "6px 2px" }}>Sin servicios cargados aún.</div>
+                ) : (
+                  validItems.map((i) => (
+                    <div key={i.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 2px", borderBottom: "1px solid #e2e8f0" }}>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 600 }}>{i.nombre}</div>
+                        <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 1 }}>
+                          {i.cant} × {money(i.precio)}
+                          {i.desc > 0 && <span style={{ color: "#15803d", fontWeight: 700 }}> · {i.desc}% de descuento</span>}
+                        </div>
+                      </div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap" }}>{money(lineTotal(i))}</div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Totales */}
+              <div className="mt-3 ml-auto w-full sm:w-[60%]" style={{ border: "1px solid #bfdbfe", background: "#f0f9ff", borderRadius: 14, padding: "10px 16px" }}>
+                {(conIva || descGlobal > 0) && (
+                  <div style={{ fontSize: 11.5, color: "#475569", display: "flex", justifyContent: "space-between" }}>
+                    <span>Subtotal{descGlobal > 0 ? ` (−${descGlobal}%)` : ""}</span><span>{money(subtotal)}</span>
+                  </div>
+                )}
+                {conIva && (
+                  <div style={{ fontSize: 11.5, color: "#475569", display: "flex", justifyContent: "space-between", marginTop: 2 }}>
+                    <span>IVA {ivaPct}%</span><span>{money(iva)}</span>
+                  </div>
+                )}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700 }}>Total</span>
+                  <span style={{ fontSize: 22, fontWeight: 800, color: "#1d4ed8" }}>{money(total)}</span>
+                </div>
+                {ahorro > 0.5 && <div style={{ marginTop: 3, fontSize: 11, color: "#15803d", fontWeight: 700 }}>Ahorras {money(ahorro)} 🎉</div>}
+              </div>
+
+              {/* Fotos */}
+              {fotos.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700, marginBottom: 6 }}>FOTOS DEL VEHÍCULO</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+                    {fotos.map((src, idx) => (
+                      <img key={idx} src={src} alt={`Foto ${idx + 1}`} style={{ width: "100%", height: 96, objectFit: "cover", borderRadius: 10, border: "1px solid #cbd5e1" }} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Inventario */}
+              {inv.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#64748b", fontWeight: 700, marginBottom: 6 }}>INVENTARIO RECIBIDO</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {INVENTARIO.filter((n) => inv.includes(n)).map((n) => (
+                      <span key={n} style={{ border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#166534", borderRadius: 999, padding: "3px 10px", fontSize: 11, fontWeight: 600 }}>✓ {n}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Notas */}
+              {notas.trim() && (
+                <div style={{ marginTop: 14, borderLeft: "3px solid #38bdf8", background: "#f8fafc", borderRadius: 8, padding: "8px 14px" }}>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.5, color: "#0369a1", fontWeight: 700 }}>NOTAS</div>
+                  <div style={{ fontSize: 12, marginTop: 2, whiteSpace: "pre-wrap" }}>{notas}</div>
+                </div>
+              )}
+
+              {/* Pie */}
+              <div style={{ marginTop: 18, background: "#0b1530", borderRadius: 14, padding: "10px 16px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <div style={{ fontSize: 11.5, lineHeight: 1.5 }}>
+                  Gracias por confiar en <b>{taller}</b> 💙<br />
+                  <span style={{ color: "#bae6fd" }}>Cualquier duda, escríbenos por WhatsApp.</span>
+                </div>
+                <img src={LOGO} alt="" style={{ height: 42, width: "auto", objectFit: "contain", flexShrink: 0 }} />
+              </div>
+            </div>
+          </div>
+
+          {/* Barra inferior fija para pulgar en móvil / iPhone PWA */}
+          <div
+            className="border-t border-[#1f2c48] bg-[#0b1220] px-4 py-3 sm:hidden"
+            style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          >
+            <button
+              onClick={compartirOGuardarPdf}
+              disabled={pdfGenerating || !pdfReady}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-rose-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-rose-500/30 active:scale-[0.99] disabled:opacity-50"
+            >
+              <FaShareAlt className="size-4" />
+              {pdfGenerating ? "Preparando PDF…" : "Compartir / Guardar o Imprimir PDF"}
+            </button>
+            <p className="mt-1.5 text-center text-[11px] text-slate-400">
+              Desde ahí podés mandarlo directo por WhatsApp, Guardar en Archivos o Imprimir.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* ============ PDF AMIGABLE ============ */}
       <div className="print-only" style={{ fontFamily: "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif", color: "#0f172a", fontSize: 12 }}>
