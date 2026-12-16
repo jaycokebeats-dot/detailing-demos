@@ -79,14 +79,18 @@ export default function DiLorenzoVentaAutomotor({
     return () => clearInterval(timer);
   }, [view]);
 
-  // Auto-play del carrusel principal Usados
+  // Auto-play del carrusel principal Usados (si es video, avanza al terminar; si es foto, cada 5s)
   useEffect(() => {
     if (view !== "usados" || usadosSlides.length <= 1) return;
-    const timer = setInterval(() => {
+    const current = usadosSlides[usadosHeroIndex % usadosSlides.length];
+    const isVideo =
+      current?.type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(current?.image || "");
+    if (isVideo) return;
+    const timer = setTimeout(() => {
       setUsadosHeroIndex((prev) => (prev + 1) % usadosSlides.length);
     }, 5000);
-    return () => clearInterval(timer);
-  }, [view, usadosSlides.length]);
+    return () => clearTimeout(timer);
+  }, [view, usadosSlides, usadosHeroIndex]);
 
   // Resetear índice de foto al abrir un auto
   const handleOpenCar = (car: VehiculoZeroKm) => {
@@ -233,11 +237,26 @@ export default function DiLorenzoVentaAutomotor({
           </div>
 
           <div className="relative h-[460px] sm:h-[520px] md:h-[580px] w-full overflow-hidden bg-[#0a0a0a]">
-            <img
-              src={activeUsadoSlide.image || GENERIC_CAR_PLACEHOLDER}
-              alt={activeUsadoSlide.titulo}
-              className="w-full h-full object-cover transition-all duration-700"
-            />
+            {activeUsadoSlide.type === "video" ||
+            /\.(mp4|webm|mov)(\?|$)/i.test(activeUsadoSlide.image || "") ? (
+              <video
+                key={activeUsadoSlide.image}
+                src={activeUsadoSlide.image}
+                autoPlay
+                muted
+                playsInline
+                onEnded={() =>
+                  setUsadosHeroIndex((prev) => (prev + 1) % Math.max(usadosSlides.length, 1))
+                }
+                className="w-full h-full object-cover transition-all duration-700"
+              />
+            ) : (
+              <img
+                src={activeUsadoSlide.image || GENERIC_CAR_PLACEHOLDER}
+                alt={activeUsadoSlide.titulo}
+                className="w-full h-full object-cover transition-all duration-700"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
             <div className="absolute bottom-6 left-6 right-16 z-10 space-y-1">

@@ -22,6 +22,7 @@ export interface UsadoCarouselSlide {
   titulo: string;
   subtitulo: string;
   image: string;
+  type?: "image" | "video";
 }
 
 export const USADOS_STORAGE_KEY = "di_lorenzo_usados_v1";
@@ -46,13 +47,15 @@ export const DEFAULT_USADOS_SLIDES: UsadoCarouselSlide[] = [
     id: "slide-1",
     titulo: "Usados Seleccionados",
     subtitulo: "Unidades peritadas mecánicamente y listas para transferir",
-    image: GENERIC_CAR_PLACEHOLDER,
+    image: "/di-lorenzo/usados/carrusel1.mp4",
+    type: "video",
   },
   {
     id: "slide-2",
     titulo: "Garantía y Confianza",
     subtitulo: "Financiación a medida y toma de tu usado en parte de pago",
-    image: GENERIC_CAR_PLACEHOLDER,
+    image: "/di-lorenzo/usados/carrusel2.jpeg",
+    type: "image",
   },
 ];
 
