@@ -223,8 +223,8 @@ const SERVICE_SLUG_MAP: Record<string, number> = {
 };
 
 export default function LandingDiLorenzo({ biz }: { biz: Business }) {
-  // Vista actual: "hub" (Di Lo Center principal), "detailing", "venta-automotor" o "vw-0km"
-  const [currentView, setCurrentView] = useState<"hub" | "detailing" | "venta-automotor" | "vw-0km">("hub");
+  // Vista actual: "hub" (Di Lo Center principal), "detailing", "venta-automotor", "vw-0km" o "usados"
+  const [currentView, setCurrentView] = useState<"hub" | "detailing" | "venta-automotor" | "vw-0km" | "usados">("hub");
   const [scrolled, setScrolled] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeReviewSlide, setActiveReviewSlide] = useState(0);
@@ -1041,7 +1041,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
       {/* ============================================================== */}
       {/* VISTA 2: DI LORENZO DETAILING (Sub-web / Pestaña de Detailing)  */}
       {/* ============================================================== */}
-      {(currentView === "venta-automotor" || currentView === "vw-0km") && (
+      {(currentView === "venta-automotor" || currentView === "vw-0km" || currentView === "usados") && (
         <DiLorenzoVentaAutomotor
           view={currentView}
           whatsapp={biz.whatsapp ?? ""}
@@ -1051,6 +1051,10 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
           }}
           onSelectVw0km={() => {
             setCurrentView("vw-0km");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onSelectUsados={() => {
+            setCurrentView("usados");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           onBackToVenta={() => {
