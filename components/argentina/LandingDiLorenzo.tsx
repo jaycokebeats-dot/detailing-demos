@@ -714,14 +714,14 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                   </div>
                 </button>
 
-                {/* 2. Venta Automotor (ACTIVO) */}
+                {/* 2. Venta Automotor (ACTIVO - mismo formato que Di Lorenzo Detailing) */}
                 <button
                   type="button"
                   onClick={() => {
                     setCurrentView("venta-automotor");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="group relative h-[380px] xs:h-[410px] sm:h-[440px] rounded-[28px] overflow-hidden border border-white/15 hover:border-white/40 flex flex-col justify-end p-6 text-left transition-all duration-300 cursor-pointer"
+                  className="group relative h-[380px] xs:h-[410px] sm:h-[440px] rounded-[28px] overflow-hidden border border-amber-400/50 hover:border-amber-400 transition-all duration-500 shadow-2xl shadow-amber-500/10 flex flex-col justify-end p-6 sm:p-7 text-center cursor-pointer active:scale-[0.98]"
                 >
                   <img
                     src="/ec-detail/foto-1.jpg"
@@ -731,16 +731,16 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 via-55% to-transparent pointer-events-none" />
 
-                  <div className="relative z-10 space-y-2">
-                    <h2 className="font-bold text-2xl text-white leading-tight">
+                  <div className="relative z-10 space-y-2 text-center w-full flex flex-col items-center">
+                    <h2 className="font-extrabold text-2xl text-white group-hover:text-amber-300 transition-colors leading-tight drop-shadow-md text-center">
                       Venta Automotor
                     </h2>
-                    <p className="text-xs text-slate-300 leading-relaxed font-light">
+                    <p className="text-xs text-slate-200 leading-relaxed font-light text-center max-w-xs mx-auto">
                       Volkswagen 0 km oficiales y vehículos seminuevos seleccionados.
                     </p>
-                    <div className="pt-2">
-                      <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-black bg-white group-hover:bg-slate-200 transition-colors">
-                        Entrar a Venta Automotor
+                    <div className="pt-2 flex justify-center w-full">
+                      <span className="btn-gold inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg group-hover:shadow-amber-400/25 transition-all text-center">
+                        <span>Entrar a Venta</span>
                         <HiOutlineArrowRight className="size-3.5" />
                       </span>
                     </div>
@@ -1055,7 +1055,7 @@ export default function LandingDiLorenzo({ biz }: { biz: Business }) {
           }}
           onSelectUsados={() => {
             setCurrentView("usados");
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: "auto" });
           }}
           onBackToVenta={() => {
             setCurrentView("venta-automotor");

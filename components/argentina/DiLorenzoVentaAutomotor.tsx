@@ -81,6 +81,11 @@ export default function DiLorenzoVentaAutomotor({
 
   // Auto-play del carrusel principal Usados (si es video, avanza al terminar; si es foto, cada 5s)
   useEffect(() => {
+    if (view !== "usados") return;
+    window.scrollTo(0, 0);
+  }, [view]);
+
+  useEffect(() => {
     if (view !== "usados" || usadosSlides.length <= 1) return;
     const current = usadosSlides[usadosHeroIndex % usadosSlides.length];
     const isVideo =
@@ -237,27 +242,49 @@ export default function DiLorenzoVentaAutomotor({
           </div>
 
           <div className="relative h-[460px] sm:h-[520px] md:h-[580px] w-full overflow-hidden bg-[#0a0a0a]">
-            {activeUsadoSlide.type === "video" ||
-            /\.(mp4|webm|mov)(\?|$)/i.test(activeUsadoSlide.image || "") ? (
-              <video
-                key={activeUsadoSlide.image}
-                src={activeUsadoSlide.image}
-                autoPlay
-                muted
-                playsInline
-                onEnded={() =>
-                  setUsadosHeroIndex((prev) => (prev + 1) % Math.max(usadosSlides.length, 1))
-                }
-                className="w-full h-full object-cover transition-all duration-700"
-              />
-            ) : (
-              <img
-                src={activeUsadoSlide.image || GENERIC_CAR_PLACEHOLDER}
-                alt={activeUsadoSlide.titulo}
-                className="w-full h-full object-cover transition-all duration-700"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+            {usadosSlides.map((slide, idx) => {
+              const isActive = idx === usadosHeroIndex % Math.max(usadosSlides.length, 1);
+              const isVideo =
+                slide.type === "video" ||
+                /\.(mp4|webm|mov)(\?|$)/i.test(slide.image || "");
+
+              return isVideo ? (
+                <video
+                  key={slide.id}
+                  src={slide.image}
+                  preload="auto"
+                  autoPlay
+                  muted
+                  playsInline
+                  ref={(el) => {
+                    if (el && isActive) {
+                      el.currentTime = 0;
+                      void el.play().catch(() => {});
+                    } else if (el && !isActive) {
+                      el.pause();
+                    }
+                  }}
+                  onEnded={() => {
+                    if (isActive) {
+                      setUsadosHeroIndex((prev) => (prev + 1) % Math.max(usadosSlides.length, 1));
+                    }
+                  }}
+                  className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 ${
+                    isActive ? "opacity-100 z-[1]" : "opacity-0 z-0 pointer-events-none"
+                  }`}
+                />
+              ) : (
+                <img
+                  key={slide.id}
+                  src={slide.image || GENERIC_CAR_PLACEHOLDER}
+                  alt={slide.titulo}
+                  className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                    isActive ? "opacity-100 z-[1]" : "opacity-0 z-0 pointer-events-none"
+                  }`}
+                />
+              );
+            })}
+            <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 
             <div className="absolute bottom-6 left-6 right-16 z-10 space-y-1">
               <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
