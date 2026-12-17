@@ -185,10 +185,18 @@ export async function fetchUsadosFromSupabase(): Promise<{
     const vehiculos = Array.isArray(payload.vehiculos)
       ? payload.vehiculos
       : DEFAULT_USADOS_VEHICULOS;
-    const slides =
+    let slides =
       Array.isArray(payload.slides) && payload.slides.length > 0
         ? payload.slides
         : DEFAULT_USADOS_SLIDES;
+
+    if (
+      slides.every(
+        (s: UsadoCarouselSlide) => !s.image || s.image === GENERIC_CAR_PLACEHOLDER
+      )
+    ) {
+      slides = DEFAULT_USADOS_SLIDES;
+    }
 
     if (typeof window !== "undefined") {
       window.localStorage.setItem(USADOS_STORAGE_KEY, JSON.stringify(vehiculos));
