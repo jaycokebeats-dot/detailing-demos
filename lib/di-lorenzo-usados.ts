@@ -139,7 +139,21 @@ export function loadUsadosSlides(): UsadoCarouselSlide[] {
     const raw = window.localStorage.getItem(USADOS_SLIDES_STORAGE_KEY);
     if (!raw) return DEFAULT_USADOS_SLIDES;
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      // Si todavía tiene los placeholders genéricos anteriores, actualizar automáticamente a carrusel1.mp4 y carrusel2.jpeg
+      const hasOnlyPlaceholders = parsed.every(
+        (s: UsadoCarouselSlide) =>
+          !s.image || s.image === GENERIC_CAR_PLACEHOLDER
+      );
+      if (hasOnlyPlaceholders) {
+        window.localStorage.setItem(
+          USADOS_SLIDES_STORAGE_KEY,
+          JSON.stringify(DEFAULT_USADOS_SLIDES)
+        );
+        return DEFAULT_USADOS_SLIDES;
+      }
+      return parsed;
+    }
     return DEFAULT_USADOS_SLIDES;
   } catch {
     return DEFAULT_USADOS_SLIDES;
