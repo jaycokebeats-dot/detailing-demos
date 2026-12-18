@@ -240,12 +240,12 @@ export default function LandingArgentinaPro({ biz }: { biz: Business }) {
           preload="metadata"
           disablePictureInPicture
           controls={false}
-          className="absolute inset-0 w-full h-full object-cover opacity-70 brightness-125 contrast-105 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-80 brightness-[1.32] contrast-105 pointer-events-none"
           src={biz.video_hero ?? "/videos/hero-wrapping.mp4"}
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-b from-[#07080d]/75 via-[#07080d]/45 to-[#07080d] pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-b from-[#07080d]/60 via-[#07080d]/30 to-[#07080d] pointer-events-none"
         />
         <div
           aria-hidden
