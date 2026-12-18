@@ -16,6 +16,7 @@ import LandingPanamaWrapping from "./panama/LandingPanamaWrapping";
 import LandingColombia from "./colombia/LandingColombia";
 import LandingCaribeGang from "./mexico/LandingCaribeGang";
 import LandingArgentina from "./argentina/LandingArgentina";
+import LandingArgentinaPro from "./argentina/LandingArgentinaPro";
 import LandingArgentinaWrapping from "./argentina/LandingArgentinaWrapping";
 import LandingJds from "./argentina/LandingJds";
 import LandingDiLorenzo from "./argentina/LandingDiLorenzo";
@@ -50,6 +51,10 @@ export default function Landing({ biz }: { biz: Business }) {
       return <LandingMexicoWrapping biz={biz} />;
     }
     return <LandingMexico biz={biz} />;
+  }
+
+  if (biz.template === "argentina_pro") {
+    return <LandingArgentinaPro biz={biz} />;
   }
 
   if (

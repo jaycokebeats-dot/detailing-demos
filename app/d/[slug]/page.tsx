@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isMexico = biz.pais === "MX" || biz.template === "mexico";
   const isPanama = biz.pais === "PA" || biz.template === "panama";
   const isColombia = biz.pais === "CO" || biz.template === "colombia";
+  const isArgentinaPro = biz.template === "argentina_pro";
   const isPlatinum = slug === "platinum-detallado-automotriz-a-domicilio" || biz.slug === "platinum-detallado-automotriz-a-domicilio";
   const isShalom = slug === "shalom-estetica-automotriz" || slug === "shalom" || biz.slug === "shalom-estetica-automotriz";
   const isTheZone = slug === "the-zone-car-autospa-detailing" || slug === "thezone" || slug === "the-zone" || biz.slug === "the-zone-car-autospa-detailing";
@@ -72,6 +73,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } else if (isColombia) {
     titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — PPF, Wrapping, Cerámico y Detailing en ${biz.ciudad}`;
     descripcion = `Estética automotriz en ${biz.ciudad}, Colombia: protección PPF, cambio de color (wrapping), recubrimiento cerámico 9H, polarizado nanocerámico y detailing profesional. Cotiza por WhatsApp.`;
+  } else if (isArgentinaPro) {
+    titulo = `${biz.nombre.replace(/[^\p{L}\p{N}\s.,&|/'-]/gu, "").replace(/\s+/g, " ").trim()} — PPF, Wrapping, Cerámico y Detailing en ${biz.ciudad}`;
+    descripcion = `Estética vehicular de alta gama en ${biz.ciudad}, Argentina: protección PPF, ploteo y cambio de color (wrapping), tratamiento cerámico 9H, polarizado nanocerámico y detailing profesional. Pedí tu presupuesto por WhatsApp.`;
   } else if (isMexico) {
     descripcion = `Detailing profesional en ${biz.ciudad}: corrección de pintura, recubrimiento cerámico y estética interior. Cotiza por WhatsApp.`;
     if (biz.nicho === "wrapping") {
