@@ -12,6 +12,7 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaClock,
+  FaEdit,
   FaEye,
   FaEyeSlash,
   FaFileInvoiceDollar,
@@ -142,9 +143,19 @@ export default function TallerModule({
 
   // Modales
   const [modalNuevoTrabajo, setModalNuevoTrabajo] = useState(false);
+  const [editingTrabajoId, setEditingTrabajoId] = useState<string | null>(null);
   const [modalNuevoGasto, setModalNuevoGasto] = useState(false);
+  const [editingGastoId, setEditingGastoId] = useState<string | null>(null);
+  const [modalEditarPres, setModalEditarPres] = useState<PresupuestoGuardado | null>(null);
   const [modalAgendarPres, setModalAgendarPres] = useState<PresupuestoGuardado | null>(null);
   const [modalRecordatorioWsp, setModalRecordatorioWsp] = useState<Trabajo | null>(null);
+
+  // Form Editar Presupuesto
+  const [pCliente, setPCliente] = useState("");
+  const [pTelefono, setPTelefono] = useState("");
+  const [pVehiculo, setPVehiculo] = useState("");
+  const [pServicios, setPServicios] = useState("");
+  const [pMonto, setPMonto] = useState("");
 
   // Form Nuevo Trabajo / Turno
   const [fVehiculo, setFVehiculo] = useState("");
@@ -405,11 +416,71 @@ export default function TallerModule({
     }\n¡Te esperamos!`;
   };
 
+  const handleAbrirNuevoTrabajo = () => {
+    setEditingTrabajoId(null);
+    setFVehiculo("");
+    setFCliente("");
+    setFTelefono("");
+    setFServicio("");
+    setFMonto("");
+    setFSenia("");
+    setFFecha(getTomorrowIso());
+    setFHora("09:30");
+    setFEstadoTrabajo("agendado");
+    setFMedioPago("transferencia");
+    setFEstadoPago("pendiente");
+    setModalNuevoTrabajo(true);
+  };
+
+  const handleAbrirEditarTrabajo = (t: Trabajo) => {
+    setEditingTrabajoId(t.id);
+    setFVehiculo(t.vehiculo);
+    setFCliente(t.cliente || "");
+    setFTelefono(t.telefono || "");
+    setFServicio(t.servicios.join(" + "));
+    setFMonto(t.monto ? String(t.monto) : "");
+    setFSenia(t.senia ? String(t.senia) : "");
+    setFFecha(t.fecha || getTomorrowIso());
+    setFHora(t.horaTurno || "09:30");
+    setFEstadoTrabajo(t.estadoTrabajo || "agendado");
+    setFMedioPago(t.medioPago === "cheque" ? "transferencia" : t.medioPago);
+    setFEstadoPago(t.estadoPago);
+    setModalNuevoTrabajo(true);
+  };
+
   const handleGuardarTrabajo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fVehiculo.trim()) return;
     const montoNum = parseInt(fMonto.replace(/[^\d]/g, ""), 10) || 0;
     const seniaNum = parseInt(fSenia.replace(/[^\d]/g, ""), 10) || 0;
+
+    if (editingTrabajoId) {
+      const actualizados = trabajos.map((t) =>
+        t.id === editingTrabajoId
+          ? {
+              ...t,
+              fecha: fFecha || t.fecha,
+              horaTurno: fEstadoTrabajo === "agendado" ? fHora || "09:30" : undefined,
+              vehiculo: autoCapitalizarTexto(fVehiculo),
+              cliente: fCliente.trim() ? autoCapitalizarTexto(fCliente) : undefined,
+              telefono: fTelefono.trim() || undefined,
+              servicios: [fServicio.trim() || "Tratamiento de Estética Vehicular"],
+              monto: montoNum,
+              senia: seniaNum > 0 ? seniaNum : undefined,
+              medioPago: fMedioPago,
+              estadoPago: fEstadoPago,
+              estadoTrabajo: fEstadoTrabajo,
+            }
+          : t
+      );
+      onChangeTrabajos(actualizados);
+      const nuevoMes = (fFecha || "").slice(0, 7);
+      if (nuevoMes && nuevoMes !== mesFiltro) setMesFiltro(nuevoMes);
+      setModalNuevoTrabajo(false);
+      setEditingTrabajoId(null);
+      onShowToast("✏️ Datos del vehículo actualizados");
+      return;
+    }
 
     const nuevo: Trabajo = {
       id: `trab-${Date.now()}`,
@@ -484,10 +555,48 @@ export default function TallerModule({
     onShowToast(`📅 ¡${config.terminoTurno} agendado desde el presupuesto!`);
   };
 
+  const handleAbrirNuevoGasto = () => {
+    setEditingGastoId(null);
+    setGCategoria("insumos");
+    setGConcepto("");
+    setGMonto("");
+    setGMedio("transferencia");
+    setModalNuevoGasto(true);
+  };
+
+  const handleAbrirEditarGasto = (g: Gasto) => {
+    setEditingGastoId(g.id);
+    setGCategoria(g.categoria);
+    setGConcepto(g.concepto);
+    setGMonto(String(g.monto || ""));
+    setGMedio(g.medioPago === "cheque" ? "transferencia" : g.medioPago);
+    setModalNuevoGasto(true);
+  };
+
   const handleGuardarGasto = (e: React.FormEvent) => {
     e.preventDefault();
     const montoNum = parseInt(gMonto.replace(/[^\d]/g, ""), 10) || 0;
     if (!gConcepto.trim() || montoNum <= 0) return;
+
+    if (editingGastoId) {
+      onChangeGastos(
+        gastos.map((g) =>
+          g.id === editingGastoId
+            ? {
+                ...g,
+                categoria: gCategoria,
+                concepto: gConcepto.trim(),
+                monto: montoNum,
+                medioPago: gMedio === "tarjeta" ? "transferencia" : gMedio,
+              }
+            : g
+        )
+      );
+      setModalNuevoGasto(false);
+      setEditingGastoId(null);
+      onShowToast("✏️ Gasto actualizado");
+      return;
+    }
 
     const nuevo: Gasto = {
       id: `gasto-${Date.now()}`,
@@ -502,6 +611,40 @@ export default function TallerModule({
     setGConcepto("");
     setGMonto("");
     onShowToast("📦 Gasto registrado en caja");
+  };
+
+  const handleAbrirEditarPresupuesto = (p: PresupuestoGuardado) => {
+    setModalEditarPres(p);
+    setPCliente(p.cliente);
+    setPTelefono(p.telefono || "");
+    setPVehiculo(p.vehiculo);
+    setPServicios(p.servicios.join(" · "));
+    setPMonto(String(p.monto || ""));
+  };
+
+  const handleGuardarEditarPresupuesto = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!modalEditarPres) return;
+    const montoNum = parseInt(pMonto.replace(/[^\d]/g, ""), 10) || 0;
+    onChangePresupuestos(
+      presupuestos.map((p) =>
+        p.id === modalEditarPres.id
+          ? {
+              ...p,
+              cliente: pCliente.trim() || "Cliente",
+              telefono: pTelefono.trim(),
+              vehiculo: pVehiculo.trim() || p.vehiculo,
+              servicios: pServicios
+                .split("·")
+                .map((s) => s.trim())
+                .filter(Boolean),
+              monto: montoNum,
+            }
+          : p
+      )
+    );
+    setModalEditarPres(null);
+    onShowToast("✏️ Presupuesto actualizado");
   };
 
   const togglePago = (id: string) => {
@@ -837,7 +980,7 @@ export default function TallerModule({
 
             <button
               type="button"
-              onClick={() => setModalNuevoTrabajo(true)}
+              onClick={handleAbrirNuevoTrabajo}
               className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg cursor-pointer flex items-center justify-center gap-2"
             >
               <FaPlus className="size-3.5" />
@@ -1016,16 +1159,29 @@ export default function TallerModule({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChangeTrabajos(trabajos.filter((item) => item.id !== t.id))
-                      }
-                      className="text-slate-500 hover:text-red-400 p-1.5 cursor-pointer"
-                      title="Eliminar registro"
-                    >
-                      <FaTrash className="size-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleAbrirEditarTrabajo(t)}
+                        className="text-slate-400 hover:text-sky-300 p-1.5 cursor-pointer"
+                        title="Editar vehículo / turno"
+                      >
+                        <FaEdit className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm(`¿Seguro que querés eliminar "${t.vehiculo}"?`)) {
+                            onChangeTrabajos(trabajos.filter((item) => item.id !== t.id));
+                            onShowToast("🗑️ Registro eliminado");
+                          }
+                        }}
+                        className="text-slate-500 hover:text-red-400 p-1.5 cursor-pointer"
+                        title="Eliminar registro"
+                      >
+                        <FaTrash className="size-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -1072,15 +1228,38 @@ export default function TallerModule({
                   <p className="text-xs text-slate-400 mt-1">{p.servicios.join(" · ")}</p>
                 </div>
 
-                {p.estado === "pendiente" && (
+                <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                  {p.estado === "pendiente" && (
+                    <button
+                      type="button"
+                      onClick={() => setModalAgendarPres(p)}
+                      className="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+                    >
+                      📅 Agendar {config.terminoTurno}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setModalAgendarPres(p)}
-                    className="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs rounded-xl cursor-pointer shrink-0 self-start sm:self-auto"
+                    onClick={() => handleAbrirEditarPresupuesto(p)}
+                    className="p-2 text-slate-400 hover:text-sky-300 cursor-pointer"
+                    title="Editar presupuesto"
                   >
-                    📅 Agendar {config.terminoTurno}
+                    <FaEdit className="size-3.5" />
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (confirm(`¿Seguro que querés eliminar el presupuesto de "${p.vehiculo}"?`)) {
+                        onChangePresupuestos(presupuestos.filter((item) => item.id !== p.id));
+                        onShowToast("🗑️ Presupuesto eliminado");
+                      }
+                    }}
+                    className="p-2 text-slate-500 hover:text-red-400 cursor-pointer"
+                    title="Eliminar presupuesto"
+                  >
+                    <FaTrash className="size-3.5" />
+                  </button>
+                </div>
               </div>
             ))
           )}
@@ -1093,7 +1272,7 @@ export default function TallerModule({
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setModalNuevoGasto(true)}
+              onClick={handleAbrirNuevoGasto}
               className="px-4 py-2.5 bg-red-500/90 hover:bg-red-400 text-white font-bold text-xs rounded-xl cursor-pointer flex items-center gap-2"
             >
               <FaPlus className="size-3" />
@@ -1128,16 +1307,28 @@ export default function TallerModule({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <span className="font-mono font-black text-red-300 text-sm sm:text-base">
                       -{formatSuiteMoney(g.monto, country, ocultarMontos)}
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        onChangeGastos(gastos.filter((item) => item.id !== g.id))
-                      }
-                      className="text-slate-500 hover:text-red-400 cursor-pointer"
+                      onClick={() => handleAbrirEditarGasto(g)}
+                      className="text-slate-400 hover:text-sky-300 p-1 cursor-pointer"
+                      title="Editar gasto"
+                    >
+                      <FaEdit className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (confirm(`¿Seguro que querés eliminar el gasto "${g.concepto}"?`)) {
+                          onChangeGastos(gastos.filter((item) => item.id !== g.id));
+                          onShowToast("🗑️ Gasto eliminado");
+                        }
+                      }}
+                      className="text-slate-500 hover:text-red-400 p-1 cursor-pointer"
+                      title="Eliminar gasto"
                     >
                       <FaTrash className="size-3.5" />
                     </button>
@@ -1188,7 +1379,9 @@ export default function TallerModule({
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="font-extrabold text-white text-base">
-                Agendar {config.terminoTurno} o Cargar Vehículo
+                {editingTrabajoId
+                  ? `Editar ${config.terminoVehiculo} / ${config.terminoTurno}`
+                  : `Agendar ${config.terminoTurno} o Cargar Vehículo`}
               </h3>
               <button
                 type="button"
@@ -1426,7 +1619,9 @@ export default function TallerModule({
             onSubmit={handleGuardarGasto}
             className="bg-[#111726] border border-red-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl"
           >
-            <h3 className="font-extrabold text-white text-base">Registrar Gasto o Insumo</h3>
+            <h3 className="font-extrabold text-white text-base">
+              {editingGastoId ? "Editar Gasto" : "Registrar Gasto o Insumo"}
+            </h3>
             <div className="space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-300 mb-1">Categoría</label>
@@ -1497,6 +1692,98 @@ export default function TallerModule({
                 className="px-5 py-2.5 bg-red-500 hover:bg-red-400 text-white font-bold text-xs rounded-xl cursor-pointer"
               >
                 ✓ Guardar Gasto
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* MODAL EDITAR PRESUPUESTO */}
+      {modalEditarPres && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleGuardarEditarPresupuesto}
+            className="bg-[#111726] border border-sky-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="font-extrabold text-white text-base">
+                Editar {config.terminoCotizacion}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalEditarPres(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-300 mb-1">
+                  {config.terminoVehiculo} *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={pVehiculo}
+                  onChange={(e) => setPVehiculo(e.target.value)}
+                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Cliente</label>
+                  <input
+                    type="text"
+                    value={pCliente}
+                    onChange={(e) => setPCliente(e.target.value)}
+                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">WhatsApp</label>
+                  <input
+                    type="tel"
+                    value={pTelefono}
+                    onChange={(e) => setPTelefono(e.target.value)}
+                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-300 mb-1">Servicios (separados por ·)</label>
+                <input
+                  type="text"
+                  value={pServicios}
+                  onChange={(e) => setPServicios(e.target.value)}
+                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-300 mb-1">
+                  Total ({config.monedaSimbolo})
+                </label>
+                <input
+                  type="text"
+                  value={pMonto}
+                  onChange={(e) => setPMonto(e.target.value)}
+                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setModalEditarPres(null)}
+                className="px-4 py-2 text-xs text-slate-400 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+              >
+                ✓ Guardar Cambios
               </button>
             </div>
           </form>
