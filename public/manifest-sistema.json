@@ -1,0 +1,23 @@
+{
+  "name": "Apex Detail — Sistema de Gestión & Presupuestos",
+  "short_name": "Apex Taller",
+  "description": "Presupuestos PDF, Control de Taller & Caja y Ficha de Recepción Vehicular.",
+  "start_url": "/sistema-demo",
+  "scope": "/sistema-demo",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-taller.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-taller.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
