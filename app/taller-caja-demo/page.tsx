@@ -17,9 +17,114 @@ import {
   subscribeToTallerRealtime,
 } from "@/lib/taller-sync";
 
-const DEMO_CLOUD_SLUG = "taller-caja-demo";
+function sanitizeCuentaSlug(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 36);
+}
+
+/**
+ * Resuelve la clave de almacenamiento de este dispositivo:
+ * - Si viene `?cuenta=francisco` (o ya estaba guardada como cuenta instalada en este dispositivo),
+ *   usa `cuenta-francisco` en Supabase (sincronizado entre la PC y el celular de Francisco).
+ * - Si entra a `/taller-caja-demo` sin `?cuenta=` (o con `?demo=1`), genera un ID único por visitante
+ *   (`visitante-xxxxxx`) en el navegador para que cada persona pruebe su propia copia limpia
+ *   sin que Pepito le modifique ni le borre los ejemplos a Francisco.
+ */
+function resolveActiveSession(): {
+  cloudSlug: string;
+  customName: string | null;
+  initialCountry: SuiteCountryCode;
+  startEmpty: boolean;
+} {
+  if (typeof window === "undefined") {
+    return {
+      cloudSlug: "taller-caja-demo",
+      customName: null,
+      initialCountry: "AR",
+      startEmpty: false,
+    };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const forceDemo = params.get("demo") === "1";
+  const cuentaParam = sanitizeCuentaSlug(params.get("cuenta") || params.get("cliente") || "");
+  const nombreParam = (params.get("nombre") || "").trim();
+  const paisParam = (params.get("pais") || "").toUpperCase();
+  const startEmpty = params.get("vacia") === "1";
+
+  let savedCountry = "AR";
+  try {
+    if (forceDemo) {
+      localStorage.removeItem("taller_caja_active_cuenta");
+      localStorage.removeItem("taller_caja_active_nombre");
+    }
+    if (paisParam === "AR" || paisParam === "MX" || paisParam === "CO") {
+      localStorage.setItem("taller_caja_active_pais", paisParam);
+      savedCountry = paisParam;
+    } else {
+      const prevPais = localStorage.getItem("taller_caja_active_pais");
+      if (prevPais === "AR" || prevPais === "MX" || prevPais === "CO") {
+        savedCountry = prevPais;
+      }
+    }
+
+    if (cuentaParam.length >= 2) {
+      localStorage.setItem("taller_caja_active_cuenta", cuentaParam);
+      if (nombreParam) {
+        localStorage.setItem("taller_caja_active_nombre", nombreParam);
+      }
+      const effectiveName =
+        nombreParam || localStorage.getItem("taller_caja_active_nombre") || null;
+      return {
+        cloudSlug: `cuenta-${cuentaParam}`,
+        customName: effectiveName,
+        initialCountry: savedCountry as SuiteCountryCode,
+        startEmpty,
+      };
+    }
+
+    const prevCuenta = !forceDemo ? localStorage.getItem("taller_caja_active_cuenta") : null;
+    if (prevCuenta && prevCuenta.length >= 2) {
+      return {
+        cloudSlug: `cuenta-${prevCuenta}`,
+        customName: localStorage.getItem("taller_caja_active_nombre") || null,
+        initialCountry: savedCountry as SuiteCountryCode,
+        startEmpty: false,
+      };
+    }
+
+    // Modo visitante aislado: cada persona tiene su propio ID aleatorio
+    let visitorId = localStorage.getItem("taller_caja_visitor_id");
+    if (!visitorId || !/^[a-z0-9]{6,20}$/.test(visitorId)) {
+      visitorId =
+        Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      localStorage.setItem("taller_caja_visitor_id", visitorId);
+    }
+    return {
+      cloudSlug: `visitante-${visitorId}`,
+      customName: null,
+      initialCountry: savedCountry as SuiteCountryCode,
+      startEmpty: false,
+    };
+  } catch {
+    return {
+      cloudSlug: "taller-caja-demo",
+      customName: null,
+      initialCountry: "AR",
+      startEmpty: false,
+    };
+  }
+}
 
 export default function TallerCajaDemoPage() {
+  const [cloudSlug, setCloudSlug] = useState<string>("taller-caja-demo");
+  const [customName, setCustomName] = useState<string | null>(null);
   const [country, setCountry] = useState<SuiteCountryCode>("AR");
   const [toast, setToast] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,30 +136,48 @@ export default function TallerCajaDemoPage() {
   const [presupuestos, setPresupuestos] = useState<PresupuestoGuardado[]>([]);
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const biz = useMemo(() => getApexDemoBusiness(country), [country]);
+
+  const biz = useMemo(() => {
+    const base = getApexDemoBusiness(country);
+    if (!customName) return base;
+    return {
+      ...base,
+      nombre: customName,
+      logo_url: undefined,
+    };
+  }, [country, customName]);
+
+  const initials = useMemo(() => {
+    if (!customName) return "AD";
+    return customName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("");
+  }, [customName]);
 
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
   };
 
-  // Cargar datos propios desde Supabase al iniciar
   useEffect(() => {
     let mounted = true;
+    const session = resolveActiveSession();
+    setCloudSlug(session.cloudSlug);
+    setCustomName(session.customName);
+    setCountry(session.initialCountry);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("recordatorio") === "1") {
+      setReminderTrigger((n) => n + 1);
+    }
+
     async function init() {
       setLoading(true);
       try {
-        const params = new URLSearchParams(window.location.search);
-        const paisParam = (params.get("pais") || "").toUpperCase();
-        const initialCountry: SuiteCountryCode =
-          paisParam === "MX" || paisParam === "CO" ? (paisParam as SuiteCountryCode) : "AR";
-        if (mounted) setCountry(initialCountry);
-
-        if (params.get("recordatorio") === "1" && mounted) {
-          setReminderTrigger((n) => n + 1);
-        }
-
-        const cloud = await fetchTallerCloudData(DEMO_CLOUD_SLUG);
+        const cloud = await fetchTallerCloudData(session.cloudSlug);
         if (cloud !== null) {
           if (mounted) {
             setTrabajos(cloud.trabajos || []);
@@ -63,18 +186,19 @@ export default function TallerCajaDemoPage() {
             setSyncStatus("synced");
           }
         } else {
-          // Si no existe todavía en Supabase, inicializar con datos de muestra y guardar en la nube
-          const fresh = getInitialSuiteTallerData(initialCountry);
+          const seed = session.startEmpty
+            ? { trabajos: [], gastos: [], presupuestos: [], clientes: [], version: 1 }
+            : getInitialSuiteTallerData(session.initialCountry);
           if (mounted) {
-            setTrabajos(fresh.trabajos);
-            setGastos(fresh.gastos);
-            setPresupuestos(fresh.presupuestos || []);
+            setTrabajos(seed.trabajos);
+            setGastos(seed.gastos);
+            setPresupuestos(seed.presupuestos || []);
           }
-          const res = await saveTallerCloudData(DEMO_CLOUD_SLUG, fresh);
+          const res = await saveTallerCloudData(session.cloudSlug, seed);
           if (mounted) setSyncStatus(res.success ? "synced" : "offline");
         }
       } catch {
-        const fresh = getInitialSuiteTallerData("AR");
+        const fresh = getInitialSuiteTallerData(session.initialCountry);
         if (mounted) {
           setTrabajos(fresh.trabajos);
           setGastos(fresh.gastos);
@@ -85,10 +209,10 @@ export default function TallerCajaDemoPage() {
         if (mounted) setLoading(false);
       }
     }
+
     init();
 
-    // Escuchar cambios en tiempo real desde otros dispositivos (PC <-> Celular)
-    const unsubscribe = subscribeToTallerRealtime(DEMO_CLOUD_SLUG, (data) => {
+    const unsubscribe = subscribeToTallerRealtime(session.cloudSlug, (data) => {
       if (!mounted) return;
       setTrabajos(data.trabajos || []);
       setGastos(data.gastos || []);
@@ -96,10 +220,9 @@ export default function TallerCajaDemoPage() {
       setSyncStatus("synced");
     });
 
-    // Refrescar al volver a abrir la pestaña en el celular
     const handleVisibility = async () => {
       if (document.visibilityState === "visible") {
-        const latest = await fetchTallerCloudData(DEMO_CLOUD_SLUG);
+        const latest = await fetchTallerCloudData(session.cloudSlug);
         if (latest && mounted) {
           setTrabajos(latest.trabajos || []);
           setGastos(latest.gastos || []);
@@ -117,7 +240,6 @@ export default function TallerCajaDemoPage() {
     };
   }, []);
 
-  // Guardar automáticamente en Supabase ante cualquier cambio
   const persistToCloud = (
     nextTrabajos: Trabajo[],
     nextGastos: Gasto[],
@@ -126,7 +248,7 @@ export default function TallerCajaDemoPage() {
     setSyncStatus("saving");
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(async () => {
-      const res = await saveTallerCloudData(DEMO_CLOUD_SLUG, {
+      const res = await saveTallerCloudData(cloudSlug, {
         trabajos: nextTrabajos,
         gastos: nextGastos,
         presupuestos: nextPresupuestos,
@@ -153,6 +275,9 @@ export default function TallerCajaDemoPage() {
 
   const handleChangeCountry = (nextCountry: SuiteCountryCode) => {
     setCountry(nextCountry);
+    try {
+      localStorage.setItem("taller_caja_active_pais", nextCountry);
+    } catch {}
     showToast(
       `${SUITE_COUNTRIES[nextCountry].bandera} Moneda y términos adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais}`
     );
@@ -170,24 +295,46 @@ export default function TallerCajaDemoPage() {
       <header className="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur-md border-b border-white/10 shadow-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo/apex-detail-logo.svg"
-              alt={biz.nombre}
-              className="h-10 w-auto object-contain shrink-0"
-            />
-            <div className="hidden sm:block">
-              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
-                Control de Taller & Caja
-              </span>
-              <span className="text-xs text-slate-400">
-                {syncStatus === "synced"
-                  ? "🟢 Sincronizado en la nube"
-                  : syncStatus === "saving"
-                  ? "🟡 Guardando..."
-                  : "🟠 Modo local"}
-              </span>
-            </div>
+            {customName ? (
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-black text-sm flex items-center justify-center shrink-0">
+                  {initials}
+                </div>
+                <div className="min-w-0">
+                  <span className="font-extrabold text-sm sm:text-base text-white block truncate">
+                    {customName}
+                  </span>
+                  <span className="text-[11px] text-slate-400 block">
+                    {syncStatus === "synced"
+                      ? "🟢 Sincronizado en la nube"
+                      : syncStatus === "saving"
+                      ? "🟡 Guardando..."
+                      : "🟠 Modo local"}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo/apex-detail-logo.svg"
+                  alt={biz.nombre}
+                  className="h-10 w-auto object-contain shrink-0"
+                />
+                <div className="hidden sm:block">
+                  <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+                    Control de Taller & Caja
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    {syncStatus === "synced"
+                      ? "🟢 Sincronizado en la nube"
+                      : syncStatus === "saving"
+                      ? "🟡 Guardando..."
+                      : "🟠 Modo local"}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="flex items-center bg-[#111726] p-1 rounded-xl border border-white/10 shrink-0">
@@ -232,7 +379,7 @@ export default function TallerCajaDemoPage() {
             onChangePresupuestos={handlePresupuestosChange}
             onShowToast={showToast}
             externalOpenReminderTrigger={reminderTrigger}
-            pushSlug={DEMO_CLOUD_SLUG}
+            pushSlug={cloudSlug}
           />
         </main>
       )}

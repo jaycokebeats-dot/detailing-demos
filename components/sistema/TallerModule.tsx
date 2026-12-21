@@ -196,6 +196,7 @@ export default function TallerModule({
   const [modalNuevoGasto, setModalNuevoGasto] = useState(false);
   const [editingGastoId, setEditingGastoId] = useState<string | null>(null);
   const [modalEditarPres, setModalEditarPres] = useState<PresupuestoGuardado | null>(null);
+  const [isCreatingPres, setIsCreatingPres] = useState<boolean>(false);
   const [modalAgendarPres, setModalAgendarPres] = useState<PresupuestoGuardado | null>(null);
   const [modalRecordatorioWsp, setModalRecordatorioWsp] = useState<Trabajo | null>(null);
 
@@ -301,6 +302,7 @@ export default function TallerModule({
           tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
           country,
           path: window.location.pathname,
+          bizName: biz.nombre,
         }),
       });
     } catch {}
@@ -792,7 +794,27 @@ export default function TallerModule({
     onShowToast("📦 Gasto registrado en caja");
   };
 
+  const handleAbrirNuevoPresupuesto = () => {
+    setIsCreatingPres(true);
+    setModalEditarPres({
+      id: `pres-${Date.now()}`,
+      fechaCreacion: new Date().toISOString(),
+      cliente: "",
+      telefono: "",
+      vehiculo: "",
+      servicios: [],
+      monto: 0,
+      estado: "pendiente",
+    });
+    setPCliente("");
+    setPTelefono("");
+    setPVehiculo("");
+    setPServicios("");
+    setPMonto("");
+  };
+
   const handleAbrirEditarPresupuesto = (p: PresupuestoGuardado) => {
+    setIsCreatingPres(false);
     setModalEditarPres(p);
     setPCliente(p.cliente);
     setPTelefono(p.telefono || "");
@@ -803,20 +825,40 @@ export default function TallerModule({
 
   const handleGuardarEditarPresupuesto = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!modalEditarPres) return;
+    if (!modalEditarPres || !pVehiculo.trim()) return;
     const montoNum = parseInt(pMonto.replace(/[^\d]/g, ""), 10) || 0;
+    const serviciosArr = pServicios
+      .split("·")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (isCreatingPres) {
+      const nuevo: PresupuestoGuardado = {
+        id: modalEditarPres.id,
+        fechaCreacion: new Date().toISOString(),
+        cliente: pCliente.trim() ? autoCapitalizarTexto(pCliente) : "Cliente",
+        telefono: pTelefono.trim(),
+        vehiculo: autoCapitalizarTexto(pVehiculo),
+        servicios: serviciosArr.length > 0 ? serviciosArr : ["Servicio presupuestado"],
+        monto: montoNum,
+        estado: "pendiente",
+      };
+      onChangePresupuestos([nuevo, ...presupuestos]);
+      setModalEditarPres(null);
+      setIsCreatingPres(false);
+      onShowToast(`📋 ${config.terminoCotizacion} anotado`);
+      return;
+    }
+
     onChangePresupuestos(
       presupuestos.map((p) =>
         p.id === modalEditarPres.id
           ? {
               ...p,
-              cliente: pCliente.trim() || "Cliente",
+              cliente: pCliente.trim() ? autoCapitalizarTexto(pCliente) : "Cliente",
               telefono: pTelefono.trim(),
-              vehiculo: pVehiculo.trim() || p.vehiculo,
-              servicios: pServicios
-                .split("·")
-                .map((s) => s.trim())
-                .filter(Boolean),
+              vehiculo: autoCapitalizarTexto(pVehiculo),
+              servicios: serviciosArr.length > 0 ? serviciosArr : p.servicios,
               monto: montoNum,
             }
           : p
@@ -1602,10 +1644,22 @@ export default function TallerModule({
 
       {/* TAB 2: PRESUPUESTOS */}
       {activeTab === "presupuestos" && (
-        <div className="space-y-3">
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleAbrirNuevoPresupuesto}
+              className="px-4 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl shadow-md cursor-pointer flex items-center gap-2"
+            >
+              <FaPlus className="size-3" />
+              <span>Anotar {config.terminoCotizacion}</span>
+            </button>
+          </div>
+
           {presupuestos.length === 0 ? (
-            <div className="bg-[#111726] border border-white/10 rounded-2xl p-8 text-center text-sm text-slate-400">
-              Todavía no hay presupuestos guardados. Creá uno en la pestaña 1 (Presupuesto PDF) y aparecerá acá automáticamente.
+            <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
+              Todavía no hay {config.terminoCotizacion.toLowerCase()}es anotados. Tocá{" "}
+              <strong className="text-white">&ldquo;+ Anotar {config.terminoCotizacion}&rdquo;</strong> para registrar uno y agendarlo cuando el cliente confirme.
             </div>
           ) : (
             presupuestos.map((p) => (
@@ -2167,7 +2221,9 @@ export default function TallerModule({
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="font-extrabold text-white text-base">
-                Editar {config.terminoCotizacion}
+                {isCreatingPres
+                  ? `Anotar ${config.terminoCotizacion}`
+                  : `Editar ${config.terminoCotizacion}`}
               </h3>
               <button
                 type="button"

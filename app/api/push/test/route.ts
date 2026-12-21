@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
-  PUSH_ALLOWED_SLUGS,
   ensureWebPush,
+  isPushSlugAllowed,
   loadSubs,
   saveSubs,
   sendPush,
@@ -9,14 +9,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-// Manda una alerta de prueba SOLO al dispositivo que acaba de activar las notificaciones
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const slug = String(body?.slug || "");
     const endpoint = String(body?.endpoint || "");
 
-    if (!PUSH_ALLOWED_SLUGS.includes(slug)) {
+    if (!isPushSlugAllowed(slug)) {
       return NextResponse.json({ ok: false, error: "slug no permitido" }, { status: 403 });
     }
     if (!ensureWebPush()) {
@@ -30,7 +29,7 @@ export async function POST(req: Request) {
     }
 
     const alive = await sendPush(sub, {
-      title: "🔔 Notificaciones activadas",
+      title: `🔔 Notificaciones activadas${sub.bizName ? ` — ${sub.bizName}` : ""}`,
       body: "Listo. Cada día te avisamos los turnos de mañana para que les mandes el recordatorio por WhatsApp.",
       url: `${sub.path}?tab=taller`,
       tag: "push-test",

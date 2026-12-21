@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
-  PUSH_ALLOWED_SLUGS,
   StoredSub,
+  isPushSlugAllowed,
   loadSubs,
   saveSubs,
 } from "@/lib/push-server";
@@ -14,12 +14,14 @@ export async function POST(req: Request) {
     const slug = String(body?.slug || "");
     const sub = body?.subscription;
 
-    if (!PUSH_ALLOWED_SLUGS.includes(slug)) {
+    if (!isPushSlugAllowed(slug)) {
       return NextResponse.json({ ok: false, error: "slug no permitido" }, { status: 403 });
     }
     if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) {
       return NextResponse.json({ ok: false, error: "suscripción inválida" }, { status: 400 });
     }
+
+    const bizNameRaw = String(body?.bizName || "").trim().slice(0, 60);
 
     const entry: StoredSub = {
       endpoint: String(sub.endpoint),
@@ -29,6 +31,7 @@ export async function POST(req: Request) {
       path: String(body?.path || "/taller-caja-demo").startsWith("/")
         ? String(body?.path || "/taller-caja-demo")
         : "/taller-caja-demo",
+      bizName: bizNameRaw || undefined,
       createdAt: new Date().toISOString(),
     };
 

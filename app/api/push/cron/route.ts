@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  PUSH_ALLOWED_SLUGS,
   buildReminderPayload,
   ensureWebPush,
+  listActivePushSlugs,
   loadSubs,
   loadTallerData,
   pendingForDate,
@@ -14,7 +14,7 @@ import {
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-// Cron diario (Vercel): avisa por push los turnos de mañana que todavía no fueron recordados
+// Cron diario (Vercel): avisa por push los turnos de mañana en todas las cuentas activas
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get("authorization");
@@ -28,8 +28,11 @@ export async function GET(req: Request) {
   const summary: Record<string, { subs: number; sent: number; removed: number; turnos: number }> =
     {};
 
-  for (const slug of PUSH_ALLOWED_SLUGS) {
+  const slugs = await listActivePushSlugs();
+
+  for (const slug of slugs) {
     const subs = await loadSubs(slug);
+    if (subs.length === 0) continue;
     const data = await loadTallerData(slug);
     const keep = [];
     let sent = 0;

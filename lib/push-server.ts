@@ -6,8 +6,9 @@ import type { TallerStoreData, Trabajo } from "@/lib/taller-sync";
 const webpush: typeof webpushNs =
   (webpushNs as unknown as { default?: typeof webpushNs }).default || webpushNs;
 
-// Solo estos talleres pueden usar push (evita que cualquiera llene la base de suscripciones)
-export const PUSH_ALLOWED_SLUGS = ["taller-caja-demo"];
+export function isPushSlugAllowed(slug: string): boolean {
+  return /^(taller-caja-demo|cuenta-[a-z0-9-]{2,40}|visitante-[a-z0-9-]{4,36})$/.test(slug);
+}
 
 export type StoredSub = {
   endpoint: string;
@@ -15,6 +16,7 @@ export type StoredSub = {
   tz: string;
   country: string;
   path: string;
+  bizName?: string;
   createdAt: string;
 };
 
@@ -36,6 +38,19 @@ export function ensureWebPush(): boolean {
     configured = true;
   }
   return true;
+}
+
+export async function listActivePushSlugs(): Promise<string[]> {
+  const { data } = await supabase
+    .from("businesses")
+    .select("slug")
+    .like("slug", "push_%")
+    .limit(200);
+  if (!Array.isArray(data)) return ["taller-caja-demo"];
+  const slugs = data
+    .map((row) => String(row.slug || "").replace(/^push_/, ""))
+    .filter((s) => isPushSlugAllowed(s));
+  return slugs.length > 0 ? slugs : ["taller-caja-demo"];
 }
 
 export async function loadSubs(slug: string): Promise<StoredSub[]> {
@@ -120,8 +135,9 @@ export async function sendPush(sub: StoredSub, payload: PushPayload): Promise<bo
 export function buildReminderPayload(
   turnos: Trabajo[],
   sub: StoredSub,
-  bizName: string
+  fallbackBizName: string = "Apex Detail Studio"
 ): PushPayload {
+  const bizName = (sub.bizName || "").trim() || fallbackBizName;
   const url = `${sub.path || "/taller-caja-demo"}?tab=taller&recordatorio=1`;
   if (turnos.length === 1) {
     const t = turnos[0];
