@@ -139,6 +139,23 @@ function shiftMonth(ym: string, delta: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+function getMondayOfWeek(offsetWeeks: number = 0): Date {
+  const now = new Date();
+  const day = now.getDay(); // 0 Dom .. 6 Sab
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + offsetWeeks * 7);
+  return monday;
+}
+
+function getPizarraLabel(t: Trabajo): string {
+  const baseName = (t.cliente || "").trim()
+    ? (t.cliente || "").trim().split(/\s+/)[0]
+    : (t.vehiculo || "Auto").trim().split(/\s+/)[0];
+  return t.horaTurno ? `${t.horaTurno} · ${baseName}` : baseName;
+}
+
 export default function TallerModule({
   biz,
   country,
@@ -165,6 +182,8 @@ export default function TallerModule({
   const [filtroEstado, setFiltroEstado] = useState<
     "todos" | EstadoTrabajo | "pendiente_pago"
   >("todos");
+  const [weekOffset, setWeekOffset] = useState<number>(0);
+  const [modalColaRecordatorios, setModalColaRecordatorios] = useState<boolean>(false);
 
   // Permiso de notificaciones nativas del celular / navegador
   const [notifSupported, setNotifSupported] = useState(false);
@@ -211,7 +230,44 @@ export default function TallerModule({
   const [gMonto, setGMonto] = useState("");
   const [gMedio, setGMedio] = useState<"efectivo" | "transferencia" | "tarjeta">("transferencia");
 
+  const todayIso = useMemo(() => toIsoDate(new Date()), []);
   const tomorrowIso = useMemo(() => getTomorrowIso(), []);
+
+  // Días de la Pizarra Semanal (Lun a Sáb, y Dom solo si hay algo agendado ese domingo)
+  const pizarraDays = useMemo(() => {
+    const monday = getMondayOfWeek(weekOffset);
+    const days: {
+      iso: string;
+      diaCorto: string;
+      numeroDia: number;
+      mesCorto: string;
+      isToday: boolean;
+      isTomorrow: boolean;
+      items: Trabajo[];
+    }[] = [];
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const iso = toIsoDate(d);
+      const items = trabajos
+        .filter((t) => t.fecha === iso && estadoDe(t) !== "entregado")
+        .sort((a, b) => (a.horaTurno || "99:99").localeCompare(b.horaTurno || "99:99"));
+
+      // Domingo (i === 6) solo se muestra si tiene algún turno cargado
+      if (i === 6 && items.length === 0) continue;
+
+      days.push({
+        iso,
+        diaCorto: DIAS_CORTOS[d.getDay()],
+        numeroDia: d.getDate(),
+        mesCorto: MESES_NOMBRES[d.getMonth()].slice(0, 3),
+        isToday: iso === todayIso,
+        isTomorrow: iso === tomorrowIso,
+        items,
+      });
+    }
+    return days;
+  }, [weekOffset, trabajos, todayIso, tomorrowIso]);
 
   const turnosManianaPendientes = useMemo(
     () =>
@@ -313,12 +369,16 @@ export default function TallerModule({
     }
   };
 
-  // Si tocan la notificación nativa del celular, abrir directo el recordatorio de WhatsApp
+  // Si tocan la notificación nativa del celular, abrir directo el recordatorio de WhatsApp (o la cola si hay 2+)
   useEffect(() => {
     if (!externalOpenReminderTrigger) return;
+    setActiveTab("trabajos");
+    if (turnosManianaPendientes.length > 1) {
+      setModalColaRecordatorios(true);
+      return;
+    }
     const primero = turnosManianaPendientes[0] || trabajos.find((t) => t.estadoTrabajo === "agendado");
     if (primero) {
-      setActiveTab("trabajos");
       setModalRecordatorioWsp(primero);
     }
   }, [externalOpenReminderTrigger, turnosManianaPendientes, trabajos]);
@@ -327,10 +387,14 @@ export default function TallerModule({
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     const handler = (event: MessageEvent) => {
       if (event.data && event.data.type === "OPEN_REMINDER_MODAL") {
+        setActiveTab("trabajos");
+        if (turnosManianaPendientes.length > 1) {
+          setModalColaRecordatorios(true);
+          return;
+        }
         const target =
           trabajos.find((t) => t.id === event.data.trabajoId) || turnosManianaPendientes[0];
         if (target) {
-          setActiveTab("trabajos");
           setModalRecordatorioWsp(target);
         }
       }
@@ -525,7 +589,7 @@ export default function TallerModule({
     }\n¡Te esperamos!`;
   };
 
-  const handleAbrirNuevoTrabajo = () => {
+  const handleAbrirNuevoTrabajo = (fechaPreseleccionada?: string, modoInicial: EstadoTrabajo = "agendado") => {
     setEditingTrabajoId(null);
     setFVehiculo("");
     setFCliente("");
@@ -533,9 +597,15 @@ export default function TallerModule({
     setFServicio("");
     setFMonto("");
     setFSenia("");
-    setFFecha(getTomorrowIso());
+    setFFecha(
+      typeof fechaPreseleccionada === "string" && fechaPreseleccionada
+        ? fechaPreseleccionada
+        : modoInicial === "en_taller"
+        ? todayIso
+        : getTomorrowIso()
+    );
     setFHora("09:30");
-    setFEstadoTrabajo("agendado");
+    setFEstadoTrabajo(modoInicial);
     setFMedioPago("transferencia");
     setFEstadoPago("pendiente");
     setModalNuevoTrabajo(true);
@@ -916,50 +986,99 @@ export default function TallerModule({
         </div>
       </section>
 
-      {/* ALERTA INTELIGENTE: TURNOS PARA MAÑANA */}
+      {/* ALERTA INTELIGENTE: TURNOS PARA MAÑANA (SOPORTA 1 O VARIOS EN FILA) */}
       {turnosManianaPendientes.length > 0 && (
-        <div className="bg-gradient-to-r from-amber-950/70 via-[#241b0d] to-[#111726] border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <span className="text-2xl sm:text-3xl">🔔</span>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
-                  Aviso automático: {turnosManianaPendientes.length}{" "}
-                  {config.terminoTurno.toLowerCase()} agendado para mañana
-                </h4>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                  Alerta 24 hs antes
-                </span>
+        <div className="bg-gradient-to-r from-amber-950/70 via-[#241b0d] to-[#111726] border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="text-2xl">🔔</span>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
+                    {turnosManianaPendientes.length === 1
+                      ? `1 ${config.terminoTurno.toLowerCase()} agendado para mañana`
+                      : `${turnosManianaPendientes.length} ${config.terminoTurno.toLowerCase()}s agendados para mañana`}
+                  </h4>
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                    Recordatorio 24 hs antes
+                  </span>
+                </div>
+                {turnosManianaPendientes.length === 1 && (
+                  <p className="text-xs text-slate-200 mt-1">
+                    {turnosManianaPendientes[0].cliente || "Cliente"} —{" "}
+                    <strong>{turnosManianaPendientes[0].vehiculo}</strong> (
+                    {turnosManianaPendientes[0].horaTurno || "09:30"} hs)
+                  </p>
+                )}
               </div>
-              <p className="text-xs text-slate-200 mt-1">
-                {turnosManianaPendientes
-                  .map(
-                    (t) =>
-                      `${t.cliente || "Cliente"} — ${t.vehiculo} (${t.horaTurno || "09:30"} hs)`
-                  )
-                  .join(" · ")}
-              </p>
             </div>
+
+            {turnosManianaPendientes.length === 1 && (
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setModalRecordatorioWsp(turnosManianaPendientes[0])}
+                  className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg cursor-pointer flex items-center gap-1.5"
+                >
+                  <FaWhatsapp className="size-4" />
+                  <span>Enviar Recordatorio x WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => marcarRecordatorioEnviado(turnosManianaPendientes[0].id)}
+                  className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
+                >
+                  <FaCheck className="size-3 text-emerald-400" />
+                  <span>Ya le avisé</span>
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setModalRecordatorioWsp(turnosManianaPendientes[0])}
-              className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg cursor-pointer flex items-center gap-1.5"
-            >
-              <FaWhatsapp className="size-4" />
-              <span>Enviar Recordatorio x WhatsApp</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => marcarRecordatorioEnviado(turnosManianaPendientes[0].id)}
-              className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
-            >
-              <FaCheck className="size-3 text-emerald-400" />
-              <span>Ya le avisé</span>
-            </button>
-          </div>
+          {/* Si hay 2 o más turnos mañana, mostrar lista directa uno por uno */}
+          {turnosManianaPendientes.length > 1 && (
+            <div className="grid gap-2 pt-1 border-t border-amber-400/20">
+              {turnosManianaPendientes.map((t) => {
+                const primerNombre = (t.cliente || t.vehiculo).split(/\s+/)[0];
+                return (
+                  <div
+                    key={t.id}
+                    className="bg-[#0b101b]/85 border border-amber-400/25 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  >
+                    <div className="text-xs">
+                      <span className="font-mono font-black text-amber-300 mr-2">
+                        {t.horaTurno || "09:30"} hs
+                      </span>
+                      <strong className="text-white">{t.cliente || "Cliente"}</strong>
+                      <span className="text-slate-300"> · {t.vehiculo}</span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={`https://wa.me/${cleanSuitePhone(
+                          t.telefono || "",
+                          country
+                        )}?text=${encodeURIComponent(buildMensajeRecordatorio(t))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => marcarRecordatorioEnviado(t.id)}
+                        className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-lg flex items-center gap-1.5"
+                      >
+                        <FaWhatsapp className="size-3.5" />
+                        <span>Avisar a {primerNombre}</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => marcarRecordatorioEnviado(t.id)}
+                        className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
+                      >
+                        ✓ Ya avisé
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -1108,6 +1227,138 @@ export default function TallerModule({
       {/* TAB 1: TRABAJOS Y TURNOS */}
       {activeTab === "trabajos" && (
         <div className="space-y-4">
+          {/* PIZARRA SEMANAL DEL TALLER (LUN A SÁB) */}
+          <div className="bg-[#111726] border border-sky-500/20 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-md">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <FaCalendarAlt className="size-3.5 text-sky-400 shrink-0" />
+                <span className="text-xs sm:text-sm font-extrabold text-white">
+                  Pizarra de la Semana
+                </span>
+                <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  · Tocá un día libre para agendar
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {weekOffset !== 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setWeekOffset(0)}
+                    className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold cursor-pointer mr-1"
+                  >
+                    Hoy
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setWeekOffset((w) => w - 1)}
+                  className="p-1.5 rounded-lg bg-[#0b101b] hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                  title="Semana anterior"
+                >
+                  <FaChevronLeft className="size-2.5" />
+                </button>
+                <span className="text-[11px] font-semibold text-slate-300 px-2">
+                  {pizarraDays[0]?.numeroDia} {pizarraDays[0]?.mesCorto} –{" "}
+                  {pizarraDays[pizarraDays.length - 1]?.numeroDia}{" "}
+                  {pizarraDays[pizarraDays.length - 1]?.mesCorto}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setWeekOffset((w) => w + 1)}
+                  className="p-1.5 rounded-lg bg-[#0b101b] hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                  title="Semana siguiente"
+                >
+                  <FaChevronRight className="size-2.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {pizarraDays.map((day) => (
+                <div
+                  key={day.iso}
+                  className={`rounded-xl p-2.5 border flex flex-col justify-between min-h-[96px] transition-colors ${
+                    day.isToday
+                      ? "bg-sky-950/35 border-sky-400/50"
+                      : day.isTomorrow
+                      ? "bg-[#0d1526] border-amber-400/35"
+                      : "bg-[#0b101b] border-white/10"
+                  }`}
+                >
+                  {/* Cabecera del día + botón rápido '+' */}
+                  <div className="flex items-center justify-between gap-1 pb-1.5 mb-1.5 border-b border-white/5">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-[11px] font-extrabold uppercase text-slate-300">
+                        {day.diaCorto}
+                      </span>
+                      <span className="text-xs font-black text-white">{day.numeroDia}</span>
+                      {day.isToday && (
+                        <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-sky-500 text-slate-950">
+                          HOY
+                        </span>
+                      )}
+                      {day.isTomorrow && (
+                        <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300">
+                          MAÑ
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleAbrirNuevoTrabajo(day.iso, "agendado")}
+                      className="w-5 h-5 rounded-md bg-white/5 hover:bg-sky-500 hover:text-slate-950 text-slate-300 flex items-center justify-center text-xs font-black transition-colors cursor-pointer shrink-0"
+                      title={`Agendar ${config.terminoTurno.toLowerCase()} el ${day.diaCorto} ${day.numeroDia}`}
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  {/* Lista compacta de turnos/autos del día */}
+                  {day.items.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => handleAbrirNuevoTrabajo(day.iso, "agendado")}
+                      className="flex-1 w-full rounded-lg border border-dashed border-emerald-500/20 hover:border-emerald-400/50 hover:bg-emerald-500/5 text-[11px] font-semibold text-emerald-400/80 hover:text-emerald-300 flex items-center justify-center py-2 cursor-pointer transition-colors"
+                    >
+                      Libre
+                    </button>
+                  ) : (
+                    <div className="space-y-1">
+                      {day.items.map((item) => {
+                        const isTurno = estadoDe(item) === "agendado";
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleAbrirEditarTrabajo(item)}
+                            title={`${item.horaTurno ? item.horaTurno + " hs · " : ""}${item.cliente || ""} (${item.vehiculo})`}
+                            className={`w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold truncate border cursor-pointer transition-all flex items-center gap-1.5 ${
+                              isTurno
+                                ? "bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/30"
+                                : "bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border-indigo-500/30"
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                isTurno
+                                  ? item.recordatorioEnviado
+                                    ? "bg-emerald-400"
+                                    : "bg-amber-400"
+                                  : "bg-indigo-400"
+                              }`}
+                            />
+                            <span className="truncate">{getPizarraLabel(item)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
               <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
@@ -1122,7 +1373,7 @@ export default function TallerModule({
 
             <button
               type="button"
-              onClick={handleAbrirNuevoTrabajo}
+              onClick={() => handleAbrirNuevoTrabajo()}
               className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg cursor-pointer flex items-center justify-center gap-2"
             >
               <FaPlus className="size-3.5" />
@@ -1550,6 +1801,40 @@ export default function TallerModule({
               </button>
             </div>
 
+            {/* Selector rápido arriba al crear (Turno vs Ya ingresó hoy) */}
+            {!editingTrabajoId && (
+              <div className="grid grid-cols-2 gap-2 bg-[#0b101b] p-1.5 rounded-2xl border border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFEstadoTrabajo("agendado");
+                    if (fFecha === todayIso) setFFecha(getTomorrowIso());
+                  }}
+                  className={`py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
+                    fEstadoTrabajo === "agendado"
+                      ? "bg-sky-500 text-slate-950 shadow-sm"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  📅 Agendar {config.terminoTurno}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFEstadoTrabajo("en_taller");
+                    setFFecha(todayIso);
+                  }}
+                  className={`py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
+                    fEstadoTrabajo === "en_taller"
+                      ? "bg-indigo-400 text-slate-950 shadow-sm"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  🔧 Entró hoy al Taller
+                </button>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="sm:col-span-2">
                 <label className="block font-bold text-slate-300 mb-1">
@@ -1598,38 +1883,50 @@ export default function TallerModule({
                 />
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Estado</label>
-                <select
-                  value={fEstadoTrabajo}
-                  onChange={(e) => setFEstadoTrabajo(e.target.value as EstadoTrabajo)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
-                >
-                  <option value="agendado">📅 {config.terminoTurno} Agendado</option>
-                  <option value="en_taller">🔧 Ya ingresó al Taller</option>
-                  <option value="entregado">✅ Entregado</option>
-                </select>
-              </div>
+              {editingTrabajoId && (
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">Estado</label>
+                  <select
+                    value={fEstadoTrabajo}
+                    onChange={(e) => setFEstadoTrabajo(e.target.value as EstadoTrabajo)}
+                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                  >
+                    <option value="agendado">📅 {config.terminoTurno} Agendado</option>
+                    <option value="en_taller">🔧 En Taller</option>
+                    <option value="entregado">✅ Entregado</option>
+                  </select>
+                </div>
+              )}
 
-              <div className="grid grid-cols-2 gap-2">
+              <div
+                className={
+                  fEstadoTrabajo === "agendado"
+                    ? `grid grid-cols-2 gap-2 ${editingTrabajoId ? "" : "sm:col-span-2"}`
+                    : editingTrabajoId
+                    ? ""
+                    : "sm:col-span-2"
+                }
+              >
                 <div>
                   <label className="block font-bold text-slate-300 mb-1">Fecha</label>
                   <input
                     type="date"
                     value={fFecha}
                     onChange={(e) => setFFecha(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white"
+                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark]"
                   />
                 </div>
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Hora</label>
-                  <input
-                    type="time"
-                    value={fHora}
-                    onChange={(e) => setFHora(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white"
-                  />
-                </div>
+                {fEstadoTrabajo === "agendado" && (
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Hora</label>
+                    <input
+                      type="time"
+                      value={fHora}
+                      onChange={(e) => setFHora(e.target.value)}
+                      className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark]"
+                    />
+                  </div>
+                )}
               </div>
 
               <div>
@@ -1658,30 +1955,35 @@ export default function TallerModule({
                 />
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Medio de Pago</label>
-                <select
-                  value={fMedioPago}
-                  onChange={(e) => setFMedioPago(e.target.value as MedioPagoLimpio)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
-                >
-                  <option value="transferencia">Transferencia</option>
-                  <option value="efectivo">Efectivo</option>
-                  <option value="tarjeta">Tarjeta</option>
-                </select>
-              </div>
+              {/* Medio de pago y cobro solo cuando ya está en taller o editando */}
+              {(editingTrabajoId || fEstadoTrabajo !== "agendado") && (
+                <>
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Medio de Pago</label>
+                    <select
+                      value={fMedioPago}
+                      onChange={(e) => setFMedioPago(e.target.value as MedioPagoLimpio)}
+                      className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    >
+                      <option value="transferencia">Transferencia</option>
+                      <option value="efectivo">Efectivo</option>
+                      <option value="tarjeta">Tarjeta</option>
+                    </select>
+                  </div>
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Cobro</label>
-                <select
-                  value={fEstadoPago}
-                  onChange={(e) => setFEstadoPago(e.target.value as "cobrado" | "pendiente")}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
-                >
-                  <option value="pendiente">⏳ Pendiente de cobro</option>
-                  <option value="cobrado">✓ Ya cobrado total</option>
-                </select>
-              </div>
+                  <div>
+                    <label className="block font-bold text-slate-300 mb-1">Cobro</label>
+                    <select
+                      value={fEstadoPago}
+                      onChange={(e) => setFEstadoPago(e.target.value as "cobrado" | "pendiente")}
+                      className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    >
+                      <option value="pendiente">⏳ Pendiente de cobro</option>
+                      <option value="cobrado">✓ Ya cobrado total</option>
+                    </select>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
@@ -1945,6 +2247,94 @@ export default function TallerModule({
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* MODAL COLA DE RECORDATORIOS MÚLTIPLES (CUANDO HAY 2+ TURNOS MAÑANA) */}
+      {modalColaRecordatorios && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111726] border border-amber-400/40 rounded-3xl p-5 sm:p-6 w-full max-w-lg space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="font-extrabold text-white text-base">
+                🔔 {config.terminoTurno}s de Mañana
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalColaRecordatorios(false)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-300">
+              Tocá cada botón para abrir WhatsApp con su mensaje personalizado. A medida que los envíes quedan marcados como avisados:
+            </p>
+
+            <div className="space-y-2.5 max-h-[60vh] overflow-y-auto">
+              {trabajos
+                .filter((t) => t.fecha === tomorrowIso && t.estadoTrabajo === "agendado")
+                .sort((a, b) => (a.horaTurno || "09:30").localeCompare(b.horaTurno || "09:30"))
+                .map((t) => {
+                  const nombreCorto = (t.cliente || t.vehiculo).split(/\s+/)[0];
+                  return (
+                    <div
+                      key={t.id}
+                      className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold text-white truncate">
+                          <span className="font-mono text-amber-300 mr-1.5">
+                            {t.horaTurno || "09:30"}
+                          </span>
+                          {t.cliente || "Cliente"}
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate">{t.vehiculo}</div>
+                      </div>
+
+                      {t.recordatorioEnviado ? (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
+                            ✓ Avisado
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => deshacerRecordatorio(t.id)}
+                            className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                          >
+                            Deshacer
+                          </button>
+                        </div>
+                      ) : (
+                        <a
+                          href={`https://wa.me/${cleanSuitePhone(
+                            t.telefono || "",
+                            country
+                          )}?text=${encodeURIComponent(buildMensajeRecordatorio(t))}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => marcarRecordatorioEnviado(t.id)}
+                          className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shrink-0"
+                        >
+                          <FaWhatsapp className="size-3.5" />
+                          <span>Avisar a {nombreCorto}</span>
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setModalColaRecordatorios(false)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer"
+              >
+                Listo
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
