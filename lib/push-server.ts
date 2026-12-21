@@ -1,7 +1,10 @@
-import webpush from "web-push";
+import * as webpushNs from "web-push";
 import { supabase } from "@/lib/supabase";
 import { getTallerDbKey } from "@/lib/taller-sync";
 import type { TallerStoreData, Trabajo } from "@/lib/taller-sync";
+
+const webpush: typeof webpushNs =
+  (webpushNs as unknown as { default?: typeof webpushNs }).default || webpushNs;
 
 // Solo estos talleres pueden usar push (evita que cualquiera llene la base de suscripciones)
 export const PUSH_ALLOWED_SLUGS = ["taller-caja-demo"];
