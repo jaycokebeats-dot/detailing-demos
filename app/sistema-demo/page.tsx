@@ -89,7 +89,20 @@ export default function SistemaDemoPage() {
   };
 
   const handleSavePresupuesto = (nuevo: PresupuestoGuardado, goToTaller?: boolean) => {
-    setPresupuestos((prev) => [nuevo, ...prev]);
+    setPresupuestos((prev) => {
+      const idx = prev.findIndex(
+        (p) =>
+          p.estado === "pendiente" &&
+          p.cliente.toLowerCase() === nuevo.cliente.toLowerCase() &&
+          p.vehiculo.toLowerCase() === nuevo.vehiculo.toLowerCase()
+      );
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = { ...nuevo, id: prev[idx].id };
+        return copy;
+      }
+      return [nuevo, ...prev];
+    });
     if (goToTaller) {
       setActiveSuiteTab("taller");
       showToast("📅 Presupuesto enviado a Taller & Caja listo para agendar turno");
@@ -223,12 +236,12 @@ export default function SistemaDemoPage() {
             </div>
           </div>
 
-          {/* Fila 2: BARRA DE NAVEGACIÓN TODO-EN-UNO EN EL ORDEN EXACTO PEDIDO */}
-          <nav className="grid grid-cols-3 gap-1.5 sm:gap-2.5 bg-[#111726] p-1.5 rounded-2xl border border-white/10">
+          {/* Fila 2: BARRA DE NAVEGACIÓN LIMPIA DE 2 MÓDULOS (Ficha Recepción oculta) */}
+          <nav className="grid grid-cols-2 gap-2 sm:gap-2.5 bg-[#111726] p-1.5 rounded-2xl border border-white/10">
             <button
               type="button"
               onClick={() => setActiveSuiteTab("presupuesto")}
-              className={`py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+              className={`py-2.5 px-3 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
                 activeSuiteTab === "presupuesto"
                   ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
                   : "text-slate-300 hover:text-white hover:bg-white/5"
@@ -243,7 +256,7 @@ export default function SistemaDemoPage() {
             <button
               type="button"
               onClick={() => setActiveSuiteTab("taller")}
-              className={`py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 relative ${
+              className={`py-2.5 px-3 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 relative ${
                 activeSuiteTab === "taller"
                   ? "bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-400/25"
                   : "text-slate-300 hover:text-white hover:bg-white/5"
@@ -256,19 +269,6 @@ export default function SistemaDemoPage() {
                   {pendingQuotesCount}
                 </span>
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSuiteTab("recepcion")}
-              className={`py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
-                activeSuiteTab === "recepcion"
-                  ? "bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <span>📋</span>
-              <span className="truncate">3. Ficha Recepción</span>
             </button>
           </nav>
         </div>
