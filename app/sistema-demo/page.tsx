@@ -96,14 +96,6 @@ export default function SistemaDemoPage() {
     }
   };
 
-  const handleResetDemoData = () => {
-    const fresh = getInitialSuiteTallerData(country);
-    setTrabajos(fresh.trabajos);
-    setGastos(fresh.gastos);
-    setPresupuestos(fresh.presupuestos || []);
-    showToast("✨ Datos de muestra restaurados");
-  };
-
   const handleInstallApp = async () => {
     if (installPrompt) {
       installPrompt.prompt();
@@ -303,7 +295,6 @@ export default function SistemaDemoPage() {
             onChangeTrabajos={setTrabajos}
             onChangeGastos={setGastos}
             onChangePresupuestos={setPresupuestos}
-            onResetDemo={handleResetDemoData}
             onShowToast={showToast}
             externalOpenReminderTrigger={reminderTrigger}
           />

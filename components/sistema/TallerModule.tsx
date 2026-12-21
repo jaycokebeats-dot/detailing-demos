@@ -38,7 +38,7 @@ import {
 
 type MedioPagoLimpio = "efectivo" | "transferencia" | "tarjeta";
 
-interface TallerModuleProps {
+export interface TallerModuleProps {
   biz: Business;
   country: SuiteCountryCode;
   trabajos: Trabajo[];
@@ -47,7 +47,6 @@ interface TallerModuleProps {
   onChangeTrabajos: (next: Trabajo[]) => void;
   onChangeGastos: (next: Gasto[]) => void;
   onChangePresupuestos: (next: PresupuestoGuardado[]) => void;
-  onResetDemo: () => void;
   onShowToast: (msg: string) => void;
   externalOpenReminderTrigger?: number;
 }
@@ -120,7 +119,6 @@ export default function TallerModule({
   onChangeTrabajos,
   onChangeGastos,
   onChangePresupuestos,
-  onResetDemo,
   onShowToast,
   externalOpenReminderTrigger,
 }: TallerModuleProps) {
@@ -552,77 +550,38 @@ export default function TallerModule({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
-          {/* Selector de Calendario Mensual (Flechas + Calendario PC/Móvil) */}
-          <div className="flex items-center gap-1 bg-[#0b101b] border border-sky-500/30 rounded-xl px-1.5 py-1 text-xs text-sky-200 shadow-inner">
-            <button
-              type="button"
-              onClick={() => setMesFiltro((m) => shiftMonth(m, -1))}
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
-              title="Mes anterior"
-            >
-              <FaChevronLeft className="size-3" />
-            </button>
-            <div className="flex items-center gap-1.5 px-1.5">
-              <FaCalendarAlt className="size-3.5 text-sky-400 shrink-0" />
-              <input
-                type="month"
-                value={mesFiltro}
-                onChange={(e) => {
-                  if (e.target.value) setMesFiltro(e.target.value);
-                }}
-                className="bg-transparent border-none text-xs font-extrabold text-white focus:outline-none cursor-pointer [color-scheme:dark]"
-                title="Seleccionar mes y año"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setMesFiltro((m) => shiftMonth(m, 1))}
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
-              title="Mes siguiente"
-            >
-              <FaChevronRight className="size-3" />
-            </button>
-          </div>
-
-          {/* Botón de Notificaciones al Celular */}
+        <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+          {/* Icono discreto de Alertas al Celular */}
           {notifSupported && (
             <button
               type="button"
               onClick={() => sendDeviceNotification(turnosManianaPendientes[0], true)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 shadow-md active:scale-95 ${
+              className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center relative ${
                 notifPermission === "granted"
-                  ? "bg-amber-400 hover:bg-amber-300 text-slate-950"
-                  : "bg-sky-500 hover:bg-sky-400 text-slate-950"
+                  ? "bg-slate-900 hover:bg-slate-800 border-sky-500/35 text-sky-400"
+                  : "bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-white"
               }`}
-              title="Activar o probar cómo suena la alerta de turno en el celular"
+              title={
+                notifPermission === "granted"
+                  ? "Notificaciones activas (tocar para probar alerta)"
+                  : "Activar notificaciones de turnos en el celular"
+              }
             >
               <FaBell className="size-3.5" />
-              <span>
-                {notifPermission === "granted"
-                  ? "Probar Alerta en Celu"
-                  : "Activar Alertas al Celu"}
-              </span>
+              {notifPermission === "granted" && (
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              )}
             </button>
           )}
 
+          {/* Icono discreto de Privacidad */}
           <button
             type="button"
             onClick={() => setOcultarMontos(!ocultarMontos)}
-            className="p-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-            title="Modo privacidad de montos"
+            className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center justify-center"
+            title={ocultarMontos ? "Mostrar montos" : "Ocultar montos (modo privacidad)"}
           >
-            {ocultarMontos ? <FaEyeSlash className="size-3.5" /> : <FaEye className="size-3.5" />}
-            <span className="hidden sm:inline">{ocultarMontos ? "Mostrar" : "Privacidad"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onResetDemo}
-            className="p-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
-            title="Restaurar autos y caja de ejemplo"
-          >
-            🔄 Restaurar Demo
+            {ocultarMontos ? <FaEyeSlash className="size-3.5 text-amber-300" /> : <FaEye className="size-3.5" />}
           </button>
         </div>
       </div>
@@ -765,66 +724,100 @@ export default function TallerModule({
         </div>
       )}
 
-      {/* SOLAPAS INTERNAS DE TALLER & CAJA (SIN CARTERA DE CHEQUES) */}
-      <div className="flex items-center gap-2 border-b border-white/10 pb-2 overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab("trabajos")}
-          className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
-            activeTab === "trabajos"
-              ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-              : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
-          }`}
-        >
-          <FaCar className="size-4" />
-          <span>
-            Autos & {config.terminoTurno}s ({trabajosMes.length})
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("presupuestos")}
-          className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
-            activeTab === "presupuestos"
-              ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-              : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
-          }`}
-        >
-          <FaCalendarCheck className="size-4" />
-          <span>{config.terminoCotizacion}es</span>
-          {presupuestosPendientes.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950">
-              {presupuestosPendientes.length}
+      {/* SOLAPAS INTERNAS + SELECTOR DE MES DISCRETO A LA DERECHA */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-white/10 pb-2.5">
+        <div className="flex items-center gap-2 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab("trabajos")}
+            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+              activeTab === "trabajos"
+                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
+                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+            }`}
+          >
+            <FaCar className="size-3.5" />
+            <span>
+              Autos & {config.terminoTurno}s ({trabajosMes.length})
             </span>
-          )}
-        </button>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("gastos")}
-          className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
-            activeTab === "gastos"
-              ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-              : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
-          }`}
-        >
-          <FaFileInvoiceDollar className="size-4" />
-          <span>Gastos ({gastosMes.length})</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("presupuestos")}
+            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+              activeTab === "presupuestos"
+                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
+                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+            }`}
+          >
+            <FaCalendarCheck className="size-3.5" />
+            <span>{config.terminoCotizacion}es</span>
+            {presupuestosPendientes.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950">
+                {presupuestosPendientes.length}
+              </span>
+            )}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("balance")}
-          className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
-            activeTab === "balance"
-              ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-              : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
-          }`}
-        >
-          <FaCheckCircle className="size-4" />
-          <span>Resumen de Caja</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("gastos")}
+            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+              activeTab === "gastos"
+                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
+                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+            }`}
+          >
+            <FaFileInvoiceDollar className="size-3.5" />
+            <span>Gastos ({gastosMes.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("balance")}
+            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+              activeTab === "balance"
+                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
+                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+            }`}
+          >
+            <FaCheckCircle className="size-3.5" />
+            <span>Resumen</span>
+          </button>
+        </div>
+
+        {/* Selector de mes compacto y discreto */}
+        <div className="flex items-center gap-0.5 bg-[#111726] border border-white/10 rounded-xl px-1.5 py-1 text-xs text-slate-300 self-end sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setMesFiltro((m) => shiftMonth(m, -1))}
+            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
+            title="Mes anterior"
+          >
+            <FaChevronLeft className="size-2.5" />
+          </button>
+          <div className="flex items-center gap-1.5 px-1">
+            <FaCalendarAlt className="size-3 text-slate-400 shrink-0" />
+            <input
+              type="month"
+              value={mesFiltro}
+              onChange={(e) => {
+                if (e.target.value) setMesFiltro(e.target.value);
+              }}
+              className="bg-transparent border-none text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer [color-scheme:dark]"
+              title="Cambiar mes"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setMesFiltro((m) => shiftMonth(m, 1))}
+            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
+            title="Mes siguiente"
+          >
+            <FaChevronRight className="size-2.5" />
+          </button>
+        </div>
       </div>
 
       {/* TAB 1: TRABAJOS Y TURNOS */}
