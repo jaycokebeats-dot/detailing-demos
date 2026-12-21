@@ -1,4 +1,4 @@
-const CACHE_NAME = "sistema-taller-suite-v1";
+const CACHE_NAME = "sistema-taller-suite-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -22,21 +22,47 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+// Notificación PUSH real: llega desde el servidor aunque la app esté cerrada
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (e) {
+    payload = { title: "Recordatorio de turno", body: event.data ? event.data.text() : "" };
+  }
+
+  const title = payload.title || "Recordatorio de turno";
+  const options = {
+    body: payload.body || "Tenés un turno agendado para mañana.",
+    icon: payload.icon || "/icon-taller.png",
+    badge: "/icon-taller.png",
+    tag: payload.tag || "turno-recordatorio",
+    renotify: true,
+    data: {
+      url: payload.url || "/taller-caja-demo?tab=taller&recordatorio=1",
+      trabajoId: payload.trabajoId || null,
+    },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl =
-    (event.notification.data && event.notification.data.url) ||
-    "/sistema-demo?tab=taller&recordatorio=1";
+  const data = event.notification.data || {};
+  const targetUrl = data.url || "/taller-caja-demo?tab=taller&recordatorio=1";
+  const targetPath = new URL(targetUrl, self.location.origin).pathname;
 
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
         for (const client of clientList) {
-          if (client.url.includes("/sistema-demo") && "focus" in client) {
+          const clientPath = new URL(client.url).pathname;
+          if (clientPath === targetPath && "focus" in client) {
             client.postMessage({
               type: "OPEN_REMINDER_MODAL",
-              trabajoId: event.notification.data && event.notification.data.trabajoId,
+              trabajoId: data.trabajoId,
             });
             return client.focus();
           }

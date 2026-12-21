@@ -1,0 +1,23 @@
+{
+  "name": "Apex Detail — Taller & Caja",
+  "short_name": "Taller & Caja",
+  "description": "Agenda de turnos, recordatorios al celular y control de caja para tu taller.",
+  "start_url": "/taller-caja-demo",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-taller.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-taller.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

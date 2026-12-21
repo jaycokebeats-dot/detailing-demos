@@ -50,6 +50,34 @@ export interface TallerModuleProps {
   onChangePresupuestos: (next: PresupuestoGuardado[]) => void;
   onShowToast: (msg: string) => void;
   externalOpenReminderTrigger?: number;
+  /** Si se pasa, activa notificaciones push reales (con la app cerrada) para este taller */
+  pushSlug?: string;
+}
+
+const VAPID_PUBLIC_KEY =
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
+  "BE8SX88Qu_gfvYguK-V80-RwBOkHfnnv7rNTij2hF0UAUCmvGh66VWK0bWgnrHWY1zUJQKF4oi5cL-wqFdGbbDE";
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+// "Listo para retirar" ya no es un estado: se considera "En taller" (con botón de aviso)
+function estadoDe(t: Trabajo): EstadoTrabajo {
+  const e = t.estadoTrabajo || "en_taller";
+  return e === "listo" ? "en_taller" : e;
+}
+
+function formatHoraAviso(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
 const CATEGORIAS_GASTO: Record<GastoCategoria, { label: string; icon: string }> = {
@@ -122,6 +150,7 @@ export default function TallerModule({
   onChangePresupuestos,
   onShowToast,
   externalOpenReminderTrigger,
+  pushSlug,
 }: TallerModuleProps) {
   const config = SUITE_COUNTRIES[country];
   const [activeTab, setActiveTab] = useState<
@@ -140,6 +169,7 @@ export default function TallerModule({
   // Permiso de notificaciones nativas del celular / navegador
   const [notifSupported, setNotifSupported] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>("default");
+  const [pushActive, setPushActive] = useState(false);
 
   // Modales
   const [modalNuevoTrabajo, setModalNuevoTrabajo] = useState(false);
@@ -194,16 +224,94 @@ export default function TallerModule({
     [trabajos, tomorrowIso]
   );
 
-  // Registrar Service Worker y leer estado de notificaciones
+  const turnosManianaAvisados = useMemo(
+    () =>
+      trabajos.filter(
+        (t) =>
+          t.fecha === tomorrowIso && t.estadoTrabajo === "agendado" && t.recordatorioEnviado
+      ),
+    [trabajos, tomorrowIso]
+  );
+
+  const postSubscription = async (sub: PushSubscription) => {
+    if (!pushSlug) return;
+    try {
+      await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: pushSlug,
+          subscription: sub.toJSON(),
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          country,
+          path: window.location.pathname,
+        }),
+      });
+    } catch {}
+  };
+
+  // Registrar Service Worker, leer permisos y re-sincronizar la suscripción push
   useEffect(() => {
-    if (typeof window !== "undefined" && "Notification" in window) {
-      setNotifSupported(true);
-      setNotifPermission(Notification.permission);
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw-sistema.js").catch(() => {});
-      }
-    }
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    setNotifSupported(true);
+    setNotifPermission(Notification.permission);
+    if (!("serviceWorker" in navigator)) return;
+
+    navigator.serviceWorker
+      .register("/sw-sistema.js")
+      .then(async () => {
+        if (!pushSlug || Notification.permission !== "granted" || !("PushManager" in window)) return;
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          setPushActive(true);
+          await postSubscription(sub);
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Activar push REAL (llega con la app cerrada y el celu bloqueado)
+  const enablePush = async () => {
+    if (typeof window === "undefined") return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      onShowToast("⚠️ En iPhone primero instalá la app: Compartir → Agregar a pantalla de inicio.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setNotifPermission(perm);
+    if (perm !== "granted") {
+      onShowToast("⚠️ Permiso denegado. Habilitá las notificaciones en los ajustes del navegador.");
+      return;
+    }
+    try {
+      await navigator.serviceWorker.register("/sw-sistema.js");
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+        });
+      }
+      await postSubscription(sub);
+      setPushActive(true);
+      const res = await fetch("/api/push/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: pushSlug, endpoint: sub.endpoint }),
+      });
+      onShowToast(
+        res.ok
+          ? "🔔 ¡Listo! Te mandé una alerta de prueba. Desde ahora te avisamos los turnos de mañana."
+          : "⚠️ Quedó activado, pero falló la alerta de prueba. Probá de nuevo en un momento."
+      );
+    } catch (err) {
+      console.error(err);
+      onShowToast("⚠️ No se pudieron activar las notificaciones en este dispositivo.");
+    }
+  };
 
   // Si tocan la notificación nativa del celular, abrir directo el recordatorio de WhatsApp
   useEffect(() => {
@@ -249,7 +357,7 @@ export default function TallerModule({
       return;
     }
 
-    const target =
+    const target: Trabajo =
       trabajo ||
       turnosManianaPendientes[0] || {
         id: "demo-test",
@@ -270,7 +378,7 @@ export default function TallerModule({
 
     try {
       if ("serviceWorker" in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration("/sistema-demo");
+        const reg = await navigator.serviceWorker.getRegistration();
         const activeReg = reg || (await navigator.serviceWorker.ready);
         if (activeReg && typeof activeReg.showNotification === "function") {
           await activeReg.showNotification(title, {
@@ -279,7 +387,7 @@ export default function TallerModule({
             badge: "/icon-taller.png",
             tag: isManualTest ? `turno-test-${Date.now()}` : `turno-${target.id}`,
             data: {
-              url: "/sistema-demo?tab=taller&recordatorio=1",
+              url: `${window.location.pathname}?tab=taller&recordatorio=1`,
               trabajoId: target.id,
             },
           });
@@ -307,6 +415,7 @@ export default function TallerModule({
   useEffect(() => {
     if (
       typeof window !== "undefined" &&
+      !pushSlug &&
       notifPermission === "granted" &&
       turnosManianaPendientes.length > 0
     ) {
@@ -376,7 +485,7 @@ export default function TallerModule({
       if (
         filtroEstado !== "todos" &&
         filtroEstado !== "pendiente_pago" &&
-        t.estadoTrabajo !== filtroEstado
+        estadoDe(t) !== filtroEstado
       ) {
         return false;
       }
@@ -442,7 +551,7 @@ export default function TallerModule({
     setFSenia(t.senia ? String(t.senia) : "");
     setFFecha(t.fecha || getTomorrowIso());
     setFHora(t.horaTurno || "09:30");
-    setFEstadoTrabajo(t.estadoTrabajo || "agendado");
+    setFEstadoTrabajo(estadoDe(t));
     setFMedioPago(t.medioPago === "cheque" ? "transferencia" : t.medioPago);
     setFEstadoPago(t.estadoPago);
     setModalNuevoTrabajo(true);
@@ -666,10 +775,23 @@ export default function TallerModule({
 
   const marcarRecordatorioEnviado = (id: string) => {
     onChangeTrabajos(
-      trabajos.map((t) => (t.id === id ? { ...t, recordatorioEnviado: true } : t))
+      trabajos.map((t) =>
+        t.id === id
+          ? { ...t, recordatorioEnviado: true, recordatorioEnviadoAt: new Date().toISOString() }
+          : t
+      )
     );
     setModalRecordatorioWsp(null);
-    onShowToast("✅ Recordatorio marcado como enviado");
+    onShowToast("✅ Marcado como avisado. Si fue sin querer, tocá \"Deshacer\" en la tarjeta.");
+  };
+
+  const deshacerRecordatorio = (id: string) => {
+    onChangeTrabajos(
+      trabajos.map((t) =>
+        t.id === id ? { ...t, recordatorioEnviado: false, recordatorioEnviadoAt: undefined } : t
+      )
+    );
+    onShowToast("↩️ Recordatorio otra vez pendiente");
   };
 
   return (
@@ -698,7 +820,9 @@ export default function TallerModule({
           {notifSupported && (
             <button
               type="button"
-              onClick={() => sendDeviceNotification(turnosManianaPendientes[0], true)}
+              onClick={() =>
+                pushSlug ? enablePush() : sendDeviceNotification(turnosManianaPendientes[0], true)
+              }
               className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center relative ${
                 notifPermission === "granted"
                   ? "bg-slate-900 hover:bg-slate-800 border-sky-500/35 text-sky-400"
@@ -711,7 +835,7 @@ export default function TallerModule({
               }
             >
               <FaBell className="size-3.5" />
-              {notifPermission === "granted" && (
+              {notifPermission === "granted" && (!pushSlug || pushActive) && (
                 <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
               )}
             </button>
@@ -836,6 +960,24 @@ export default function TallerModule({
               <span>Ya le avisé</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* RESUMEN DISCRETO: recordatorios de mañana ya enviados */}
+      {turnosManianaPendientes.length === 0 && turnosManianaAvisados.length > 0 && (
+        <div className="bg-emerald-950/30 border border-emerald-500/25 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs text-emerald-200">
+          <FaCheckCircle className="size-4 text-emerald-400 shrink-0" />
+          <span>
+            {turnosManianaAvisados.length === 1
+              ? "1 recordatorio enviado para mañana"
+              : `${turnosManianaAvisados.length} recordatorios enviados para mañana`}
+            {" · "}
+            <span className="text-emerald-300/80">
+              {turnosManianaAvisados
+                .map((t) => `${t.cliente || t.vehiculo} (${formatHoraAviso(t.recordatorioEnviadoAt) || "ok"})`)
+                .join(", ")}
+            </span>
+          </span>
         </div>
       )}
 
@@ -995,7 +1137,6 @@ export default function TallerModule({
                 { id: "todos", label: `Todos (${trabajosMes.length})` },
                 { id: "agendado", label: `📅 ${config.terminoTurno}s` },
                 { id: "en_taller", label: "🔧 En Taller" },
-                { id: "listo", label: "🚗 Listos" },
                 { id: "entregado", label: "✅ Entregados" },
                 { id: "pendiente_pago", label: "⏳ Falta Cobrar" },
               ] as const
@@ -1080,7 +1221,7 @@ export default function TallerModule({
                     </div>
 
                     <select
-                      value={t.estadoTrabajo || "en_taller"}
+                      value={estadoDe(t)}
                       onChange={(e) =>
                         cambiarEstadoTrabajo(t.id, e.target.value as EstadoTrabajo)
                       }
@@ -1088,7 +1229,6 @@ export default function TallerModule({
                     >
                       <option value="agendado">📅 {config.terminoTurno} Agendado</option>
                       <option value="en_taller">🔧 En Taller</option>
-                      <option value="listo">🚗 Listo para Retirar</option>
                       <option value="entregado">✅ Entregado</option>
                     </select>
                   </div>
@@ -1132,7 +1272,7 @@ export default function TallerModule({
 
                   <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
-                      {t.estadoTrabajo === "agendado" && (
+                      {t.estadoTrabajo === "agendado" && !t.recordatorioEnviado && (
                         <button
                           type="button"
                           onClick={() => setModalRecordatorioWsp(t)}
@@ -1143,7 +1283,25 @@ export default function TallerModule({
                         </button>
                       )}
 
-                      {(t.estadoTrabajo === "en_taller" || t.estadoTrabajo === "listo") && (
+                      {t.estadoTrabajo === "agendado" && t.recordatorioEnviado && (
+                        <>
+                          <span className="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5">
+                            <FaCheck className="size-3" />
+                            <span>
+                              Avisado{t.recordatorioEnviadoAt ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}` : ""}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => deshacerRecordatorio(t.id)}
+                            className="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 text-xs font-semibold cursor-pointer"
+                          >
+                            Deshacer
+                          </button>
+                        </>
+                      )}
+
+                      {estadoDe(t) === "en_taller" && (
                         <a
                           href={`https://wa.me/${cleanSuitePhone(
                             t.telefono || "",
@@ -1449,7 +1607,7 @@ export default function TallerModule({
                 >
                   <option value="agendado">📅 {config.terminoTurno} Agendado</option>
                   <option value="en_taller">🔧 Ya ingresó al Taller</option>
-                  <option value="listo">🚗 Terminado / Listo</option>
+                  <option value="entregado">✅ Entregado</option>
                 </select>
               </div>
 

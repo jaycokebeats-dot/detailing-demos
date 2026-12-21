@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Apex Detail Studio — Control de Taller & Caja",
   description:
     "App de gestión para talleres y estudios de detailing: Agenda de turnos, recordatorios al celular, control de caja y gastos.",
-  manifest: "/manifest-sistema.json",
+  manifest: "/manifest-taller-caja.json",
   robots: {
     index: false,
     follow: false,

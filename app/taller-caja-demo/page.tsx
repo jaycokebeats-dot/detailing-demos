@@ -232,6 +232,7 @@ export default function TallerCajaDemoPage() {
             onChangePresupuestos={handlePresupuestosChange}
             onShowToast={showToast}
             externalOpenReminderTrigger={reminderTrigger}
+            pushSlug={DEMO_CLOUD_SLUG}
           />
         </main>
       )}

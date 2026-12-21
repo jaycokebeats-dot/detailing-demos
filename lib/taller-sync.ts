@@ -35,6 +35,7 @@ export type Trabajo = {
   notas?: string;
   presupuestoId?: string;
   recordatorioEnviado?: boolean;
+  recordatorioEnviadoAt?: string; // ISO: cuándo se marcó como avisado
 };
 
 export type PresupuestoGuardado = {
