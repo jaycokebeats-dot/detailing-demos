@@ -14,6 +14,7 @@ import {
   Trabajo,
   fetchTallerCloudData,
   saveTallerCloudData,
+  subscribeToTallerRealtime,
 } from "@/lib/taller-sync";
 
 const DEMO_CLOUD_SLUG = "taller-caja-demo";
@@ -54,23 +55,23 @@ export default function TallerCajaDemoPage() {
         }
 
         const cloud = await fetchTallerCloudData(DEMO_CLOUD_SLUG);
-        if (cloud && (cloud.trabajos.length > 0 || cloud.gastos.length > 0)) {
+        if (cloud !== null) {
           if (mounted) {
-            setTrabajos(cloud.trabajos);
-            setGastos(cloud.gastos);
+            setTrabajos(cloud.trabajos || []);
+            setGastos(cloud.gastos || []);
             setPresupuestos(cloud.presupuestos || []);
             setSyncStatus("synced");
           }
         } else {
-          // Si está vacío en Supabase, inicializar con datos de muestra y guardar en la nube
+          // Si no existe todavía en Supabase, inicializar con datos de muestra y guardar en la nube
           const fresh = getInitialSuiteTallerData(initialCountry);
           if (mounted) {
             setTrabajos(fresh.trabajos);
             setGastos(fresh.gastos);
             setPresupuestos(fresh.presupuestos || []);
           }
-          await saveTallerCloudData(DEMO_CLOUD_SLUG, fresh);
-          if (mounted) setSyncStatus("synced");
+          const res = await saveTallerCloudData(DEMO_CLOUD_SLUG, fresh);
+          if (mounted) setSyncStatus(res.success ? "synced" : "offline");
         }
       } catch {
         const fresh = getInitialSuiteTallerData("AR");
@@ -85,8 +86,34 @@ export default function TallerCajaDemoPage() {
       }
     }
     init();
+
+    // Escuchar cambios en tiempo real desde otros dispositivos (PC <-> Celular)
+    const unsubscribe = subscribeToTallerRealtime(DEMO_CLOUD_SLUG, (data) => {
+      if (!mounted) return;
+      setTrabajos(data.trabajos || []);
+      setGastos(data.gastos || []);
+      setPresupuestos(data.presupuestos || []);
+      setSyncStatus("synced");
+    });
+
+    // Refrescar al volver a abrir la pestaña en el celular
+    const handleVisibility = async () => {
+      if (document.visibilityState === "visible") {
+        const latest = await fetchTallerCloudData(DEMO_CLOUD_SLUG);
+        if (latest && mounted) {
+          setTrabajos(latest.trabajos || []);
+          setGastos(latest.gastos || []);
+          setPresupuestos(latest.presupuestos || []);
+          setSyncStatus("synced");
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
       mounted = false;
+      if (unsubscribe) unsubscribe();
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
@@ -99,14 +126,14 @@ export default function TallerCajaDemoPage() {
     setSyncStatus("saving");
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(async () => {
-      const ok = await saveTallerCloudData(DEMO_CLOUD_SLUG, {
+      const res = await saveTallerCloudData(DEMO_CLOUD_SLUG, {
         trabajos: nextTrabajos,
         gastos: nextGastos,
         presupuestos: nextPresupuestos,
         version: 1,
       });
-      setSyncStatus(ok ? "synced" : "offline");
-    }, 400);
+      setSyncStatus(res.success ? "synced" : "offline");
+    }, 300);
   };
 
   const handleTrabajosChange = (next: Trabajo[]) => {
