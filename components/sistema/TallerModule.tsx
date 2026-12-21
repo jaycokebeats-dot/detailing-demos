@@ -153,7 +153,7 @@ function getPizarraLabel(t: Trabajo): string {
   const baseName = (t.cliente || "").trim()
     ? (t.cliente || "").trim().split(/\s+/)[0]
     : (t.vehiculo || "Auto").trim().split(/\s+/)[0];
-  return t.horaTurno ? `${t.horaTurno} · ${baseName}` : baseName;
+  return estadoDe(t) === "agendado" && t.horaTurno ? `${t.horaTurno} · ${baseName}` : baseName;
 }
 
 export default function TallerModule({
@@ -1391,6 +1391,11 @@ export default function TallerModule({
                               }`}
                             />
                             <span className="truncate">{getPizarraLabel(item)}</span>
+                            {!isTurno && (
+                              <span className="text-[10px] font-semibold text-indigo-300/90 shrink-0">
+                                (en taller)
+                              </span>
+                            )}
                           </button>
                         );
                       })}
