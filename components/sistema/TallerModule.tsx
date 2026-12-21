@@ -4,10 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import {
   FaArrowDown,
   FaBell,
+  FaCalendarAlt,
   FaCalendarCheck,
   FaCar,
   FaCheck,
   FaCheckCircle,
+  FaChevronLeft,
+  FaChevronRight,
   FaClock,
   FaEye,
   FaEyeSlash,
@@ -80,6 +83,34 @@ function formatFechaVisual(iso: string): string {
   return `${d}/${m}/${y.slice(-2)}`;
 }
 
+const MESES_NOMBRES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+];
+
+function formatMesNombre(ym: string): string {
+  if (!ym || !ym.includes("-")) return ym;
+  const [y, m] = ym.split("-");
+  const idx = parseInt(m, 10) - 1;
+  return `${MESES_NOMBRES[idx] || m} ${y}`;
+}
+
+function shiftMonth(ym: string, delta: number): string {
+  const [yStr, mStr] = ym.split("-");
+  const d = new Date(parseInt(yStr, 10), parseInt(mStr, 10) - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export default function TallerModule({
   biz,
   country,
@@ -97,6 +128,10 @@ export default function TallerModule({
   const [activeTab, setActiveTab] = useState<
     "trabajos" | "presupuestos" | "gastos" | "balance"
   >("trabajos");
+  const [mesFiltro, setMesFiltro] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  });
   const [ocultarMontos, setOcultarMontos] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<
@@ -275,23 +310,41 @@ export default function TallerModule({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notifPermission, tomorrowIso]);
 
+  const trabajosMes = useMemo(
+    () => trabajos.filter((t) => t.fecha.startsWith(mesFiltro)),
+    [trabajos, mesFiltro]
+  );
+
+  const gastosMes = useMemo(
+    () => gastos.filter((g) => g.fecha.startsWith(mesFiltro)),
+    [gastos, mesFiltro]
+  );
+
+  const turnosOtrosMeses = useMemo(
+    () =>
+      trabajos.filter(
+        (t) => t.estadoTrabajo === "agendado" && !t.fecha.startsWith(mesFiltro)
+      ),
+    [trabajos, mesFiltro]
+  );
+
   const metricas = useMemo(() => {
-    const totalCobrado = trabajos
+    const totalCobrado = trabajosMes
       .filter((t) => t.estadoPago === "cobrado")
       .reduce((acc, t) => acc + (t.monto || 0), 0);
 
-    const seniasPendientes = trabajos
+    const seniasPendientes = trabajosMes
       .filter((t) => t.estadoPago === "pendiente")
       .reduce((acc, t) => acc + (t.senia || 0), 0);
 
     const ingresosReales = totalCobrado + seniasPendientes;
 
-    const totalPendiente = trabajos
+    const totalPendiente = trabajosMes
       .filter((t) => t.estadoPago === "pendiente")
       .reduce((acc, t) => acc + Math.max(0, (t.monto || 0) - (t.senia || 0)), 0);
 
-    const totalFacturado = trabajos.reduce((acc, t) => acc + (t.monto || 0), 0);
-    const totalGastos = gastos.reduce((acc, g) => acc + (g.monto || 0), 0);
+    const totalFacturado = trabajosMes.reduce((acc, t) => acc + (t.monto || 0), 0);
+    const totalGastos = gastosMes.reduce((acc, g) => acc + (g.monto || 0), 0);
     const gananciaNeta = ingresosReales - totalGastos;
     const margen =
       ingresosReales > 0 ? Math.max(0, Math.round((gananciaNeta / ingresosReales) * 100)) : 0;
@@ -303,13 +356,13 @@ export default function TallerModule({
       totalGastos,
       gananciaNeta,
       margen,
-      cantCobrados: trabajos.filter((t) => t.estadoPago === "cobrado").length,
-      cantPendientes: trabajos.filter((t) => t.estadoPago === "pendiente").length,
+      cantCobrados: trabajosMes.filter((t) => t.estadoPago === "cobrado").length,
+      cantPendientes: trabajosMes.filter((t) => t.estadoPago === "pendiente").length,
     };
-  }, [trabajos, gastos]);
+  }, [trabajosMes, gastosMes]);
 
   const trabajosFiltrados = useMemo(() => {
-    return trabajos.filter((t) => {
+    return trabajosMes.filter((t) => {
       if (filtroEstado === "pendiente_pago" && t.estadoPago !== "pendiente") return false;
       if (
         filtroEstado !== "todos" &&
@@ -325,7 +378,7 @@ export default function TallerModule({
       }
       return true;
     });
-  }, [trabajos, filtroEstado, busqueda]);
+  }, [trabajosMes, filtroEstado, busqueda]);
 
   const presupuestosPendientes = useMemo(
     () => presupuestos.filter((p) => p.estado === "pendiente"),
@@ -377,6 +430,8 @@ export default function TallerModule({
     };
 
     onChangeTrabajos([nuevo, ...trabajos]);
+    const nuevoMes = nuevo.fecha.slice(0, 7);
+    if (nuevoMes !== mesFiltro) setMesFiltro(nuevoMes);
     setModalNuevoTrabajo(false);
     setFVehiculo("");
     setFCliente("");
@@ -418,6 +473,8 @@ export default function TallerModule({
     };
 
     onChangeTrabajos([nuevo, ...trabajos]);
+    const nuevoMes = nuevo.fecha.slice(0, 7);
+    if (nuevoMes !== mesFiltro) setMesFiltro(nuevoMes);
     onChangePresupuestos(
       presupuestos.map((p) =>
         p.id === modalAgendarPres.id ? { ...p, estado: "agendado", trabajoId: nuevo.id } : p
@@ -436,7 +493,7 @@ export default function TallerModule({
 
     const nuevo: Gasto = {
       id: `gasto-${Date.now()}`,
-      fecha: toIsoDate(new Date()),
+      fecha: `${mesFiltro}-${String(new Date().getDate()).padStart(2, "0")}`,
       categoria: gCategoria,
       concepto: gConcepto.trim(),
       monto: montoNum,
@@ -496,6 +553,38 @@ export default function TallerModule({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap shrink-0">
+          {/* Selector de Calendario Mensual (Flechas + Calendario PC/Móvil) */}
+          <div className="flex items-center gap-1 bg-[#0b101b] border border-sky-500/30 rounded-xl px-1.5 py-1 text-xs text-sky-200 shadow-inner">
+            <button
+              type="button"
+              onClick={() => setMesFiltro((m) => shiftMonth(m, -1))}
+              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              title="Mes anterior"
+            >
+              <FaChevronLeft className="size-3" />
+            </button>
+            <div className="flex items-center gap-1.5 px-1.5">
+              <FaCalendarAlt className="size-3.5 text-sky-400 shrink-0" />
+              <input
+                type="month"
+                value={mesFiltro}
+                onChange={(e) => {
+                  if (e.target.value) setMesFiltro(e.target.value);
+                }}
+                className="bg-transparent border-none text-xs font-extrabold text-white focus:outline-none cursor-pointer [color-scheme:dark]"
+                title="Seleccionar mes y año"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setMesFiltro((m) => shiftMonth(m, 1))}
+              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              title="Mes siguiente"
+            >
+              <FaChevronRight className="size-3" />
+            </button>
+          </div>
+
           {/* Botón de Notificaciones al Celular */}
           {notifSupported && (
             <button
@@ -542,9 +631,9 @@ export default function TallerModule({
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-[#111726] border border-sky-500/25 rounded-2xl p-4 shadow-md">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase mb-1">
-            <span>Ingresos</span>
+            <span>Ingresos ({formatMesNombre(mesFiltro).split(" ")[0]})</span>
             <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-bold">
-              {metricas.cantCobrados}/{trabajos.length} autos
+              {metricas.cantCobrados}/{trabajosMes.length} autos
             </span>
           </div>
           <p className="text-lg sm:text-2xl font-black text-white font-mono truncate">
@@ -566,7 +655,7 @@ export default function TallerModule({
             {formatSuiteMoney(metricas.totalGastos, country, ocultarMontos)}
           </p>
           <span className="text-[11px] text-red-400/80 block mt-0.5">
-            {gastos.length} gastos registrados
+            {gastosMes.length} gastos en {formatMesNombre(mesFiltro).split(" ")[0].toLowerCase()}
           </span>
         </div>
 
@@ -689,7 +778,7 @@ export default function TallerModule({
         >
           <FaCar className="size-4" />
           <span>
-            Autos & {config.terminoTurno}s ({trabajos.length})
+            Autos & {config.terminoTurno}s ({trabajosMes.length})
           </span>
         </button>
 
@@ -721,7 +810,7 @@ export default function TallerModule({
           }`}
         >
           <FaFileInvoiceDollar className="size-4" />
-          <span>Gastos ({gastos.length})</span>
+          <span>Gastos ({gastosMes.length})</span>
         </button>
 
         <button
@@ -767,7 +856,7 @@ export default function TallerModule({
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-semibold">
             {(
               [
-                { id: "todos", label: `Todos (${trabajos.length})` },
+                { id: "todos", label: `Todos (${trabajosMes.length})` },
                 { id: "agendado", label: `📅 ${config.terminoTurno}s` },
                 { id: "en_taller", label: "🔧 En Taller" },
                 { id: "listo", label: "🚗 Listos" },
@@ -790,8 +879,34 @@ export default function TallerModule({
             ))}
           </div>
 
+          {turnosOtrosMeses.length > 0 && (
+            <div className="bg-[#101c33] border border-sky-500/35 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5">
+                <FaCalendarAlt className="size-4 text-sky-400 shrink-0" />
+                <span>
+                  Hay <strong>{turnosOtrosMeses.length}</strong>{" "}
+                  {config.terminoTurno.toLowerCase()}(s) agendado(s) en{" "}
+                  <strong>{formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))}</strong>.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMesFiltro(turnosOtrosMeses[0].fecha.slice(0, 7))}
+                className="px-3.5 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold rounded-xl cursor-pointer self-start sm:self-auto"
+              >
+                Ir a {formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))} →
+              </button>
+            </div>
+          )}
+
           <div className="grid gap-3">
-            {trabajosFiltrados.map((t) => {
+            {trabajosFiltrados.length === 0 ? (
+              <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
+                No hay vehículos ni {config.terminoTurno.toLowerCase()}s cargados en{" "}
+                <strong className="text-white">{formatMesNombre(mesFiltro)}</strong>.
+              </div>
+            ) : (
+            trabajosFiltrados.map((t) => {
               const saldoRestante = Math.max(0, (t.monto || 0) - (t.senia || 0));
               return (
                 <div
@@ -921,7 +1036,8 @@ export default function TallerModule({
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       )}
@@ -993,7 +1109,13 @@ export default function TallerModule({
           </div>
 
           <div className="grid gap-2.5">
-            {gastos.map((g) => {
+            {gastosMes.length === 0 ? (
+              <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
+                No hay gastos registrados en{" "}
+                <strong className="text-white">{formatMesNombre(mesFiltro)}</strong>.
+              </div>
+            ) : (
+            gastosMes.map((g) => {
               const cat = CATEGORIAS_GASTO[g.categoria] || CATEGORIAS_GASTO.otro;
               return (
                 <div
@@ -1029,7 +1151,8 @@ export default function TallerModule({
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       )}
@@ -1038,7 +1161,7 @@ export default function TallerModule({
       {activeTab === "balance" && (
         <div className="bg-[#111726] border border-white/10 rounded-3xl p-6 space-y-5">
           <h3 className="text-base font-extrabold text-white">
-            Balance Neto del Estudio ({config.monedaCodigo})
+            Balance Neto de {formatMesNombre(mesFiltro)} ({config.monedaCodigo})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-[#0b101b] border border-slate-800 rounded-2xl p-4">
