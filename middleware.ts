@@ -337,6 +337,25 @@ export function middleware(request: NextRequest) {
       return withNoIndex(res);
     }
 
+    // Suite privada All-in-One de Diego (ruta discreta /app-2112)
+    if (pathname === "/app-2112" || pathname.startsWith("/app-2112/")) {
+      const res = NextResponse.next();
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return withNoIndex(res);
+    }
+
+    // Si alguien intenta adivinar URLs obvias (/app, /suite, /panel), redirigir silenciosamente a la web pública
+    if (pathname === "/app" || pathname === "/suite" || pathname === "/panel") {
+      return NextResponse.redirect(new URL("https://thezonecardetailing.com/", request.url), 308);
+    }
+
+    // Portal público del cliente para ver el estado, fotos y videos de su auto (/estado/[id])
+    if (pathname.startsWith("/estado/")) {
+      const res = NextResponse.next();
+      res.cookies.set("black_line_active_slug", theZoneSlug, { path: "/" });
+      return withNoIndex(res);
+    }
+
     if (pathname === "/checkin") {
       const url = new URL("/checkin", request.url);
       url.searchParams.set("slug", theZoneSlug);
@@ -430,18 +449,24 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Herramienta de Cambio de Aceite & Sticker QR: exclusiva únicamente para The Zone Car Detailing
+  // Herramientas exclusivas únicamente para The Zone Car Detailing (Aceite QR, Carnet, Suite /app-2112 y Estado del Auto)
   if (
     pathname === "/aceite" ||
     pathname === "/cambio-aceite" ||
     pathname === "/sticker-aceite" ||
     pathname === "/control-aceite" ||
-    pathname.startsWith("/carnet/")
+    pathname === "/app-2112" ||
+    pathname.startsWith("/app-2112/") ||
+    pathname.startsWith("/carnet/") ||
+    pathname.startsWith("/estado/")
   ) {
     const isPreviewOrLocal = cleanHost.includes("vercel.app") || cleanHost.includes("localhost");
     if (!isPreviewOrLocal) {
       return NextResponse.redirect(new URL("/", request.url));
     }
+    const res = NextResponse.next();
+    res.cookies.set("black_line_active_slug", "the-zone-car-autospa-detailing", { path: "/" });
+    return withNoIndex(res);
   }
 
   // Bloquear indexación en Google únicamente cuando se accede por el dominio demo (*.vercel.app).
