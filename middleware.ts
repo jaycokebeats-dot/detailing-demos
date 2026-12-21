@@ -63,7 +63,7 @@ export function middleware(request: NextRequest) {
   ) {
     const res = NextResponse.next();
     res.cookies.set("black_line_active_slug", "jds-detailing", { path: "/" });
-    return res;
+    return cleanHost.endsWith(".vercel.app") ? withNoIndex(res) : res;
   }
 
   // Ficha de recepción / Check-in directa para JDS Detailing
@@ -442,6 +442,12 @@ export function middleware(request: NextRequest) {
     if (!isPreviewOrLocal) {
       return NextResponse.redirect(new URL("/", request.url));
     }
+  }
+
+  // Bloquear indexación en Google únicamente cuando se accede por el dominio demo (*.vercel.app).
+  // Los dominios propios (.com / .com.ar) retornan antes y mantienen indexación normal al 100%.
+  if (cleanHost.endsWith(".vercel.app")) {
+    return withNoIndex(NextResponse.next());
   }
 
   return NextResponse.next();

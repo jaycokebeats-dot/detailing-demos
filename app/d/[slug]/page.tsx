@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Landing from "@/components/Landing";
 import DemoClientLanding from "@/components/DemoClientLanding";
@@ -20,6 +21,15 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   if (HIDDEN_SLUGS.has(slug)) return {};
+  const headersList = await headers();
+  const host = headersList.get("host") || "";
+  const cleanHost = host.split(":")[0].toLowerCase();
+  const isDemoHost =
+    !cleanHost ||
+    cleanHost.endsWith(".vercel.app") ||
+    cleanHost === "localhost" ||
+    cleanHost === "127.0.0.1";
+
   const staticBiz = getBusiness(slug);
   const cloudBiz = await getBusinessData(slug);
   const biz = cloudBiz || staticBiz;
@@ -176,9 +186,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             google: process.env.NEXT_PUBLIC_GSC_JDS || "pbVUYmfbysYcbNExax1UEo0h5RI4FBXQuTxfCY_RO9k",
           }
         : undefined,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    alternates: isDemoHost
+      ? undefined
+      : {
+          canonical: canonicalUrl,
+        },
+    ...(isDemoHost
+      ? {
+          robots: {
+            index: false,
+            follow: false,
+            nocache: true,
+            googleBot: {
+              index: false,
+              follow: false,
+              noimageindex: true,
+            },
+          },
+        }
+      : {}),
     manifest: isAmCentro ? "/manifest-am.json" : isTheZone ? "/manifest-thezone.json" : isJds ? "/manifest-jds.json" : undefined,
     keywords: isAmCentro
       ? [

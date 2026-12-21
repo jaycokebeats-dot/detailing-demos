@@ -72,23 +72,20 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     };
   }
 
+  // En el dominio demostrador (*.vercel.app): permitimos el rastreo de /d/* para que Googlebot
+  // pueda leer la cabecera X-Robots-Tag: noindex y desindexar cualquier demo previa, pero sin anunciar sitemap.
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/d/*", "/jds-detailing", "/antes-despues", "/favicon*", "/og*", "/logo/*"],
+        allow: ["/", "/d/*"],
         disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/aceite", "/cambio-aceite", "/sticker-aceite", "/control-aceite", "/carnet/*", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
       },
       {
         userAgent: "Googlebot",
-        allow: ["/", "/d/*", "/jds-detailing", "/antes-despues", "/favicon*", "/og*", "/logo/*"],
+        allow: ["/", "/d/*"],
         disallow: ["/admin", "/admin/*", "/api/*", "/checkin", "/aceite", "/cambio-aceite", "/sticker-aceite", "/control-aceite", "/carnet/*", "/presupuesto", "/taller", "/caja", "/panel-caja", "/gestion"],
       },
-      {
-        userAgent: "Googlebot-Image",
-        allow: ["/", "/favicon*", "/favicon.ico", "/*.png", "/*.svg", "/*.ico", "/*.jpg", "/og*", "/logo/*"],
-      },
     ],
-    sitemap: sitemapUrl,
   };
 }

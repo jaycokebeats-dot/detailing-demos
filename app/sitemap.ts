@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import { getAllBusinesses } from "@/data/businesses";
 
 export const dynamic = "force-dynamic";
 
@@ -82,42 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   }
 
-  // Catálogo completo para el dominio demostrador global
-  const baseUrl = "https://detailing-demos-three.vercel.app";
-  const CUSTOM_DOMAIN_SLUGS = new Set([
-    "am-centro-de-estetica-vehicular",
-    "mc-detail-detailing",
-    "platinum-detallado-automotriz-a-domicilio",
-    "shalom-estetica-automotriz",
-    "the-zone-car-autospa-detailing",
-    "jds-detailing",
-    "jds-detailing-car-estudio",
-  ]);
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/antes-despues`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-  ];
-
-  const businesses = getAllBusinesses();
-  const businessRoutes: MetadataRoute.Sitemap = businesses
-    .filter((b) => b.slug && !b.slug.includes("demo") && !CUSTOM_DOMAIN_SLUGS.has(b.slug))
-    .map((b) => ({
-      url: `${baseUrl}/d/${b.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    }));
-
-  return [...staticRoutes, ...businessRoutes];
+  // En el dominio demostrador (*.vercel.app) NO publicamos ninguna URL en el sitemap
+  // para evitar que Google descubra o indexe demos de prospección.
+  return [];
 }
