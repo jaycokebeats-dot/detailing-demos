@@ -281,25 +281,61 @@ export default function EstadoAutoAdminTool() {
     );
   }, [clienteNombre, vehiculoMarcaModelo, patente, stageObj.label, motivoReparacion, publicLink]);
 
-  const handleCopyLink = async () => {
-    const ok = await handleGuardar();
-    if (!ok) return;
+  const copyTextReliable = async (text: string): Promise<boolean> => {
     try {
-      await navigator.clipboard.writeText(publicLink);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
     } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
   };
 
-  const handleSendWhatsApp = async () => {
-    const ok = await handleGuardar();
-    if (!ok) return;
+  const handleCopyLink = async () => {
+    if (!patente.trim() && !clienteNombre.trim() && !vehiculoMarcaModelo.trim()) {
+      setErrorMsg("Completá al menos la Patente / Placas o el Nombre del Cliente antes de generar el enlace.");
+      return;
+    }
+    // Copiar inmediatamente dentro del evento de clic para que iOS/Safari no bloquee el portapapeles
+    const copied = await copyTextReliable(publicLink);
+    if (copied) {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    }
+    await handleGuardar();
+  };
+
+  const handleSendWhatsApp = () => {
+    if (!patente.trim() && !clienteNombre.trim() && !vehiculoMarcaModelo.trim()) {
+      setErrorMsg("Completá al menos la Patente / Placas o el Nombre del Cliente antes de enviar por WhatsApp.");
+      return;
+    }
+    // Guardar en segundo plano y abrir WhatsApp en el mismo tick del clic para evitar bloqueo de popups en iOS/PWA
+    void handleGuardar(undefined, true);
     let tel = clienteTelefono.replace(/\D/g, "");
     if (tel.length === 10) tel = "52" + tel;
     const url = tel
       ? `https://wa.me/${tel}?text=${encodeURIComponent(mensajeWhatsApp)}`
       : `https://wa.me/?text=${encodeURIComponent(mensajeWhatsApp)}`;
-    window.open(url, "_blank");
+    const win = window.open(url, "_blank");
+    if (!win) {
+      window.location.href = url;
+    }
   };
 
   const handleNuevoAuto = () => {
