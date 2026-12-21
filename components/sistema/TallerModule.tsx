@@ -868,19 +868,19 @@ export default function TallerModule({
       )}
 
       {/* SOLAPAS INTERNAS + SELECTOR DE MES DISCRETO A LA DERECHA */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-white/10 pb-2.5">
-        <div className="flex items-center gap-2 overflow-x-auto">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-white/10 pb-3">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("trabajos")}
-            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === "trabajos"
                 ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
                 : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
             }`}
           >
-            <FaCar className="size-3.5" />
-            <span>
+            <FaCar className="size-3.5 shrink-0" />
+            <span className="truncate">
               Autos & {config.terminoTurno}s ({trabajosMes.length})
             </span>
           </button>
@@ -888,16 +888,16 @@ export default function TallerModule({
           <button
             type="button"
             onClick={() => setActiveTab("presupuestos")}
-            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === "presupuestos"
                 ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
                 : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
             }`}
           >
-            <FaCalendarCheck className="size-3.5" />
-            <span>{config.terminoCotizacion}es</span>
+            <FaCalendarCheck className="size-3.5 shrink-0" />
+            <span className="truncate">{config.terminoCotizacion}es</span>
             {presupuestosPendientes.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950 shrink-0">
                 {presupuestosPendientes.length}
               </span>
             )}
@@ -906,27 +906,27 @@ export default function TallerModule({
           <button
             type="button"
             onClick={() => setActiveTab("gastos")}
-            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === "gastos"
                 ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
                 : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
             }`}
           >
-            <FaFileInvoiceDollar className="size-3.5" />
-            <span>Gastos ({gastosMes.length})</span>
+            <FaFileInvoiceDollar className="size-3.5 shrink-0" />
+            <span className="truncate">Gastos ({gastosMes.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("balance")}
-            className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0 ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === "balance"
                 ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
                 : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
             }`}
           >
-            <FaCheckCircle className="size-3.5" />
-            <span>Resumen</span>
+            <FaCheckCircle className="size-3.5 shrink-0" />
+            <span className="truncate">Resumen</span>
           </button>
         </div>
 
@@ -988,8 +988,8 @@ export default function TallerModule({
             </button>
           </div>
 
-          {/* Filtros rápidos */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-semibold">
+          {/* Filtros rápidos (sin scroll horizontal oculto en celular) */}
+          <div className="flex flex-wrap items-center gap-1.5 pb-1 text-xs font-semibold">
             {(
               [
                 { id: "todos", label: `Todos (${trabajosMes.length})` },
