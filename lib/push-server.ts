@@ -7,7 +7,9 @@ const webpush: typeof webpushNs =
   (webpushNs as unknown as { default?: typeof webpushNs }).default || webpushNs;
 
 export function isPushSlugAllowed(slug: string): boolean {
-  return /^(taller-caja-demo|cuenta-[a-z0-9-]{2,40}|visitante-[a-z0-9-]{4,36})$/.test(slug);
+  return /^(taller-caja-demo|agenda-demo|(?:agenda-)?cuenta-[a-z0-9-]{2,40}|(?:agenda-)?visitante-[a-z0-9-]{4,36})$/.test(
+    slug
+  );
 }
 
 export type StoredSub = {
