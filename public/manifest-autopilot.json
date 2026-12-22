@@ -1,0 +1,23 @@
+{
+  "name": "Autopilot — Reservas 24/7 & Taller",
+  "short_name": "Autopilot",
+  "description": "Reservas online con seña automática, pizarra semanal, alertas push y caja para tu taller.",
+  "start_url": "/autopilot-demo",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-taller.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-taller.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

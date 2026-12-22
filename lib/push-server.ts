@@ -7,7 +7,7 @@ const webpush: typeof webpushNs =
   (webpushNs as unknown as { default?: typeof webpushNs }).default || webpushNs;
 
 export function isPushSlugAllowed(slug: string): boolean {
-  return /^(taller-caja-demo|agenda-demo|(?:agenda-)?cuenta-[a-z0-9-]{2,40}|(?:agenda-)?visitante-[a-z0-9-]{4,36})$/.test(
+  return /^(taller-caja-demo|agenda-demo|autopilot-demo|(?:agenda-|autopilot-)?cuenta-[a-z0-9-]{2,40}|(?:agenda-|autopilot-)?visitante-[a-z0-9-]{4,36})$/.test(
     slug
   );
 }
