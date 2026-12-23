@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  FaClock,
-  FaCopy,
-  FaExternalLinkAlt,
-  FaPlus,
-  FaSave,
-  FaSlidersH,
-  FaTrash,
-} from "react-icons/fa";
+  FiCheck,
+  FiClock,
+  FiCopy,
+  FiExternalLink,
+  FiPlus,
+  FiSliders,
+  FiTrash2,
+} from "react-icons/fi";
 import {
   AutopilotAddon,
   AutopilotBookingConfig,
@@ -66,12 +66,17 @@ export default function AutopilotConfigModule({
 }: AutopilotConfigModuleProps) {
   const [draft, setDraft] = useState<AutopilotBookingConfig>(config);
   const [saving, setSaving] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const [newPkgNombre, setNewPkgNombre] = useState("");
   const [newPkgPrecio, setNewPkgPrecio] = useState("");
-  const [newPkgDuracion, setNewPkgDuracion] = useState("180");
 
   const [newAddNombre, setNewAddNombre] = useState("");
   const [newAddPrecio, setNewAddPrecio] = useState("");
+
+  useEffect(() => {
+    setDraft(config);
+  }, [config]);
 
   const countryMeta = SUITE_COUNTRIES[country];
 
@@ -81,7 +86,7 @@ export default function AutopilotConfigModule({
     await onSaveConfig(next);
     setSaving(false);
     if (!silent) {
-      onShowToast("✅ Configuración de reservas online actualizada");
+      onShowToast("Configuración guardada");
     }
   };
 
@@ -107,7 +112,7 @@ export default function AutopilotConfigModule({
     const nombre = newPkgNombre.trim();
     const precioBase = Math.max(0, Number(newPkgPrecio || 0));
     if (!nombre || !precioBase) {
-      onShowToast("⚠️ Escribí nombre y precio base del paquete.");
+      onShowToast("Ingresá nombre y precio base del paquete.");
       return;
     }
     const nuevo: AutopilotPackage = {
@@ -115,7 +120,7 @@ export default function AutopilotConfigModule({
       nombre,
       descripcion: "Servicio profesional con productos certificados y acabado de exhibición.",
       precioBase,
-      duracionMin: Math.max(30, Number(newPkgDuracion || 180)),
+      duracionMin: 180,
       activo: true,
     };
     setNewPkgNombre("");
@@ -127,13 +132,13 @@ export default function AutopilotConfigModule({
     const nombre = newAddNombre.trim();
     const precio = Math.max(0, Number(newAddPrecio || 0));
     if (!nombre || !precio) {
-      onShowToast("⚠️ Escribí nombre y precio del adicional.");
+      onShowToast("Ingresá nombre y precio del adicional.");
       return;
     }
     const nuevo: AutopilotAddon = {
       id: `add-${Date.now()}`,
       nombre,
-      descripcion: "Servicio adicional durante tu cita.",
+      descripcion: "Adicional opcional durante la cita.",
       precio,
       duracionExtraMin: 30,
       activo: true,
@@ -145,110 +150,132 @@ export default function AutopilotConfigModule({
 
   const handleCopyPublicLink = () => {
     navigator.clipboard?.writeText(publicUrl).catch(() => {});
-    onShowToast("🔗 Link de reservas copiado para pegar en Instagram o WhatsApp");
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2200);
+    onShowToast("Link copiado para Instagram o WhatsApp");
   };
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Banner superior con el Link Público del Taller */}
-      <div className="bg-gradient-to-br from-emerald-500/15 via-[#111827] to-sky-500/10 border border-emerald-400/35 rounded-3xl p-5 shadow-xl space-y-4">
+      {/* Tarjeta Link Público del Estudio */}
+      <div className="bg-[#111113] border border-white/[0.1] rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-              ⚡ Tu Link Público 24/7 (Instagram / WhatsApp / Google Maps)
-            </span>
-            <h2 className="text-lg sm:text-xl font-black text-white">
-              Tus clientes cotizan solos, eligen horario libre y dejan la{" "}
-              {countryMeta.terminoSenia.toLowerCase()}
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                Portal público 24/7
+              </span>
+            </div>
+            <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+              Link de autogestión para Instagram, Google Maps y WhatsApp
             </h2>
-            <p className="text-xs text-slate-300">
-              Cada reserva bloquea el horario en tu Pizarra, suma el anticipo en Caja y te hace
-              sonar una alerta Push en el celular.
+            <p className="text-xs text-zinc-400">
+              Tus clientes cotizan por tamaño de auto, ven solo huecos libres y dejan la{" "}
+              {countryMeta.terminoSenia.toLowerCase()} pagada.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCopyPublicLink}
-              className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              className="py-2.5 px-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <FaCopy />
-              <span>Copiar mi Link</span>
+              {copiedLink ? <FiCheck className="w-3.5 h-3.5 text-emerald-400" /> : <FiCopy className="w-3.5 h-3.5" />}
+              <span>{copiedLink ? "Copiado" : "Copiar link"}</span>
             </button>
             <button
               type="button"
               onClick={onOpenClientPreview}
-              className="py-2.5 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/20"
+              className="py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <FaExternalLinkAlt />
-              <span>Probar como Cliente</span>
+              <span>Vista cliente</span>
+              <FiExternalLink className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="bg-[#090d16]/80 border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-mono text-sky-300 overflow-x-auto">
-          <span className="truncate">{publicUrl}</span>
+        <div className="bg-[#09090b] border border-white/[0.07] rounded-xl px-3.5 py-2.5 text-xs font-mono text-zinc-300 truncate">
+          {publicUrl}
         </div>
       </div>
 
-      {/* 1. Modo de Confirmación y Seña / Anticipo */}
-      <div className="bg-[#111827] border border-white/10 rounded-3xl p-5 space-y-4">
+      {/* 1. Reglas de Reserva y Cobro de Seña */}
+      <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-            <FaSlidersH className="text-sky-400" />
-            <span>1. Modo de Reserva y Cobro de {countryMeta.terminoSenia}</span>
-          </h3>
-          {saving && <span className="text-xs text-sky-400 font-bold">Guardando...</span>}
+          <div className="flex items-center gap-2">
+            <FiSliders className="w-4 h-4 text-zinc-400" />
+            <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight">
+              Confirmación y {countryMeta.terminoSenia.toLowerCase()}
+            </h3>
+          </div>
+          <span className="text-[11px] text-zinc-500">
+            {saving ? "Guardando..." : "Guardado automático"}
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() =>
-              updateAndPersist({ ...draft, bookingMode: "instant_deposit" })
+              updateAndPersist({ ...draft, bookingMode: "instant_deposit" }, true)
             }
-            className={`p-4 rounded-2xl border text-left cursor-pointer transition-all ${
+            className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
               draft.bookingMode === "instant_deposit"
-                ? "bg-emerald-500/15 border-emerald-400"
-                : "bg-[#0b101b] border-white/10 hover:border-white/20"
+                ? "bg-[#18181c] border-white/50"
+                : "bg-[#09090b] border-white/[0.07] hover:border-white/20"
             }`}
           >
-            <span className="text-xs font-black uppercase text-emerald-300 block">
-              ⚡ Automático con {countryMeta.terminoSenia} (Recomendado)
-            </span>
-            <p className="text-xs text-slate-300 mt-1">
-              El cliente paga la {countryMeta.terminoSenia.toLowerCase()} al reservar y el horario
-              se bloquea solo en tu pizarra sin que tengas que contestar mensajes.
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-white">
+                Bloqueo automático con {countryMeta.terminoSenia.toLowerCase()}
+              </span>
+              {draft.bookingMode === "instant_deposit" && (
+                <span className="w-4 h-4 rounded-full bg-white text-zinc-950 flex items-center justify-center">
+                  <FiCheck className="w-2.5 h-2.5 stroke-[2.5]" />
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+              Pide pago de {countryMeta.terminoSenia.toLowerCase()} al reservar para eliminar
+              plantones y bloquea el turno en tu pizarra.
             </p>
           </button>
 
           <button
             type="button"
             onClick={() =>
-              updateAndPersist({ ...draft, bookingMode: "manual_approval" })
+              updateAndPersist({ ...draft, bookingMode: "manual_approval" }, true)
             }
-            className={`p-4 rounded-2xl border text-left cursor-pointer transition-all ${
+            className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
               draft.bookingMode === "manual_approval"
-                ? "bg-sky-500/15 border-sky-400"
-                : "bg-[#0b101b] border-white/10 hover:border-white/20"
+                ? "bg-[#18181c] border-white/50"
+                : "bg-[#09090b] border-white/[0.07] hover:border-white/20"
             }`}
           >
-            <span className="text-xs font-black uppercase text-sky-300 block">
-              ✋ Con aprobación manual del taller
-            </span>
-            <p className="text-xs text-slate-300 mt-1">
-              El cliente solicita día y paquete sin pagar todavía; te llega una alerta al celular
-              para confirmarlo vos.
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-white">
+                Solicitud sin pago previo
+              </span>
+              {draft.bookingMode === "manual_approval" && (
+                <span className="w-4 h-4 rounded-full bg-white text-zinc-950 flex items-center justify-center">
+                  <FiCheck className="w-2.5 h-2.5 stroke-[2.5]" />
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+              El cliente elige servicio y horario sin abonar online; recibís alerta en el celular
+              para aprobarlo.
             </p>
           </button>
         </div>
 
         {draft.bookingMode === "instant_deposit" && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-              <label className="text-xs font-extrabold text-slate-300 block">
-                Tipo de {countryMeta.terminoSenia}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-[#09090b] border border-white/[0.07] rounded-xl p-3.5 space-y-1.5">
+              <label className="text-xs font-medium text-zinc-400 block">
+                Modalidad de {countryMeta.terminoSenia.toLowerCase()}
               </label>
               <select
                 value={draft.depositType}
@@ -262,23 +289,25 @@ export default function AutopilotConfigModule({
                       : country === "CO"
                       ? 100000
                       : 30000;
-                  updateAndPersist({
-                    ...draft,
-                    depositType: nextType,
-                    depositValue: nextVal,
-                  });
+                  updateAndPersist(
+                    {
+                      ...draft,
+                      depositType: nextType,
+                      depositValue: nextVal,
+                    },
+                    true
+                  );
                 }}
-                className="w-full bg-[#111827] border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"
+                className="w-full bg-[#111113] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white outline-none"
               >
-                <option value="percent">Porcentaje del total (%)</option>
+                <option value="percent">Porcentaje (%)</option>
                 <option value="fixed">Monto fijo ({countryMeta.monedaCodigo})</option>
               </select>
             </div>
 
-            <div className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-              <label className="text-xs font-extrabold text-slate-300 block">
-                Valor de {countryMeta.terminoSenia}{" "}
-                {draft.depositType === "percent" ? "(%)" : `(${countryMeta.monedaSimbolo})`}
+            <div className="bg-[#09090b] border border-white/[0.07] rounded-xl p-3.5 space-y-1.5">
+              <label className="text-xs font-medium text-zinc-400 block">
+                Valor {draft.depositType === "percent" ? "(%)" : `(${countryMeta.monedaSimbolo})`}
               </label>
               <input
                 type="number"
@@ -286,64 +315,69 @@ export default function AutopilotConfigModule({
                 onChange={(e) =>
                   setDraft({ ...draft, depositValue: Number(e.target.value || 0) })
                 }
-                onBlur={() => updateAndPersist(draft)}
-                className="w-full bg-[#111827] border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-bold outline-none"
+                onBlur={() => updateAndPersist(draft, true)}
+                className="w-full bg-[#111113] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
               />
             </div>
 
-            <div className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-              <label className="text-xs font-extrabold text-slate-300 block">
-                Cupos por horario (autos a la vez)
+            <div className="bg-[#09090b] border border-white/[0.07] rounded-xl p-3.5 space-y-1.5">
+              <label className="text-xs font-medium text-zinc-400 block">
+                Capacidad simultánea
               </label>
               <select
                 value={draft.capacidadSimultanea}
                 onChange={(e) =>
-                  updateAndPersist({
-                    ...draft,
-                    capacidadSimultanea: Number(e.target.value || 1),
-                  })
+                  updateAndPersist(
+                    {
+                      ...draft,
+                      capacidadSimultanea: Number(e.target.value || 1),
+                    },
+                    true
+                  )
                 }
-                className="w-full bg-[#111827] border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"
+                className="w-full bg-[#111113] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white outline-none"
               >
-                <option value={1}>1 vehículo por horario</option>
-                <option value={2}>2 vehículos en simultáneo</option>
-                <option value={3}>3 vehículos en simultáneo</option>
+                <option value={1}>1 auto por turno</option>
+                <option value={2}>2 autos en simultáneo</option>
+                <option value={3}>3 autos en simultáneo</option>
               </select>
             </div>
           </div>
         )}
 
-        <div className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 space-y-2">
+        <div className="bg-[#09090b] border border-white/[0.07] rounded-xl p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <label className="text-xs font-extrabold text-slate-300">
-              Datos para Transferencia ({country === "MX" ? "CLABE SPEI" : country === "CO" ? "Bancolombia / Nequi" : "Alias / CBU"}):
-            </label>
-            <div className="flex items-center gap-3 text-xs">
-              <label className="flex items-center gap-1.5 cursor-pointer text-slate-300">
+            <span className="text-xs font-medium text-zinc-300">
+              Medios de cobro habilitados
+            </span>
+            <div className="flex items-center gap-4 text-xs">
+              <label className="flex items-center gap-2 cursor-pointer text-zinc-300">
                 <input
                   type="checkbox"
                   checked={draft.permitirTarjetaOnline}
                   onChange={(e) =>
-                    updateAndPersist({
-                      ...draft,
-                      permitirTarjetaOnline: e.target.checked,
-                    })
+                    updateAndPersist(
+                      { ...draft, permitirTarjetaOnline: e.target.checked },
+                      true
+                    )
                   }
+                  className="accent-white"
                 />
-                <span>Cobro con Tarjeta (Stripe/MP)</span>
+                <span>Tarjeta (Stripe / Mercado Pago)</span>
               </label>
-              <label className="flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <label className="flex items-center gap-2 cursor-pointer text-zinc-300">
                 <input
                   type="checkbox"
                   checked={draft.permitirTransferencia}
                   onChange={(e) =>
-                    updateAndPersist({
-                      ...draft,
-                      permitirTransferencia: e.target.checked,
-                    })
+                    updateAndPersist(
+                      { ...draft, permitirTransferencia: e.target.checked },
+                      true
+                    )
                   }
+                  className="accent-white"
                 />
-                <span>Transferencia</span>
+                <span>Transferencia bancaria</span>
               </label>
             </div>
           </div>
@@ -354,23 +388,24 @@ export default function AutopilotConfigModule({
               setDraft({ ...draft, datosTransferencia: e.target.value })
             }
             onBlur={() => updateAndPersist(draft, true)}
-            className="w-full bg-[#111827] border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none"
+            placeholder="CLABE / Alias / Cuenta bancaria"
+            className="w-full bg-[#111113] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-zinc-200 font-mono outline-none"
           />
         </div>
       </div>
 
-      {/* 2. Días de Apertura y Franjas Horarias */}
-      <div className="bg-[#111827] border border-white/10 rounded-3xl p-5 space-y-4">
-        <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-          <FaClock className="text-emerald-400" />
-          <span>2. Días Abiertos y Horarios de Ingreso</span>
-        </h3>
+      {/* 2. Días y Horarios */}
+      <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <FiClock className="w-4 h-4 text-zinc-400" />
+          <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight">
+            Días abiertos y horarios de ingreso
+          </h3>
+        </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-bold text-slate-400 block">
-            Días que recibís vehículos online:
-          </span>
-          <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-zinc-500 block">Días hábiles</span>
+          <div className="flex items-center gap-1.5 flex-wrap">
             {DIAS_OPCIONES.map((d) => {
               const active = draft.diasLaborales.includes(d.day);
               return (
@@ -378,10 +413,10 @@ export default function AutopilotConfigModule({
                   key={d.day}
                   type="button"
                   onClick={() => toggleDay(d.day)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                     active
-                      ? "bg-sky-500 text-slate-950"
-                      : "bg-[#0b101b] text-slate-400 border border-white/10"
+                      ? "bg-white text-zinc-950 font-semibold"
+                      : "bg-[#09090b] text-zinc-500 border border-white/[0.07] hover:text-zinc-300"
                   }`}
                 >
                   {d.label}
@@ -392,10 +427,10 @@ export default function AutopilotConfigModule({
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-bold text-slate-400 block">
-            Franjas horarias que ve el cliente (si ya tenés un auto agendado en esa hora, se oculta sola):
+          <span className="text-xs text-zinc-500 block">
+            Franjas de recepción (se ocultan solas cuando se ocupan)
           </span>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {HORARIOS_SUGERIDOS.map((h) => {
               const active = draft.horariosDisponibles.includes(h);
               return (
@@ -403,13 +438,13 @@ export default function AutopilotConfigModule({
                   key={h}
                   type="button"
                   onClick={() => toggleSlot(h)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono cursor-pointer transition-colors ${
                     active
-                      ? "bg-emerald-400 text-slate-950"
-                      : "bg-[#0b101b] text-slate-400 border border-white/10"
+                      ? "bg-white text-zinc-950 font-semibold"
+                      : "bg-[#09090b] text-zinc-500 border border-white/[0.07] hover:text-zinc-300"
                   }`}
                 >
-                  {h} hs
+                  {h}
                 </button>
               );
             })}
@@ -417,32 +452,31 @@ export default function AutopilotConfigModule({
         </div>
       </div>
 
-      {/* 3. Recargo inteligente por Tamaño de Vehículo (Estilo DetailerMade) */}
-      <div className="bg-[#111827] border border-white/10 rounded-3xl p-5 space-y-4">
+      {/* 3. Multiplicador por Tamaño de Vehículo */}
+      <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
-          <h3 className="text-sm sm:text-base font-black text-white">
-            3. Ajuste Automático por Tamaño de {countryMeta.terminoVehiculo} (4 Categorías)
+          <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight">
+            Tarifa por tamaño de {countryMeta.terminoVehiculo.toLowerCase()}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Nunca más cotices de menos una SUV de 3 filas o una Pick-up: el sistema ajusta el
-            precio base solo.
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Porcentaje adicional automático sobre el precio base (incluye SUV 3 Filas / XL).
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {draft.tamanios.map((tam, idx) => (
             <div
               key={tam.id}
-              className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 space-y-2"
+              className="bg-[#09090b] border border-white/[0.07] rounded-xl p-3.5 space-y-2"
             >
-              <span className="font-extrabold text-xs text-white block">
+              <span className="font-medium text-xs text-white block truncate">
                 {tam.label}
               </span>
-              <span className="text-[11px] text-slate-400 block truncate">
+              <span className="text-[11px] text-zinc-500 block truncate">
                 {tam.ejemplos}
               </span>
               <div className="flex items-center gap-1.5 pt-1">
-                <span className="text-[11px] text-slate-400 font-bold">Recargo:</span>
+                <span className="text-[11px] text-zinc-500">+</span>
                 <input
                   type="number"
                   min={0}
@@ -457,22 +491,22 @@ export default function AutopilotConfigModule({
                     setDraft({ ...draft, tamanios: copy });
                   }}
                   onBlur={() => updateAndPersist(draft, true)}
-                  className="w-16 bg-[#111827] border border-white/15 rounded-lg px-2 py-1 text-xs text-sky-300 font-black text-center outline-none"
+                  className="w-16 bg-[#111113] border border-white/[0.1] rounded-lg px-2 py-1 text-xs text-white font-mono text-center outline-none"
                 />
-                <span className="text-xs font-bold text-sky-300">%</span>
+                <span className="text-xs text-zinc-400 font-mono">%</span>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* 4. Paquetes Principales y Extras (Add-ons) */}
-      <div className="bg-[#111827] border border-white/10 rounded-3xl p-5 space-y-4">
-        <h3 className="text-sm sm:text-base font-black text-white">
-          4. Menú de Paquetes Online
+      {/* 4. Catálogo de Paquetes y Adicionales */}
+      <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-5">
+        <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight">
+          Catálogo de servicios y adicionales
         </h3>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {draft.paquetes.map((pkg, idx) => {
             const xlSize = draft.tamanios[3] || draft.tamanios[draft.tamanios.length - 1];
             const xlPrice = calculatePackagePriceForSize(
@@ -483,10 +517,10 @@ export default function AutopilotConfigModule({
             return (
               <div
                 key={pkg.id}
-                className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3 flex-wrap"
+                className="bg-[#09090b] border border-white/[0.07] rounded-xl p-3.5 flex items-center justify-between gap-3 flex-wrap"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={pkg.activo}
@@ -495,20 +529,19 @@ export default function AutopilotConfigModule({
                         copy[idx] = { ...pkg, activo: e.target.checked };
                         updateAndPersist({ ...draft, paquetes: copy }, true);
                       }}
+                      className="accent-white"
                     />
                     <span
-                      className={`font-extrabold text-xs sm:text-sm ${
-                        pkg.activo ? "text-white" : "text-slate-500 line-through"
+                      className={`font-medium text-xs sm:text-sm ${
+                        pkg.activo ? "text-white" : "text-zinc-600 line-through"
                       }`}
                     >
                       {pkg.nombre}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">
-                    Base: {formatSuiteMoney(pkg.precioBase, country)} → XL 3 Filas:{" "}
-                    <strong className="text-sky-300">
-                      {formatSuiteMoney(xlPrice, country)}
-                    </strong>
+                  <span className="text-[11px] text-zinc-500 font-mono block mt-0.5 pl-6">
+                    Base: {formatSuiteMoney(pkg.precioBase, country)} → XL:{" "}
+                    {formatSuiteMoney(xlPrice, country)}
                   </span>
                 </div>
 
@@ -525,7 +558,7 @@ export default function AutopilotConfigModule({
                       setDraft({ ...draft, paquetes: copy });
                     }}
                     onBlur={() => updateAndPersist(draft, true)}
-                    className="w-28 bg-[#111827] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white font-bold outline-none"
+                    className="w-28 bg-[#111113] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none"
                   />
                   <button
                     type="button"
@@ -533,10 +566,9 @@ export default function AutopilotConfigModule({
                       const nextPkgs = draft.paquetes.filter((p) => p.id !== pkg.id);
                       updateAndPersist({ ...draft, paquetes: nextPkgs });
                     }}
-                    className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 text-xs cursor-pointer"
-                    title="Eliminar paquete"
+                    className="p-2 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer"
                   >
-                    <FaTrash />
+                    <FiTrash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -544,47 +576,47 @@ export default function AutopilotConfigModule({
           })}
         </div>
 
-        {/* Agregar nuevo paquete rápido */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input
             type="text"
             value={newPkgNombre}
             onChange={(e) => setNewPkgNombre(e.target.value)}
-            placeholder="Nuevo paquete (ej: PPF Frontal)"
-            className="sm:col-span-2 bg-[#090d16] border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none"
+            placeholder="Nuevo tratamiento (ej: PPF Frontal)"
+            className="sm:col-span-2 bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-600 outline-none"
           />
           <input
             type="number"
             value={newPkgPrecio}
             onChange={(e) => setNewPkgPrecio(e.target.value)}
             placeholder={`Precio base (${countryMeta.monedaCodigo})`}
-            className="bg-[#090d16] border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none"
+            className="bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white font-mono placeholder:text-zinc-600 outline-none"
           />
           <button
             type="button"
             onClick={handleAddPackage}
-            className="py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            className="py-2 px-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <FaPlus /> Agregar Paquete
+            <FiPlus className="w-3.5 h-3.5" />
+            <span>Agregar</span>
           </button>
         </div>
 
-        {/* Extras / Add-ons */}
-        <div className="border-t border-white/10 pt-4 space-y-2.5">
-          <span className="text-xs font-extrabold text-slate-300 uppercase tracking-wider block">
-            Extras (Add-ons que suman ticket promedio):
+        {/* Adicionales */}
+        <div className="border-t border-white/[0.07] pt-4 space-y-2.5">
+          <span className="text-xs font-medium text-zinc-400 block">
+            Adicionales opcionales (Add-ons)
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {draft.extras.map((add) => (
               <div
                 key={add.id}
-                className="bg-[#0b101b] border border-white/10 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2"
+                className="bg-[#09090b] border border-white/[0.07] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <span className="text-xs font-bold text-white block truncate">
+                  <span className="text-xs font-medium text-white block truncate">
                     {add.nombre}
                   </span>
-                  <span className="text-[11px] text-emerald-400 font-extrabold">
+                  <span className="text-[11px] text-zinc-400 font-mono">
                     +{formatSuiteMoney(add.precio, country)}
                   </span>
                 </div>
@@ -594,9 +626,9 @@ export default function AutopilotConfigModule({
                     const nextAdd = draft.extras.filter((a) => a.id !== add.id);
                     updateAndPersist({ ...draft, extras: nextAdd });
                   }}
-                  className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 text-xs cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer"
                 >
-                  <FaTrash />
+                  <FiTrash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
             ))}
@@ -607,35 +639,25 @@ export default function AutopilotConfigModule({
               type="text"
               value={newAddNombre}
               onChange={(e) => setNewAddNombre(e.target.value)}
-              placeholder="Nuevo extra (ej: Lavado de chasis)"
-              className="bg-[#090d16] border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              placeholder="Nuevo adicional (ej: Lavado de chasis)"
+              className="bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-600 outline-none"
             />
             <input
               type="number"
               value={newAddPrecio}
               onChange={(e) => setNewAddPrecio(e.target.value)}
               placeholder={`Precio (${countryMeta.monedaCodigo})`}
-              className="bg-[#090d16] border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              className="bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white font-mono placeholder:text-zinc-600 outline-none"
             />
             <button
               type="button"
               onClick={handleAddAddon}
-              className="py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+              className="py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-white font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
-              <FaPlus /> Sumar Extra
+              <FiPlus className="w-3.5 h-3.5" />
+              <span>Sumar adicional</span>
             </button>
           </div>
-        </div>
-
-        <div className="pt-2 flex justify-end">
-          <button
-            type="button"
-            onClick={() => updateAndPersist(draft)}
-            className="py-3 px-6 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20"
-          >
-            <FaSave />
-            <span>Guardar Cambios</span>
-          </button>
         </div>
       </div>
     </div>

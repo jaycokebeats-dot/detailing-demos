@@ -26,7 +26,7 @@ export default function ReservarPublicPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 font-sans antialiased selection:bg-white selection:text-zinc-950">
       {ready ? (
         <PublicBookingPortal
           cloudSlug={cloudSlug}

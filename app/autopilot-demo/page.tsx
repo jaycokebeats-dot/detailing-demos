@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FaCopy, FaExternalLinkAlt } from "react-icons/fa";
-import TallerModule from "@/components/sistema/TallerModule";
+import {
+  FiCalendar,
+  FiCheck,
+  FiCopy,
+  FiExternalLink,
+  FiSliders,
+  FiSmartphone,
+} from "react-icons/fi";
+import AutopilotBoardModule from "@/components/sistema/AutopilotBoardModule";
 import AutopilotConfigModule from "@/components/sistema/AutopilotConfigModule";
 import PublicBookingPortal from "@/components/sistema/PublicBookingPortal";
 import {
@@ -24,8 +31,8 @@ import {
   fetchAutopilotConfig,
   getDefaultAutopilotConfig,
   getPublicShareIdFromCloudSlug,
-  saveAutopilotConfig,
   sanitizeAutopilotSlug,
+  saveAutopilotConfig,
 } from "@/lib/autopilot-booking";
 
 type AutopilotTab = "pizarra" | "menu" | "cliente";
@@ -141,6 +148,7 @@ export default function AutopilotDemoPage() {
   const [origin, setOrigin] = useState<string>("https://detailing-demos-three.vercel.app");
 
   const [toast, setToast] = useState<string | null>(null);
+  const [copiedHeaderLink, setCopiedHeaderLink] = useState(false);
   const [loading, setLoading] = useState(true);
   const [syncStatus, setSyncStatus] = useState<"synced" | "saving" | "offline">("synced");
   const [reminderTrigger, setReminderTrigger] = useState(0);
@@ -156,7 +164,7 @@ export default function AutopilotDemoPage() {
 
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 3800);
+    setTimeout(() => setToast(null), 3500);
   };
 
   const biz = useMemo(() => {
@@ -217,7 +225,6 @@ export default function AutopilotDemoPage() {
           setBookingConfig(cloudCfg);
         }
 
-        // Persistir la config inicial en Supabase para que el link público `/reservar` la lea de inmediato
         await saveAutopilotConfig(session.cloudSlug, cloudCfg);
 
         if (cloudTaller !== null) {
@@ -263,7 +270,7 @@ export default function AutopilotDemoPage() {
         const incoming = data.trabajos || [];
         if (incoming.length > prev.length && incoming[0]?.id?.startsWith("online-")) {
           showToast(
-            `⚡ ¡Nueva reserva online agendada! ${incoming[0].cliente} · ${incoming[0].vehiculo}`
+            `Nueva reserva online: ${incoming[0].cliente} · ${incoming[0].vehiculo}`
           );
         }
         return incoming;
@@ -321,11 +328,6 @@ export default function AutopilotDemoPage() {
     persistToCloud(trabajos, next, presupuestos);
   };
 
-  const handlePresupuestosChange = (next: PresupuestoGuardado[]) => {
-    setPresupuestos(next);
-    persistToCloud(trabajos, gastos, next);
-  };
-
   const handleSaveBookingConfig = async (next: AutopilotBookingConfig) => {
     setBookingConfig(next);
     setSyncStatus("saving");
@@ -349,7 +351,7 @@ export default function AutopilotDemoPage() {
       saveTallerCloudData(cloudSlug, freshData),
     ]);
     showToast(
-      `${SUITE_COUNTRIES[nextCountry].bandera} Menú online y moneda adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais}`
+      `Moneda y catálogo adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais} (${SUITE_COUNTRIES[nextCountry].monedaCodigo})`
     );
   };
 
@@ -359,34 +361,47 @@ export default function AutopilotDemoPage() {
   );
 
   return (
-    <div className="admin-scope min-h-screen bg-[#090d16] text-slate-100 font-sans">
+    <div className="admin-scope min-h-screen bg-[#09090b] text-zinc-100 font-sans antialiased selection:bg-white selection:text-zinc-950">
+      {/* Toast Minimalista Dark Luxury */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 bg-slate-900 border border-emerald-400/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+        <div className="fixed top-4 right-4 z-50 bg-[#18181b] border border-white/[0.14] text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
-      {/* Cabecera Autopilot */}
-      <header className="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur-md border-b border-white/10 shadow-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2.5 space-y-3">
+      {/* Cabecera Obsidiana Minimalista (Estilo Linear / Vercel) */}
+      <header className="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-white/[0.07]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 pb-3 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 min-w-0">
+            {/* Marca + Indicador Live */}
+            <div className="flex items-center gap-3.5 min-w-0">
               {customName ? (
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-black text-sm flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-wider">
                     {initials}
                   </div>
                   <div className="min-w-0">
-                    <span className="font-extrabold text-sm sm:text-base text-white block truncate">
+                    <span className="font-semibold text-sm sm:text-base text-white block truncate tracking-tight">
                       {customName}
                     </span>
-                    <span className="text-[11px] text-emerald-400 font-bold block">
-                      ⚡ Autopilot 24/7 ·{" "}
-                      {syncStatus === "synced"
-                        ? "Sincronizado en vivo"
-                        : syncStatus === "saving"
-                        ? "Guardando..."
-                        : "Modo local"}
+                    <span className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          syncStatus === "synced"
+                            ? "bg-emerald-400"
+                            : syncStatus === "saving"
+                            ? "bg-amber-400"
+                            : "bg-zinc-500"
+                        }`}
+                      />
+                      <span>
+                        {syncStatus === "synced"
+                          ? "Autopilot activo"
+                          : syncStatus === "saving"
+                          ? "Sincronizando..."
+                          : "Modo local"}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -396,68 +411,81 @@ export default function AutopilotDemoPage() {
                   <img
                     src="/logo/apex-detail-logo.svg"
                     alt={biz.nombre}
-                    className="h-10 w-auto object-contain shrink-0"
+                    className="h-9 w-auto object-contain shrink-0"
                   />
-                  <div className="hidden sm:block">
-                    <span className="text-[11px] font-black text-emerald-400 uppercase tracking-wider block">
-                      ⚡ Autopilot — Reservas Online 24/7 + Taller & Caja
-                    </span>
-                    <span className="text-xs text-slate-400">
-                      {syncStatus === "synced"
-                        ? "🟢 Conectado en tiempo real con tu link de reservas"
-                        : syncStatus === "saving"
-                        ? "🟡 Guardando cambios..."
-                        : "🟠 Modo local"}
+                  <div className="hidden sm:block border-l border-white/[0.08] pl-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-white tracking-tight">
+                        Autopilot Studio
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            syncStatus === "synced" ? "bg-emerald-400" : "bg-amber-400"
+                          }`}
+                        />
+                        24/7
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-zinc-500 block">
+                      Reservas online, agenda y caja en tiempo real
                     </span>
                   </div>
                 </>
               )}
             </div>
 
+            {/* Acciones Derecha: Copiar Link + Abrir Link + País */}
             <div className="flex items-center gap-2 shrink-0">
-              {/* Botón rápido para abrir el Link Público en otra pestaña */}
-              <a
-                href={publicUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold"
-                title="Abrir la página pública que ven tus clientes"
-              >
-                <FaExternalLinkAlt className="text-[10px]" />
-                <span>Abrir Link Cliente</span>
-              </a>
-
               <button
                 type="button"
                 onClick={() => {
                   navigator.clipboard?.writeText(publicUrl).catch(() => {});
-                  showToast("🔗 Link público copiado al portapapeles");
+                  setCopiedHeaderLink(true);
+                  setTimeout(() => setCopiedHeaderLink(false), 2200);
+                  showToast("Link público copiado al portapapeles");
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-extrabold cursor-pointer"
-                title="Copiar link de reservas"
+                className="h-8 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+                title="Copiar link público de reservas"
               >
-                <FaCopy className="text-[11px]" />
-                <span className="hidden sm:inline">Copiar Link</span>
+                {copiedHeaderLink ? (
+                  <FiCheck className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <FiCopy className="w-3.5 h-3.5" />
+                )}
+                <span className="hidden sm:inline">
+                  {copiedHeaderLink ? "Copiado" : "Link de reservas"}
+                </span>
               </button>
 
-              {/* Selector de país MX / AR / CO */}
-              <div className="flex items-center bg-[#111726] p-1 rounded-xl border border-white/10">
+              <a
+                href={publicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline-flex h-8 px-3 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold items-center gap-1.5 transition-colors"
+                title="Abrir portal público en nueva pestaña"
+              >
+                <span>Abrir portal</span>
+                <FiExternalLink className="w-3 h-3" />
+              </a>
+
+              {/* Selector de Mercado Minimalista (Sin banderas emoji gritonas, código ISO limpio) */}
+              <div className="flex items-center bg-[#111113] p-0.5 rounded-lg border border-white/[0.08]">
                 {(["MX", "AR", "CO"] as SuiteCountryCode[]).map((code) => {
-                  const item = SUITE_COUNTRIES[code];
                   const active = country === code;
                   return (
                     <button
                       key={code}
                       type="button"
                       onClick={() => handleChangeCountry(code)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium transition-colors cursor-pointer ${
                         active
-                          ? "bg-emerald-400 text-slate-950 shadow-sm"
-                          : "text-slate-300 hover:text-white"
+                          ? "bg-white text-zinc-950 font-semibold"
+                          : "text-zinc-500 hover:text-zinc-200"
                       }`}
+                      title={SUITE_COUNTRIES[code].nombrePais}
                     >
-                      <span>{item.bandera}</span>
-                      <span>{code}</span>
+                      {code}
                     </button>
                   );
                 })}
@@ -465,21 +493,27 @@ export default function AutopilotDemoPage() {
             </div>
           </div>
 
-          {/* Navegación de 3 pestañas: Pizarra & Caja | Mi Menú Online | Vista del Cliente */}
-          <nav className="grid grid-cols-3 gap-1.5 sm:gap-2 bg-[#111726] p-1.5 rounded-2xl border border-white/10">
+          {/* Barra de Navegación Monocromática (Cero arcoíris, Cero emojis) */}
+          <nav className="grid grid-cols-3 gap-1 bg-[#111113] p-1 rounded-xl border border-white/[0.07]">
             <button
               type="button"
               onClick={() => setActiveTab("pizarra")}
-              className={`py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-[11px] sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-3 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "pizarra"
-                  ? "bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-400/20"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              <span>📅</span>
-              <span className="truncate">1. Pizarra & Caja</span>
+              <FiCalendar className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Agenda & Caja</span>
               {onlineBookingsCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-slate-950/20">
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                    activeTab === "pizarra"
+                      ? "bg-zinc-950/15 text-zinc-950"
+                      : "bg-white/[0.08] text-zinc-200"
+                  }`}
+                >
                   {onlineBookingsCount}
                 </span>
               )}
@@ -488,49 +522,49 @@ export default function AutopilotDemoPage() {
             <button
               type="button"
               onClick={() => setActiveTab("menu")}
-              className={`py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-[11px] sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-3 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "menu"
-                  ? "bg-sky-400 text-slate-950 shadow-lg shadow-sky-400/20"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              <span>⚙️</span>
-              <span className="truncate">2. Menú & {SUITE_COUNTRIES[country].terminoSenia}</span>
+              <FiSliders className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
+                Servicios & {SUITE_COUNTRIES[country].terminoSenia}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("cliente")}
-              className={`py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-[11px] sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-3 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "cliente"
-                  ? "bg-violet-400 text-slate-950 shadow-lg shadow-violet-400/20"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              <span>📱</span>
-              <span className="truncate">3. Vista Cliente</span>
+              <FiSmartphone className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Vista cliente</span>
             </button>
           </nav>
         </div>
       </header>
 
       {loading ? (
-        <div className="py-24 text-center text-slate-400 text-sm flex flex-col items-center gap-3">
-          <span className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-          <span>Cargando tu taller Autopilot...</span>
+        <div className="py-28 text-center text-zinc-500 text-xs tracking-wide flex flex-col items-center gap-3">
+          <span className="w-5 h-5 border border-zinc-300 border-t-transparent rounded-full animate-spin" />
+          <span>Cargando estudio...</span>
         </div>
       ) : (
         <main>
           {activeTab === "pizarra" && (
-            <TallerModule
+            <AutopilotBoardModule
               biz={biz}
               country={country}
               trabajos={trabajos}
               gastos={gastos}
-              presupuestos={presupuestos}
               onChangeTrabajos={handleTrabajosChange}
               onChangeGastos={handleGastosChange}
-              onChangePresupuestos={handlePresupuestosChange}
               onShowToast={showToast}
               externalOpenReminderTrigger={reminderTrigger}
               pushSlug={cloudSlug}
@@ -550,19 +584,20 @@ export default function AutopilotDemoPage() {
 
           {activeTab === "cliente" && (
             <div>
-              <div className="max-w-2xl mx-auto px-4 pt-4">
-                <div className="bg-violet-500/15 border border-violet-400/35 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap text-xs">
-                  <span className="text-violet-200 font-bold">
-                    👀 Así ven tus clientes tu link público. Si completás una reserva acá, cae en
-                    vivo en la pestaña 1 (Pizarra & Caja).
+              <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-5">
+                <div className="bg-[#111113] border border-white/[0.08] rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap text-xs">
+                  <span className="text-zinc-400">
+                    Simulador en vivo: cualquier reserva que confirmes aquí impacta al instante en{" "}
+                    <strong className="text-zinc-200">Agenda & Caja</strong>.
                   </span>
                   <a
                     href={publicUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-violet-300 hover:text-white font-extrabold underline shrink-0"
+                    className="text-white hover:text-zinc-300 font-medium inline-flex items-center gap-1 shrink-0"
                   >
-                    Abrir link limpio ↗
+                    <span>Abrir link limpio</span>
+                    <FiExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>
@@ -576,9 +611,7 @@ export default function AutopilotDemoPage() {
                   setTrabajos((prev) =>
                     prev.some((t) => t.id === nuevo.id) ? prev : [nuevo, ...prev]
                   );
-                  showToast(
-                    `🎉 ¡Reserva creada! Mirá la pestaña "1. Pizarra & Caja": ya está bloqueado el horario.`
-                  );
+                  showToast("Reserva registrada en Agenda & Caja");
                 }}
               />
             </div>

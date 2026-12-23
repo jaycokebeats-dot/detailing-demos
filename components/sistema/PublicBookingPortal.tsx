@@ -2,21 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  FaArrowLeft,
-  FaArrowRight,
-  FaCalendarAlt,
-  FaCarSide,
-  FaCheck,
-  FaCheckCircle,
-  FaClock,
-  FaCopy,
-  FaCreditCard,
-  FaLock,
-  FaMapMarkerAlt,
-  FaShieldAlt,
-  FaUniversity,
-  FaWhatsapp,
-} from "react-icons/fa";
+  FiArrowLeft,
+  FiArrowRight,
+  FiCalendar,
+  FiCheck,
+  FiClock,
+  FiCopy,
+  FiCreditCard,
+  FiLock,
+  FiMapPin,
+  FiPlus,
+  FiShield,
+} from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import {
   AutopilotAddon,
   AutopilotBookingConfig,
@@ -28,6 +26,7 @@ import {
   formatDurationLabel,
   getDefaultAutopilotConfig,
   normalizeAutopilotCloudSlug,
+  VehicleSizeId,
 } from "@/lib/autopilot-booking";
 import {
   fetchTallerCloudData,
@@ -42,17 +41,11 @@ import {
 } from "@/components/sistema/sistema-config";
 
 export interface PublicBookingPortalProps {
-  /** Slug de nube del taller (ej. "autopilot-visitante-xxx" o "autopilot-cuenta-francisco") */
   cloudSlug: string;
-  /** País forzado opcional (si el dueño cambia bandera en modo preview) */
   overrideCountry?: SuiteCountryCode;
-  /** Si se renderiza embebido como vista previa dentro del panel del dueño */
   embeddedPreview?: boolean;
-  /** Configuración en vivo si viene del panel del dueño */
   liveConfig?: AutopilotBookingConfig;
-  /** Trabajos en vivo si viene del panel del dueño */
   liveTrabajos?: Trabajo[];
-  /** Callback cuando una reserva se completa exitosamente */
   onBookingCreated?: (nuevo: Trabajo) => void;
 }
 
@@ -79,6 +72,76 @@ function toIsoDate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/** Siluetas automotrices vectoriales minimalistas (sin emojis) */
+function VehicleSilhouette({
+  sizeId,
+  active,
+}: {
+  sizeId: VehicleSizeId | string;
+  active: boolean;
+}) {
+  const stroke = active ? "#09090b" : "#a1a1aa";
+  if (sizeId === "chico") {
+    return (
+      <svg viewBox="0 0 64 24" className="w-12 h-5" fill="none">
+        <path
+          d="M8 16.5H54C55.7 16.5 57 15.2 57 13.5V12C57 10.6 55.9 9.5 54.5 9.2L46 7.8L38.5 3.8C37.4 3.2 36.2 3 35 3H21.5C19.8 3 18.2 3.7 17 4.9L11.5 10.2L8 11C6.9 11.3 6 12.3 6 13.5V14.5C6 15.6 6.9 16.5 8 16.5Z"
+          stroke={stroke}
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="17" cy="17" r="3.5" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+        <circle cx="46" cy="17" r="3.5" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+      </svg>
+    );
+  }
+  if (sizeId === "mediano") {
+    return (
+      <svg viewBox="0 0 64 24" className="w-12 h-5" fill="none">
+        <path
+          d="M5 16.5H58C59.4 16.5 60.5 15.4 60.5 14V12.2C60.5 10.9 59.5 9.8 58.2 9.5L47.5 7.8L39.5 3.6C38.4 3.1 37.2 2.8 36 2.8H21C19.5 2.8 18 3.3 16.8 4.2L10.5 9L5.8 10.2C4.7 10.5 4 11.5 4 12.6V15C4 15.8 4.4 16.5 5 16.5Z"
+          stroke={stroke}
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="15.5" cy="17" r="3.5" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+        <circle cx="48.5" cy="17" r="3.5" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+      </svg>
+    );
+  }
+  if (sizeId === "grande") {
+    return (
+      <svg viewBox="0 0 64 24" className="w-12 h-5" fill="none">
+        <path
+          d="M5 16.5H58.5C59.6 16.5 60.5 15.6 60.5 14.5V11.2C60.5 9.9 59.5 8.9 58.3 8.7L47.5 7.2L41.5 2.9C40.7 2.3 39.7 2 38.7 2H16.5C15.2 2 14 2.6 13.2 3.7L9 9.2L5.5 10C4.6 10.2 4 11 4 12V15.5C4 16.1 4.4 16.5 5 16.5Z"
+          stroke={stroke}
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="16" cy="17" r="3.8" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+        <circle cx="48.5" cy="17" r="3.8" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+      </svg>
+    );
+  }
+  // XL / 3 Filas / Pick-up
+  return (
+    <svg viewBox="0 0 64 24" className="w-12 h-5" fill="none">
+      <path
+        d="M3.5 16.5H60C61.1 16.5 62 15.6 62 14.5V10.8C62 9.6 61.1 8.6 59.9 8.4L49.5 7L44.2 2.6C43.5 2 42.5 1.7 41.5 1.7H12C10.5 1.7 9.2 2.6 8.7 4L6.2 9.8L3.5 10.4C2.6 10.6 2 11.4 2 12.3V15C2 15.8 2.7 16.5 3.5 16.5Z"
+        stroke={stroke}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="15" cy="17" r="4" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+      <circle cx="49.5" cy="17" r="4" fill={active ? "#ffffff" : "#18181b"} stroke={stroke} strokeWidth="1.75" />
+    </svg>
+  );
+}
+
 export default function PublicBookingPortal({
   cloudSlug,
   overrideCountry,
@@ -98,22 +161,24 @@ export default function PublicBookingPortal({
   );
   const [trabajos, setTrabajos] = useState<Trabajo[]>(() => liveTrabajos || []);
 
-  // Wizard Steps: 1 = Vehículo, 2 = Paquete + Extras, 3 = Día y Hora, 4 = Datos & Pago
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  // UX simplificada a 3 pasos fluidos:
+  // Paso 1: Vehículo & Servicio (tamaño + paquetes con precios en vivo + extras)
+  // Paso 2: Fecha y Hora disponible en tiempo real
+  // Paso 3: Tus datos & Confirmación / Anticipo
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedSizeId, setSelectedSizeId] = useState<string>("mediano");
-  const [vehiculoModelo, setVehiculoModelo] = useState<string>("");
   const [selectedPkgId, setSelectedPkgId] = useState<string>("");
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
 
-  // Step 4 Client Details & Payment
+  // Datos del cliente concentrados en el último paso (sin frenar en el paso 1)
+  const [vehiculoModelo, setVehiculoModelo] = useState<string>("");
   const [clienteNombre, setClienteNombre] = useState("");
   const [clienteTelefono, setClienteTelefono] = useState("");
   const [clienteNotas, setClienteNotas] = useState("");
   const [metodoPago, setMetodoPago] = useState<"tarjeta" | "transferencia">("tarjeta");
 
-  // Checkout Card Inputs (Demo interactiva o pasarela)
   const [cardNumber, setCardNumber] = useState("4242 •••• •••• 4242");
   const [cardExpiry, setCardExpiry] = useState("08/29");
   const [cardCvc, setCardCvc] = useState("842");
@@ -121,9 +186,8 @@ export default function PublicBookingPortal({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedTrabajo, setConfirmedTrabajo] = useState<Trabajo | null>(null);
-  const [copiedClabe, setCopiedClabe] = useState(false);
+  const [copiedBank, setCopiedBank] = useState(false);
 
-  // Sincronizar si viene en modo live preview desde el panel del dueño
   useEffect(() => {
     if (liveConfig) {
       setConfig(liveConfig);
@@ -137,7 +201,6 @@ export default function PublicBookingPortal({
     }
   }, [liveTrabajos]);
 
-  // Cargar de Supabase cuando se abre desde `/reservar` público
   useEffect(() => {
     if (liveConfig) return;
     let mounted = true;
@@ -182,7 +245,6 @@ export default function PublicBookingPortal({
     [config.extras]
   );
 
-  // Seleccionar paquete inicial destacado
   useEffect(() => {
     if (activePackages.length > 0 && !activePackages.some((p) => p.id === selectedPkgId)) {
       const def = activePackages.find((p) => p.destacado) || activePackages[0];
@@ -190,7 +252,6 @@ export default function PublicBookingPortal({
     }
   }, [activePackages, selectedPkgId]);
 
-  // Ajustar método de pago por defecto según lo permitido por el taller
   useEffect(() => {
     if (!config.permitirTarjetaOnline && config.permitirTransferencia) {
       setMetodoPago("transferencia");
@@ -251,7 +312,6 @@ export default function PublicBookingPortal({
 
   const remainingBalance = Math.max(0, totalPrice - depositAmount);
 
-  // Próximos 14 días hábiles disponibles con cálculo real de huecos libres
   const upcomingDays = useMemo(() => {
     const list: {
       iso: string;
@@ -274,7 +334,7 @@ export default function PublicBookingPortal({
         ? config.horariosDisponibles
         : ["09:00", "11:30", "14:30", "17:00"];
 
-    for (let offset = 1; offset <= 16 && list.length < 12; offset++) {
+    for (let offset = 1; offset <= 18 && list.length < 10; offset++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
       if (!diasActivos.includes(d.getDay())) continue;
 
@@ -309,7 +369,6 @@ export default function PublicBookingPortal({
     return list;
   }, [config.capacidadSimultanea, config.diasLaborales, config.horariosDisponibles, trabajos]);
 
-  // Seleccionar automáticamente el primer día con horarios libres
   useEffect(() => {
     if (upcomingDays.length === 0) return;
     const currentDayObj = upcomingDays.find((d) => d.iso === selectedDate);
@@ -341,29 +400,30 @@ export default function PublicBookingPortal({
   const handleCopyTransferData = () => {
     if (!config.datosTransferencia) return;
     navigator.clipboard?.writeText(config.datosTransferencia).catch(() => {});
-    setCopiedClabe(true);
-    setTimeout(() => setCopiedClabe(false), 2500);
+    setCopiedBank(true);
+    setTimeout(() => setCopiedBank(false), 2400);
   };
 
   const handleConfirmBooking = async () => {
     setErrorMsg(null);
-    if (!vehiculoModelo.trim()) {
-      setErrorMsg(`Escribí la marca y modelo de tu ${countryMeta.terminoVehiculo.toLowerCase()} (ej: Mazda 3, Hilux).`);
+    if (!selectedPkg) {
+      setErrorMsg("Seleccioná un tratamiento para continuar.");
       setStep(1);
       return;
     }
-    if (!selectedPkg) {
-      setErrorMsg("Elegí un paquete de servicio.");
+    if (!selectedDate || !selectedTime) {
+      setErrorMsg("Seleccioná un día y horario disponible.");
       setStep(2);
       return;
     }
-    if (!selectedDate || !selectedTime) {
-      setErrorMsg("Elegí un día y horario disponible.");
-      setStep(3);
+    if (!vehiculoModelo.trim()) {
+      setErrorMsg(
+        `Indicá la marca y modelo de tu ${countryMeta.terminoVehiculo.toLowerCase()} (ej. Mazda 3, Hilux).`
+      );
       return;
     }
     if (!clienteNombre.trim() || clienteTelefono.replace(/\D/g, "").length < 8) {
-      setErrorMsg("Completá tu nombre y número de WhatsApp para enviarte la confirmación.");
+      setErrorMsg("Completá tu nombre y WhatsApp para recibir la confirmación.");
       return;
     }
 
@@ -402,7 +462,7 @@ export default function PublicBookingPortal({
 
       const data = await res.json();
       if (!res.ok || !data?.ok) {
-        setErrorMsg(data?.error || "No se pudo registrar la reserva. Probá nuevamente.");
+        setErrorMsg(data?.error || "No pudimos confirmar tu reserva. Intentá nuevamente.");
         setSubmitting(false);
         return;
       }
@@ -412,7 +472,7 @@ export default function PublicBookingPortal({
         onBookingCreated(data.trabajo as Trabajo);
       }
     } catch {
-      setErrorMsg("Error de conexión al confirmar tu reserva.");
+      setErrorMsg("Error de conexión al procesar la reserva.");
     } finally {
       setSubmitting(false);
     }
@@ -420,104 +480,118 @@ export default function PublicBookingPortal({
 
   if (loading) {
     return (
-      <div className="py-24 text-center text-slate-400 text-sm flex flex-col items-center gap-3">
-        <span className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-        <span>Cargando agenda en vivo de {config.nombreTaller}...</span>
+      <div className="py-28 text-center text-zinc-500 text-xs tracking-wide flex flex-col items-center gap-3">
+        <span className="w-5 h-5 border border-zinc-300 border-t-transparent rounded-full animate-spin" />
+        <span>Cargando disponibilidad de {config.nombreTaller}...</span>
       </div>
     );
   }
 
   // ============================================================================
-  // PANTALLA DE ÉXITO POST-RESERVA
+  // PANTALLA DE CONFIRMACIÓN DARK LUXURY
   // ============================================================================
   if (confirmedTrabajo) {
     const [y, m, d] = confirmedTrabajo.fecha.split("-");
     const fechaLegible = `${d}/${m}/${y}`;
+    const isTransferPending =
+      config.bookingMode === "instant_deposit" &&
+      depositAmount > 0 &&
+      metodoPago === "transferencia";
+
     const wspTallerClean = cleanSuitePhone(
       config.whatsappTaller || countryMeta.telefonoDemo,
       country
     );
     const wspText = encodeURIComponent(
-      `Hola ${config.nombreTaller}! 👋 Acabo de agendar mi ${countryMeta.terminoTurno.toLowerCase()} online:\n\n` +
-        `🚗 *${confirmedTrabajo.vehiculo}*\n` +
-        `🧼 *Servicio:* ${confirmedTrabajo.servicios.join(", ")}\n` +
-        `📅 *Fecha:* ${fechaLegible} a las ${confirmedTrabajo.horaTurno} hs\n` +
+      `Hola ${config.nombreTaller}, acabo de agendar online:\n\n` +
+        `• Vehículo: *${confirmedTrabajo.vehiculo}*\n` +
+        `• Servicio: ${confirmedTrabajo.servicios.join(", ")}\n` +
+        `• Fecha: *${fechaLegible} — ${confirmedTrabajo.horaTurno} hs*\n` +
         (depositAmount > 0
-          ? `💳 *${countryMeta.terminoSenia}:* ${formatSuiteMoney(depositAmount, country)} (${
-              metodoPago === "tarjeta" ? "Pagado online" : "Transferencia"
+          ? `• ${countryMeta.terminoSenia}: ${formatSuiteMoney(depositAmount, country)} (${
+              metodoPago === "tarjeta" ? "Abonado con tarjeta" : "Envío comprobante"
             })\n`
           : "") +
-        `👤 *Nombre:* ${confirmedTrabajo.cliente}`
+        `• Cliente: ${confirmedTrabajo.cliente}`
     );
 
     return (
-      <div className="max-w-lg mx-auto px-4 py-8 sm:py-12">
-        <div className="bg-[#111827] border border-emerald-400/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-400/15 border border-emerald-400/40 text-emerald-400 flex items-center justify-center mx-auto text-3xl">
-            <FaCheckCircle />
+      <div className="max-w-md mx-auto px-4 py-10 sm:py-16">
+        <div className="bg-[#111113] border border-white/[0.08] rounded-3xl p-7 sm:p-8 shadow-2xl space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+              <FiCheck className="w-5 h-5" />
+            </div>
+            <span className="text-[11px] font-medium tracking-wide uppercase px-3 py-1 rounded-full bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
+              {config.bookingMode === "manual_approval"
+                ? "Solicitud enviada"
+                : isTransferPending
+                ? "Horario pre-reservado"
+                : "Reserva confirmada"}
+            </span>
           </div>
 
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-              {config.bookingMode === "manual_approval"
-                ? "Solicitud enviada al taller"
-                : `${countryMeta.terminoTurno} bloqueada automáticamente`}
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-white">
-              ¡Listo, {confirmedTrabajo.cliente?.split(" ")[0]}!
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+              Te esperamos, {confirmedTrabajo.cliente?.split(" ")[0]}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300">
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
               {config.bookingMode === "manual_approval"
-                ? `${config.nombreTaller} recibió tu pedido en su celular y te confirmará en minutos.`
-                : `Tu horario ya quedó reservado en la pizarra de ${config.nombreTaller}.`}
+                ? `${config.nombreTaller} recibió tu solicitud y te confirmará en breve.`
+                : isTransferPending
+                ? `Bloqueamos tu horario temporalmente. Enviá el comprobante por WhatsApp para dejarlo firme.`
+                : `Tu horario ya quedó bloqueado automáticamente en la agenda de ${config.nombreTaller}.`}
             </p>
           </div>
 
-          <div className="bg-[#0b101b] border border-white/10 rounded-2xl p-4 text-left space-y-2.5 text-xs sm:text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-400">📅 Día y hora</span>
-              <span className="font-extrabold text-white">
-                {fechaLegible} · {confirmedTrabajo.horaTurno} hs
+          <div className="bg-[#09090b] border border-white/[0.06] rounded-2xl p-4 space-y-3 text-xs sm:text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">Fecha y hora</span>
+              <span className="font-medium text-white font-mono">
+                {fechaLegible} · {confirmedTrabajo.horaTurno}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-400">🚗 {countryMeta.terminoVehiculo}</span>
-              <span className="font-bold text-slate-100 text-right">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">{countryMeta.terminoVehiculo}</span>
+              <span className="font-medium text-zinc-200 text-right">
                 {confirmedTrabajo.vehiculo}
               </span>
             </div>
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-slate-400 shrink-0">✨ Servicios</span>
-              <span className="font-bold text-sky-300 text-right">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-zinc-500 shrink-0">Tratamiento</span>
+              <span className="font-medium text-zinc-200 text-right">
                 {confirmedTrabajo.servicios.join(", ")}
               </span>
             </div>
-            <div className="border-t border-white/10 pt-2.5 flex items-center justify-between">
-              <span className="text-slate-400">Total del servicio</span>
-              <span className="font-black text-white">
-                {formatSuiteMoney(totalPrice, country)}
-              </span>
+
+            <div className="border-t border-white/[0.06] pt-3 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500">Total del servicio</span>
+                <span className="font-semibold text-white font-mono">
+                  {formatSuiteMoney(totalPrice, country)}
+                </span>
+              </div>
+              {depositAmount > 0 && (
+                <>
+                  <div className="flex items-center justify-between text-emerald-400">
+                    <span>
+                      {metodoPago === "tarjeta"
+                        ? `${countryMeta.terminoSenia} pagado`
+                        : `${countryMeta.terminoSenia} a transferir`}
+                    </span>
+                    <span className="font-medium font-mono">
+                      -{formatSuiteMoney(depositAmount, country)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-zinc-400 text-xs pt-0.5">
+                    <span>Saldo al retirar</span>
+                    <span className="font-mono">
+                      {formatSuiteMoney(remainingBalance, country)}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
-            {depositAmount > 0 && (
-              <>
-                <div className="flex items-center justify-between text-emerald-400">
-                  <span>
-                    {metodoPago === "tarjeta"
-                      ? `✓ ${countryMeta.terminoSenia} abonado con tarjeta`
-                      : `${countryMeta.terminoSenia} para reservar`}
-                  </span>
-                  <span className="font-extrabold">
-                    -{formatSuiteMoney(depositAmount, country)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-slate-300 text-xs">
-                  <span>Restante al retirar el {countryMeta.terminoVehiculo.toLowerCase()}</span>
-                  <span className="font-bold">
-                    {formatSuiteMoney(remainingBalance, country)}
-                  </span>
-                </div>
-              </>
-            )}
           </div>
 
           <div className="space-y-2.5 pt-1">
@@ -525,10 +599,14 @@ export default function PublicBookingPortal({
               href={`https://wa.me/${wspTallerClean}?text=${wspText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20"
+              className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
             >
-              <FaWhatsapp className="text-lg" />
-              <span>Enviar comprobante por WhatsApp</span>
+              <FaWhatsapp className="text-base text-emerald-600" />
+              <span>
+                {isTransferPending
+                  ? "Enviar comprobante por WhatsApp"
+                  : "Recibir resumen en WhatsApp"}
+              </span>
             </a>
 
             <button
@@ -539,9 +617,9 @@ export default function PublicBookingPortal({
                 setSelectedAddonIds([]);
                 setClienteNotas("");
               }}
-              className="w-full py-2.5 text-xs font-bold text-slate-400 hover:text-white cursor-pointer"
+              className="w-full py-2 text-xs font-medium text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
             >
-              Hacer otra reserva de prueba
+              Realizar otra reserva
             </button>
           </div>
         </div>
@@ -550,23 +628,27 @@ export default function PublicBookingPortal({
   }
 
   // ============================================================================
-  // WIZARD DE RESERVA EN 4 PASOS (ESTILO DETAILERMADE)
+  // PORTAL DARK LUXURY EN 3 PASOS FLUIDOS
   // ============================================================================
   return (
-    <div className={`max-w-2xl mx-auto px-3.5 sm:px-6 ${embeddedPreview ? "py-4" : "py-6 sm:py-10"}`}>
-      {/* Cabecera del Estudio */}
-      <div className="bg-gradient-to-br from-[#121a2b] to-[#0d1320] border border-white/10 rounded-3xl p-4 sm:p-5 mb-4 shadow-xl">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
+    <div
+      className={`max-w-2xl mx-auto px-4 sm:px-6 ${
+        embeddedPreview ? "py-4 pb-12" : "py-7 sm:py-12 pb-16"
+      }`}
+    >
+      {/* Header Minimalista del Estudio */}
+      <div className="mb-6 space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
             {config.nombreTaller === "Apex Detail Studio" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src="/logo/apex-detail-logo.svg"
                 alt={config.nombreTaller}
-                className="h-10 sm:h-11 w-auto object-contain shrink-0"
+                className="h-9 sm:h-10 w-auto object-contain shrink-0"
               />
             ) : (
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-black text-base flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white font-semibold text-sm flex items-center justify-center shrink-0 tracking-wider">
                 {config.nombreTaller
                   .split(/\s+/)
                   .slice(0, 2)
@@ -576,35 +658,40 @@ export default function PublicBookingPortal({
             )}
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="font-black text-base sm:text-lg text-white truncate">
+                <h1 className="font-semibold text-base sm:text-lg tracking-tight text-white truncate">
                   {config.nombreTaller}
                 </h1>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 shrink-0">
-                  Agenda 24/7
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/[0.04] text-zinc-300 border border-white/[0.08] shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  Online
                 </span>
               </div>
-              <p className="text-xs text-slate-400 flex items-center gap-1.5 truncate mt-0.5">
-                <FaMapMarkerAlt className="text-sky-400 shrink-0" />
-                <span className="truncate">{config.direccionTaller || config.ciudadTaller}</span>
+              <p className="text-xs text-zinc-500 flex items-center gap-1.5 truncate mt-0.5">
+                <FiMapPin className="w-3 h-3 text-zinc-400 shrink-0" />
+                <span className="truncate">
+                  {config.direccionTaller || config.ciudadTaller}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="text-right hidden sm:block">
-            <span className="text-[11px] text-slate-400 block">Cotización instantánea</span>
-            <span className="text-xs font-extrabold text-sky-400">
-              {countryMeta.bandera} Precios en {countryMeta.monedaCodigo}
-            </span>
-          </div>
+          <span className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider shrink-0 hidden sm:inline">
+            {countryMeta.monedaCodigo}
+          </span>
         </div>
 
-        {/* Barra de Progreso de 4 Pasos */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-4 pt-3.5 border-t border-white/10">
+        {/* Stepper Hairline Minimalista (3 Pasos) */}
+        <div className="grid grid-cols-3 gap-2">
           {[
-            { n: 1, label: countryMeta.terminoVehiculo },
-            { n: 2, label: "Servicio" },
-            { n: 3, label: "Día y Hora" },
-            { n: 4, label: config.bookingMode === "instant_deposit" ? `Pagar ${countryMeta.terminoSenia}` : "Confirmar" },
+            { n: 1, label: "Servicio" },
+            { n: 2, label: "Fecha y hora" },
+            {
+              n: 3,
+              label:
+                config.bookingMode === "instant_deposit"
+                  ? "Confirmar"
+                  : "Solicitar",
+            },
           ].map((s) => {
             const active = step === s.n;
             const done = step > s.n;
@@ -613,20 +700,30 @@ export default function PublicBookingPortal({
                 key={s.n}
                 type="button"
                 onClick={() => {
-                  if (s.n < step) setStep(s.n as 1 | 2 | 3 | 4);
+                  if (s.n < step) setStep(s.n as 1 | 2 | 3);
                 }}
-                className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`group text-left pt-2.5 border-t-2 transition-all ${
                   active
-                    ? "bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20"
+                    ? "border-white text-white cursor-default"
                     : done
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
-                    : "bg-[#090d16]/70 text-slate-500 border border-white/5"
+                    ? "border-zinc-500 text-zinc-300 hover:text-white cursor-pointer"
+                    : "border-zinc-800 text-zinc-600 cursor-default"
                 }`}
               >
-                <span className="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center bg-black/20">
-                  {done ? <FaCheck className="text-[9px]" /> : s.n}
-                </span>
-                <span className="truncate">{s.label}</span>
+                <div className="flex items-center gap-1.5 text-xs font-medium">
+                  <span
+                    className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${
+                      active
+                        ? "bg-white text-zinc-950 font-semibold"
+                        : done
+                        ? "bg-zinc-800 text-zinc-200"
+                        : "bg-zinc-900 text-zinc-600"
+                    }`}
+                  >
+                    {done ? <FiCheck className="w-2.5 h-2.5" /> : s.n}
+                  </span>
+                  <span className="truncate">{s.label}</span>
+                </div>
               </button>
             );
           })}
@@ -634,203 +731,152 @@ export default function PublicBookingPortal({
       </div>
 
       {errorMsg && (
-        <div className="mb-4 bg-rose-500/15 border border-rose-400/40 text-rose-200 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold">
-          ⚠️ {errorMsg}
+        <div className="mb-5 bg-red-500/10 border border-red-500/25 text-red-200 px-4 py-3 rounded-xl text-xs font-medium">
+          {errorMsg}
         </div>
       )}
 
       {/* ========================================================================
-          PASO 1: TAMAÑO DEL VEHÍCULO + MODELO (Detección 3ra fila estilo DetailerMade)
+          PASO 1: TAMAÑO CON SILUETAS + PAQUETES EN VIVO + EXTRAS (TODO EN 1 PANTALLA)
          ======================================================================== */}
       {step === 1 && (
-        <div className="bg-[#111827] border border-white/10 rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
-          <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">
-              Paso 1 de 4 · Tamaño y modelo
-            </span>
-            <h2 className="text-lg sm:text-xl font-black text-white mt-0.5">
-              ¿Qué {countryMeta.terminoVehiculo.toLowerCase()} vamos a detallar?
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              El precio y el tiempo de trabajo se ajustan automáticamente según el tamaño.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {config.tamanios.map((tam) => {
-              const active = selectedSize?.id === tam.id;
-              return (
-                <button
-                  key={tam.id}
-                  type="button"
-                  onClick={() => setSelectedSizeId(tam.id)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-                    active
-                      ? "bg-sky-500/15 border-sky-400 shadow-lg shadow-sky-500/10"
-                      : "bg-[#0b101b] border-white/10 hover:border-white/25"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2 w-full">
-                    <div className="flex items-center gap-2">
-                      <FaCarSide
-                        className={`text-lg ${active ? "text-sky-400" : "text-slate-400"}`}
-                      />
-                      <span className="font-extrabold text-sm text-white">
-                        {tam.label}
-                      </span>
-                    </div>
-                    <span
-                      className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                        tam.recargoPct === 0
-                          ? "bg-slate-800 text-slate-300"
-                          : "bg-sky-500/20 text-sky-300"
-                      }`}
-                    >
-                      {tam.recargoPct === 0 ? "Base" : `+${tam.recargoPct}%`}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-snug">
-                    Ej: {tam.ejemplos}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-extrabold text-slate-200 block">
-              Marca y modelo de tu {countryMeta.terminoVehiculo.toLowerCase()} *
-            </label>
-            <input
-              type="text"
-              value={vehiculoModelo}
-              onChange={(e) => setVehiculoModelo(e.target.value)}
-              placeholder={
-                country === "MX"
-                  ? "Ej: Mazda 3 Gris / Chevrolet Suburban 2024"
-                  : country === "CO"
-                  ? "Ej: Mazda CX-30 / Toyota TXL Blanca"
-                  : "Ej: VW Taos Blanca / Toyota Hilux SRX"
-              }
-              className="w-full bg-[#090d16] border border-white/15 focus:border-sky-400 rounded-xl px-3.5 py-3 text-sm text-white placeholder:text-slate-500 outline-none"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (!vehiculoModelo.trim()) {
-                setErrorMsg(
-                  `Ingresá la marca y modelo de tu ${countryMeta.terminoVehiculo.toLowerCase()} para ver los precios exactos.`
-                );
-                return;
-              }
-              setErrorMsg(null);
-              setStep(2);
-            }}
-            className="w-full py-3.5 px-5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition-all shadow-lg shadow-sky-500/20"
-          >
-            <span>Ver Paquetes y Precios para {selectedSize?.label.split("/")[0].trim()}</span>
-            <FaArrowRight />
-          </button>
-        </div>
-      )}
-
-      {/* ========================================================================
-          PASO 2: PAQUETE PRINCIPAL + ADD-ONS (EXTRAS)
-         ======================================================================== */}
-      {step === 2 && (
-        <div className="bg-[#111827] border border-white/10 rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">
-                Paso 2 de 4 · Paquete para {vehiculoModelo || selectedSize?.label}
-              </span>
-              <h2 className="text-lg sm:text-xl font-black text-white mt-0.5">
-                Elegí tu servicio y adicionales
+        <div className="space-y-6">
+          {/* 1A. Selector de Tamaño con Siluetas Automotrices */}
+          <section className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-sm font-semibold text-white tracking-tight">
+                1. Tamaño de tu {countryMeta.terminoVehiculo.toLowerCase()}
               </h2>
+              <span className="text-[11px] text-zinc-500">
+                Ajusta el precio exacto
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <FaArrowLeft /> Cambiar auto
-            </button>
-          </div>
 
-          {/* Lista de Paquetes con precio ya calculado para el tamaño elegido */}
-          <div className="space-y-2.5">
-            {activePackages.map((pkg) => {
-              const active = selectedPkg?.id === pkg.id;
-              const finalPkgPrice = calculatePackagePriceForSize(
-                pkg.precioBase,
-                selectedSize?.recargoPct || 0,
-                country
-              );
-              return (
-                <button
-                  key={pkg.id}
-                  type="button"
-                  onClick={() => setSelectedPkgId(pkg.id)}
-                  className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    active
-                      ? "bg-sky-500/15 border-sky-400 shadow-lg shadow-sky-500/10"
-                      : "bg-[#0b101b] border-white/10 hover:border-white/25"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-extrabold text-sm sm:text-base text-white">
-                          {pkg.nombre}
-                        </span>
-                        {pkg.badge && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-                            {pkg.badge}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        {pkg.descripcion}
-                      </p>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 pt-0.5">
-                        <FaClock className="text-sky-400" />
-                        Duración aprox: {formatDurationLabel(pkg.duracionMin)}
-                      </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {config.tamanios.map((tam) => {
+                const active = selectedSize?.id === tam.id;
+                return (
+                  <button
+                    key={tam.id}
+                    type="button"
+                    onClick={() => setSelectedSizeId(tam.id)}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                      active
+                        ? "bg-white text-zinc-950 border-white shadow-sm"
+                        : "bg-[#09090b] text-zinc-200 border-white/[0.07] hover:border-white/20"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <VehicleSilhouette sizeId={tam.id} active={active} />
                     </div>
-
-                    <div className="text-right shrink-0">
-                      <span className="font-black text-base sm:text-lg text-white block">
-                        {formatSuiteMoney(finalPkgPrice, country)}
-                      </span>
+                    <div>
                       <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-extrabold mt-1 px-2 py-0.5 rounded-lg ${
-                          active
-                            ? "bg-sky-500 text-slate-950"
-                            : "bg-white/5 text-slate-400"
+                        className={`text-xs font-semibold block leading-snug ${
+                          active ? "text-zinc-950" : "text-white"
                         }`}
                       >
-                        {active ? "✓ Elegido" : "Elegir"}
+                        {tam.label.split("/")[0].trim()}
+                      </span>
+                      <span
+                        className={`text-[10px] block truncate mt-0.5 ${
+                          active ? "text-zinc-600" : "text-zinc-500"
+                        }`}
+                      >
+                        {tam.ejemplos.split(",").slice(0, 2).join(",")}
                       </span>
                     </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-          {/* Add-ons opcionales */}
+          {/* 1B. Selección de Tratamiento Principal */}
+          <section className="space-y-2.5">
+            <div className="flex items-baseline justify-between px-1">
+              <h2 className="text-sm font-semibold text-white tracking-tight">
+                2. Elegí el tratamiento
+              </h2>
+              <span className="text-[11px] text-zinc-500">
+                Tarifa para {selectedSize?.label.split("/")[0].trim()}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {activePackages.map((pkg) => {
+                const active = selectedPkg?.id === pkg.id;
+                const finalPkgPrice = calculatePackagePriceForSize(
+                  pkg.precioBase,
+                  selectedSize?.recargoPct || 0,
+                  country
+                );
+                return (
+                  <button
+                    key={pkg.id}
+                    type="button"
+                    onClick={() => setSelectedPkgId(pkg.id)}
+                    className={`w-full p-4 sm:p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                      active
+                        ? "bg-[#16161a] border-white/60 shadow-lg"
+                        : "bg-[#111113] border-white/[0.07] hover:border-white/20"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm sm:text-[15px] text-white tracking-tight">
+                            {pkg.nombre}
+                          </span>
+                          {pkg.badge && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/[0.07] text-zinc-200 border border-white/[0.1]">
+                              {pkg.badge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-zinc-400 leading-relaxed">
+                          {pkg.descripcion}
+                        </p>
+                        <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 pt-0.5">
+                          <FiClock className="w-3 h-3" />
+                          <span>{formatDurationLabel(pkg.duracionMin)}</span>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0 flex flex-col items-end justify-between gap-3">
+                        <span className="font-semibold text-base sm:text-lg text-white font-mono tracking-tight">
+                          {formatSuiteMoney(finalPkgPrice, country)}
+                        </span>
+                        <span
+                          className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
+                            active
+                              ? "bg-white border-white text-zinc-950"
+                              : "border-zinc-700 text-transparent"
+                          }`}
+                        >
+                          <FiCheck className="w-3 h-3 stroke-[2.5]" />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 1C. Adicionales Opcionales Minimalistas */}
           {activeAddons.length > 0 && (
-            <div className="pt-2 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs sm:text-sm font-extrabold text-slate-200 uppercase tracking-wider">
-                  ➕ Potenciá tu servicio (Extras opcionales)
+            <section className="space-y-2.5">
+              <div className="flex items-baseline justify-between px-1">
+                <h3 className="text-sm font-semibold text-white tracking-tight">
+                  Adicionales opcionales
                 </h3>
-                <span className="text-[11px] text-slate-400">
-                  {selectedAddonIds.length} seleccionados
-                </span>
+                {selectedAddonIds.length > 0 && (
+                  <span className="text-[11px] text-zinc-400">
+                    {selectedAddonIds.length} agregado(s)
+                  </span>
+                )}
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {activeAddons.map((add) => {
                   const checked = selectedAddonIds.includes(add.id);
@@ -839,91 +885,100 @@ export default function PublicBookingPortal({
                       key={add.id}
                       type="button"
                       onClick={() => toggleAddon(add.id)}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-start justify-between gap-2.5 ${
+                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         checked
-                          ? "bg-emerald-500/15 border-emerald-400"
-                          : "bg-[#0b101b] border-white/10 hover:border-white/25"
+                          ? "bg-[#16161a] border-white/50"
+                          : "bg-[#111113] border-white/[0.07] hover:border-white/20"
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="font-bold text-xs sm:text-sm text-white block">
+                        <span className="font-medium text-xs sm:text-sm text-white block truncate">
                           {add.nombre}
                         </span>
-                        <span className="text-[11px] text-slate-400 block leading-snug mt-0.5">
-                          {add.descripcion}
+                        <span className="text-[11px] text-zinc-500 font-mono">
+                          +{formatSuiteMoney(add.precio, country)} · +{add.duracionExtraMin}m
                         </span>
                       </div>
-                      <div className="text-right shrink-0">
-                        <span className="font-extrabold text-xs sm:text-sm text-emerald-300 block">
-                          +{formatSuiteMoney(add.precio, country)}
-                        </span>
-                        <span className="text-[10px] text-slate-400">
-                          +{add.duracionExtraMin}m
-                        </span>
-                      </div>
+                      <span
+                        className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                          checked
+                            ? "bg-white border-white text-zinc-950"
+                            : "bg-[#09090b] border-white/10 text-zinc-400"
+                        }`}
+                      >
+                        {checked ? <FiCheck className="w-3.5 h-3.5" /> : <FiPlus className="w-3.5 h-3.5" />}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </section>
           )}
 
-          {/* Barra Resumen + Continuar */}
-          <div className="bg-[#090d16] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3 flex-wrap">
+          {/* Barra Inferior Limpia */}
+          <div className="bg-[#111113] border border-white/[0.09] rounded-2xl p-4 flex items-center justify-between gap-4">
             <div>
-              <span className="text-[11px] text-slate-400 block">
-                Total ({formatDurationLabel(totalDurationMin)})
-              </span>
-              <span className="text-lg font-black text-white">
+              <div className="flex items-center gap-2 text-xs text-zinc-400">
+                <span>Total estimado</span>
+                <span>·</span>
+                <span>{formatDurationLabel(totalDurationMin)}</span>
+              </div>
+              <div className="text-xl font-semibold text-white font-mono tracking-tight mt-0.5">
                 {formatSuiteMoney(totalPrice, country)}
-              </span>
+              </div>
               {depositAmount > 0 && (
-                <span className="text-[11px] text-emerald-400 font-bold block">
-                  Se reserva hoy con {formatSuiteMoney(depositAmount, country)} de{" "}
-                  {countryMeta.terminoSenia.toLowerCase()}
+                <span className="text-[11px] text-zinc-400 block mt-0.5">
+                  Reserva hoy con{" "}
+                  <strong className="text-white font-mono">
+                    {formatSuiteMoney(depositAmount, country)}
+                  </strong>
                 </span>
               )}
             </div>
 
             <button
               type="button"
-              onClick={() => setStep(3)}
-              className="py-3 px-5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-lg shadow-sky-500/20"
+              onClick={() => {
+                setErrorMsg(null);
+                setStep(2);
+              }}
+              className="py-3.5 px-6 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors shrink-0"
             >
-              <span>Elegir Día y Horario</span>
-              <FaArrowRight />
+              <span>Ver horarios</span>
+              <FiArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
       )}
 
       {/* ========================================================================
-          PASO 3: CALENDARIO CON HORARIOS REALES EN VIVO
+          PASO 2: CALENDARIO Y HORARIOS REALES EN VIVO
          ======================================================================== */}
-      {step === 3 && (
-        <div className="bg-[#111827] border border-white/10 rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
+      {step === 2 && (
+        <div className="bg-[#111113] border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">
-                Paso 3 de 4 · Disponibilidad en tiempo real
-              </span>
-              <h2 className="text-lg sm:text-xl font-black text-white mt-0.5">
-                ¿Cuándo nos traés tu {countryMeta.terminoVehiculo.toLowerCase()}?
+              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+                Seleccioná fecha y horario
               </h2>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Solo se muestran los turnos libres reales en nuestra agenda.
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => setStep(2)}
-              className="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
+              onClick={() => setStep(1)}
+              className="text-xs font-medium text-zinc-400 hover:text-white flex items-center gap-1.5 cursor-pointer shrink-0"
             >
-              <FaArrowLeft /> Servicios
+              <FiArrowLeft className="w-3.5 h-3.5" />
+              <span>Servicio</span>
             </button>
           </div>
 
-          {/* Grilla de días próximos */}
-          <div className="space-y-2">
-            <span className="text-xs font-extrabold text-slate-300 flex items-center gap-1.5">
-              <FaCalendarAlt className="text-sky-400" /> Seleccioná un día disponible:
+          {/* Selector de Días */}
+          <div className="space-y-2.5">
+            <span className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+              <FiCalendar className="w-3.5 h-3.5" /> Próximos días disponibles
             </span>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {upcomingDays.slice(0, 6).map((d) => {
@@ -939,22 +994,30 @@ export default function PublicBookingPortal({
                       const firstOpen = d.slots.find((s) => s.disponible);
                       setSelectedTime(firstOpen ? firstOpen.hora : "");
                     }}
-                    className={`p-2.5 rounded-2xl border text-center transition-all ${
+                    className={`py-3 px-2 rounded-xl border text-center transition-all ${
                       agotado
-                        ? "bg-[#090d16]/40 border-white/5 text-slate-600 cursor-not-allowed opacity-60"
+                        ? "bg-[#09090b]/40 border-white/[0.03] text-zinc-700 cursor-not-allowed"
                         : active
-                        ? "bg-sky-500 text-slate-950 border-sky-400 font-black shadow-lg shadow-sky-500/20 cursor-pointer"
-                        : "bg-[#0b101b] border-white/10 text-slate-200 hover:border-white/30 cursor-pointer"
+                        ? "bg-white text-zinc-950 border-white cursor-pointer"
+                        : "bg-[#09090b] border-white/[0.07] text-zinc-300 hover:border-white/25 cursor-pointer"
                     }`}
                   >
-                    <span className="text-[10px] uppercase font-extrabold block opacity-80">
+                    <span
+                      className={`text-[10px] uppercase tracking-wider font-medium block ${
+                        active ? "text-zinc-600" : "text-zinc-500"
+                      }`}
+                    >
                       {d.esManiana ? "Mañana" : d.diaSemana}
                     </span>
-                    <span className="text-lg font-black block leading-tight my-0.5">
+                    <span className="text-lg font-semibold block leading-tight my-1 font-mono">
                       {d.numero}
                     </span>
-                    <span className="text-[10px] font-bold block opacity-80">
-                      {agotado ? "Completo" : `${d.mes} · ${d.libresTotal} lib.`}
+                    <span
+                      className={`text-[10px] block ${
+                        active ? "text-zinc-700 font-medium" : "text-zinc-500"
+                      }`}
+                    >
+                      {agotado ? "Sin cupo" : d.mes}
                     </span>
                   </button>
                 );
@@ -962,14 +1025,14 @@ export default function PublicBookingPortal({
             </div>
           </div>
 
-          {/* Horarios del día seleccionado */}
+          {/* Horarios del Día */}
           {activeDayObj && (
-            <div className="space-y-2.5 pt-1">
-              <span className="text-xs font-extrabold text-slate-300 block">
-                Horarios de recepción para el {activeDayObj.diaSemana} {activeDayObj.numero} de{" "}
-                {activeDayObj.mes}:
+            <div className="space-y-2.5">
+              <span className="text-xs font-medium text-zinc-400 block">
+                Horarios de recepción — {activeDayObj.diaSemana} {activeDayObj.numero}{" "}
+                {activeDayObj.mes}
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {activeDayObj.slots.map((slot) => {
                   const active = selectedTime === slot.hora && slot.disponible;
                   return (
@@ -980,15 +1043,23 @@ export default function PublicBookingPortal({
                       onClick={() => setSelectedTime(slot.hora)}
                       className={`py-3 px-3 rounded-xl border text-center transition-all ${
                         !slot.disponible
-                          ? "bg-[#090d16]/50 border-white/5 text-slate-600 line-through cursor-not-allowed"
+                          ? "bg-[#09090b]/40 border-white/[0.03] text-zinc-700 line-through cursor-not-allowed"
                           : active
-                          ? "bg-emerald-400 text-slate-950 border-emerald-300 font-black shadow-lg shadow-emerald-400/20 cursor-pointer"
-                          : "bg-[#0b101b] border-white/10 text-white font-bold hover:border-emerald-400/50 cursor-pointer"
+                          ? "bg-white text-zinc-950 border-white font-semibold cursor-pointer"
+                          : "bg-[#09090b] border-white/[0.08] text-zinc-200 hover:border-white/25 cursor-pointer"
                       }`}
                     >
-                      <span className="text-sm block">{slot.hora} hs</span>
-                      <span className="text-[10px] block opacity-80 font-bold">
-                        {!slot.disponible ? "Ocupado" : active ? "✓ Seleccionado" : "Disponible"}
+                      <span className="text-sm font-mono block">{slot.hora}</span>
+                      <span
+                        className={`text-[10px] block mt-0.5 ${
+                          !slot.disponible
+                            ? "text-zinc-700 no-underline"
+                            : active
+                            ? "text-zinc-600"
+                            : "text-zinc-500"
+                        }`}
+                      >
+                        {!slot.disponible ? "Ocupado" : "Disponible"}
                       </span>
                     </button>
                   );
@@ -1000,241 +1071,255 @@ export default function PublicBookingPortal({
           <button
             type="button"
             disabled={!selectedDate || !selectedTime}
-            onClick={() => setStep(4)}
-            className="w-full py-3.5 px-5 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition-all shadow-lg shadow-sky-500/20"
+            onClick={() => {
+              setErrorMsg(null);
+              setStep(3);
+            }}
+            className="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-30 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
           >
-            <span>
-              Continuar con el {selectedTime ? `horario de ${selectedTime} hs` : "horario"}
-            </span>
-            <FaArrowRight />
+            <span>Continuar ({selectedTime} hs)</span>
+            <FiArrowRight className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {/* ========================================================================
-          PASO 4: DATOS DEL CLIENTE + PAGO DE SEÑA / ANTICIPO ONLINE
+          PASO 3: DATOS DEL VEHÍCULO/CLIENTE + CHECKOUT DARK LUXURY
          ======================================================================== */}
-      {step === 4 && (
-        <div className="bg-[#111827] border border-white/10 rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
-                Paso 4 de 4 · Último paso
+      {step === 3 && (
+        <div className="space-y-4">
+          {/* Tarjeta Resumen Minimalista */}
+          <div className="bg-[#111113] border border-white/[0.08] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap">
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-xs font-medium text-white block truncate">
+                {selectedPkg?.nombre}
+                {selectedAddons.length > 0 ? ` + ${selectedAddons.length} extra(s)` : ""}
               </span>
-              <h2 className="text-lg sm:text-xl font-black text-white mt-0.5">
-                {config.bookingMode === "instant_deposit"
-                  ? `Confirmá tu ${countryMeta.terminoTurno.toLowerCase()} con ${countryMeta.terminoSenia.toLowerCase()}`
-                  : `Tus datos para confirmar la ${countryMeta.terminoTurno.toLowerCase()}`}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <FaArrowLeft /> Horario
-            </button>
-          </div>
-
-          {/* Resumen Compacto de la Orden */}
-          <div className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400">🚗 {vehiculoModelo}</span>
-              <span className="font-extrabold text-sky-300">
-                📅 {selectedDate.split("-").reverse().join("/")} · {selectedTime} hs
+              <span className="text-xs text-zinc-500 block font-mono">
+                {selectedSize?.label.split("/")[0].trim()} ·{" "}
+                {selectedDate.split("-").reverse().join("/")} · {selectedTime} hs
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-200 font-bold">{selectedPkg?.nombre}</span>
-              <span className="text-white font-bold">
-                {formatSuiteMoney(pkgPrice, country)}
-              </span>
-            </div>
-            {selectedAddons.map((a) => (
-              <div key={a.id} className="flex items-center justify-between text-slate-400">
-                <span>+ {a.nombre}</span>
-                <span>{formatSuiteMoney(a.precio, country)}</span>
-              </div>
-            ))}
-            <div className="border-t border-white/10 pt-2 flex items-center justify-between text-sm">
-              <span className="text-slate-300 font-bold">Total estimado</span>
-              <span className="font-black text-white">
+            <div className="flex items-center gap-4">
+              <span className="font-semibold text-base text-white font-mono">
                 {formatSuiteMoney(totalPrice, country)}
               </span>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="text-xs text-zinc-400 hover:text-white underline cursor-pointer"
+              >
+                Cambiar
+              </button>
             </div>
           </div>
 
-          {/* Formulario del Cliente */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-extrabold text-slate-300 block mb-1">
-                Tu nombre y apellido *
-              </label>
-              <input
-                type="text"
-                value={clienteNombre}
-                onChange={(e) => setClienteNombre(e.target.value)}
-                placeholder="Ej: Carlos Mendoza"
-                className="w-full bg-[#090d16] border border-white/15 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-              />
+          {/* Formulario + Pago */}
+          <div className="bg-[#111113] border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-white tracking-tight">
+                Tus datos y confirmación
+              </h2>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="text-xs font-medium text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+              >
+                <FiArrowLeft className="w-3.5 h-3.5" /> Volver
+              </button>
             </div>
-            <div>
-              <label className="text-xs font-extrabold text-slate-300 block mb-1">
-                Tu WhatsApp *
-              </label>
-              <input
-                type="tel"
-                value={clienteTelefono}
-                onChange={(e) => setClienteTelefono(e.target.value)}
-                placeholder={countryMeta.placeholderTelefono}
-                className="w-full bg-[#090d16] border border-white/15 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-              />
-            </div>
-          </div>
 
-          <div>
-            <label className="text-xs font-bold text-slate-400 block mb-1">
-              Notas opcionales para el taller
-            </label>
-            <input
-              type="text"
-              value={clienteNotas}
-              onChange={(e) => setClienteNotas(e.target.value)}
-              placeholder="Ej: Tiene asientos de piel beige / manchas de café..."
-              className="w-full bg-[#090d16] border border-white/10 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"
-            />
-          </div>
-
-          {/* Bloque de Pago de Seña (Deposit Collection estilo DetailerMade) */}
-          {config.bookingMode === "instant_deposit" && depositAmount > 0 && (
-            <div className="bg-[#0b101b] border border-emerald-400/30 rounded-2xl p-4 space-y-3.5">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 block">
-                    🔒 Bloqueo inmediato de agenda
-                  </span>
-                  <span className="text-xs text-slate-300">
-                    {countryMeta.terminoSenia} para congelar tu horario (el resto de{" "}
-                    <strong>{formatSuiteMoney(remainingBalance, country)}</strong> se paga al
-                    entregar):
-                  </span>
-                </div>
-                <span className="text-xl font-black text-emerald-400">
-                  {formatSuiteMoney(depositAmount, country)}
-                </span>
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-medium text-zinc-400 block mb-1.5">
+                  Marca y modelo de tu {countryMeta.terminoVehiculo.toLowerCase()}
+                </label>
+                <input
+                  type="text"
+                  value={vehiculoModelo}
+                  onChange={(e) => setVehiculoModelo(e.target.value)}
+                  placeholder={
+                    country === "MX"
+                      ? "Ej: Mazda 3 Gris / Chevrolet Suburban"
+                      : country === "CO"
+                      ? "Ej: Mazda CX-30 / Toyota TXL"
+                      : "Ej: VW Taos / Toyota Hilux"
+                  }
+                  className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
+                />
               </div>
 
-              {/* Selector Tarjeta Online vs Transferencia SPEI/Alias */}
-              {config.permitirTarjetaOnline && config.permitirTransferencia && (
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMetodoPago("tarjeta")}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
-                      metodoPago === "tarjeta"
-                        ? "bg-emerald-400 text-slate-950 border-emerald-300"
-                        : "bg-[#111827] text-slate-300 border-white/10"
-                    }`}
-                  >
-                    <FaCreditCard />
-                    <span>Tarjeta / Apple Pay</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMetodoPago("transferencia")}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
-                      metodoPago === "transferencia"
-                        ? "bg-sky-400 text-slate-950 border-sky-300"
-                        : "bg-[#111827] text-slate-300 border-white/10"
-                    }`}
-                  >
-                    <FaUniversity />
-                    <span>
-                      {country === "MX"
-                        ? "Transferencia SPEI"
-                        : country === "CO"
-                        ? "Nequi / Bancolombia"
-                        : "Transferencia / Alias"}
-                    </span>
-                  </button>
-                </div>
-              )}
-
-              {metodoPago === "tarjeta" && config.permitirTarjetaOnline && (
-                <div className="space-y-2.5 bg-[#111827] border border-white/10 rounded-xl p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="flex items-center gap-1.5 font-bold text-slate-200">
-                      <FaLock className="text-emerald-400" />
-                      Checkout Seguro ({country === "MX" ? "Stripe / Mercado Pago MX" : "Mercado Pago / Stripe"})
-                    </span>
-                    <span>Visa · Mastercard · Amex</span>
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 block mb-1.5">
+                    Nombre y apellido
+                  </label>
                   <input
                     type="text"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    placeholder="Número de tarjeta"
-                    className="w-full bg-[#090d16] border border-white/10 rounded-lg px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none"
+                    value={clienteNombre}
+                    onChange={(e) => setClienteNombre(e.target.value)}
+                    placeholder="Carlos Mendoza"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
                   />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={cardExpiry}
-                      onChange={(e) => setCardExpiry(e.target.value)}
-                      placeholder="MM/AA"
-                      className="bg-[#090d16] border border-white/10 rounded-lg px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={cardCvc}
-                      onChange={(e) => setCardCvc(e.target.value)}
-                      placeholder="CVC"
-                      className="bg-[#090d16] border border-white/10 rounded-lg px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none"
-                    />
-                  </div>
                 </div>
-              )}
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 block mb-1.5">
+                    WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={clienteTelefono}
+                    onChange={(e) => setClienteTelefono(e.target.value)}
+                    placeholder={countryMeta.placeholderTelefono}
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
+                  />
+                </div>
+              </div>
 
-              {metodoPago === "transferencia" && config.permitirTransferencia && (
-                <div className="bg-[#111827] border border-sky-400/30 rounded-xl p-3.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-sky-300">
-                      Datos bancarios del taller:
+              <div>
+                <label className="text-xs font-medium text-zinc-500 block mb-1.5">
+                  Indicaciones opcionales
+                </label>
+                <input
+                  type="text"
+                  value={clienteNotas}
+                  onChange={(e) => setClienteNotas(e.target.value)}
+                  placeholder="Color, detalles puntuales a revisar..."
+                  className="w-full bg-[#09090b] border border-white/[0.08] focus:border-white/35 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
+                />
+              </div>
+            </div>
+
+            {/* Bloque Checkout Anticipo / Seña estilo Stripe Dark */}
+            {config.bookingMode === "instant_deposit" && depositAmount > 0 && (
+              <div className="border-t border-white/[0.07] pt-5 space-y-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-medium text-white block">
+                      {countryMeta.terminoSenia} para bloquear el turno
                     </span>
+                    <span className="text-[11px] text-zinc-500">
+                      Restante al retirar:{" "}
+                      <span className="font-mono text-zinc-300">
+                        {formatSuiteMoney(remainingBalance, country)}
+                      </span>
+                    </span>
+                  </div>
+                  <span className="text-xl font-semibold text-white font-mono">
+                    {formatSuiteMoney(depositAmount, country)}
+                  </span>
+                </div>
+
+                {config.permitirTarjetaOnline && config.permitirTransferencia && (
+                  <div className="grid grid-cols-2 gap-1.5 bg-[#09090b] p-1 rounded-xl border border-white/[0.07]">
                     <button
                       type="button"
-                      onClick={handleCopyTransferData}
-                      className="text-[11px] font-extrabold text-white bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
+                      onClick={() => setMetodoPago("tarjeta")}
+                      className={`py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                        metodoPago === "tarjeta"
+                          ? "bg-white text-zinc-950 font-semibold"
+                          : "text-zinc-400 hover:text-white"
+                      }`}
                     >
-                      <FaCopy />
-                      <span>{copiedClabe ? "¡Copiado!" : "Copiar datos"}</span>
+                      <FiCreditCard className="w-3.5 h-3.5" />
+                      <span>Tarjeta / Apple Pay</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMetodoPago("transferencia")}
+                      className={`py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                        metodoPago === "transferencia"
+                          ? "bg-white text-zinc-950 font-semibold"
+                          : "text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      <span>
+                        {country === "MX"
+                          ? "Transferencia SPEI"
+                          : country === "CO"
+                          ? "Nequi / Bancolombia"
+                          : "Transferencia"}
+                      </span>
                     </button>
                   </div>
-                  <p className="text-xs text-slate-200 font-mono break-words">
-                    {config.datosTransferencia}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
+                )}
 
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={handleConfirmBooking}
-            className="w-full py-4 px-5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-slate-950 font-black text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xl shadow-emerald-500/20"
-          >
-            <FaShieldAlt />
-            <span>
-              {submitting
-                ? "Procesando y bloqueando horario..."
-                : config.bookingMode === "manual_approval"
-                ? `Solicitar ${countryMeta.terminoTurno} ahora`
-                : metodoPago === "tarjeta"
-                ? `Pagar ${formatSuiteMoney(depositAmount, country)} y Confirmar ${countryMeta.terminoTurno}`
-                : `Confirmar ${countryMeta.terminoTurno} (${formatSuiteMoney(depositAmount, country)})`}
-            </span>
-          </button>
+                {metodoPago === "tarjeta" && config.permitirTarjetaOnline && (
+                  <div className="bg-[#09090b] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                      <span className="flex items-center gap-1.5 text-zinc-300 font-medium">
+                        <FiLock className="w-3 h-3 text-emerald-400" />
+                        <span>Pago encriptado</span>
+                      </span>
+                      <span className="font-mono">VISA · MC · AMEX</span>
+                    </div>
+                    <input
+                      type="text"
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
+                      placeholder="Número de tarjeta"
+                      className="w-full bg-[#111113] border border-white/[0.08] rounded-lg px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        placeholder="MM/AA"
+                        className="bg-[#111113] border border-white/[0.08] rounded-lg px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={cardCvc}
+                        onChange={(e) => setCardCvc(e.target.value)}
+                        placeholder="CVC"
+                        className="bg-[#111113] border border-white/[0.08] rounded-lg px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {metodoPago === "transferencia" && config.permitirTransferencia && (
+                  <div className="bg-[#09090b] border border-white/[0.08] rounded-xl p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-zinc-400">
+                        Cuenta para transferir {formatSuiteMoney(depositAmount, country)}:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyTransferData}
+                        className="text-[11px] font-medium text-white bg-white/[0.07] hover:bg-white/[0.12] px-2.5 py-1 rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <FiCopy className="w-3 h-3" />
+                        <span>{copiedBank ? "Copiado" : "Copiar"}</span>
+                      </button>
+                    </div>
+                    <p className="text-xs text-zinc-200 font-mono break-words leading-relaxed">
+                      {config.datosTransferencia}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleConfirmBooking}
+              className="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <FiShield className="w-4 h-4" />
+              <span>
+                {submitting
+                  ? "Confirmando horario..."
+                  : config.bookingMode === "manual_approval"
+                  ? `Solicitar ${countryMeta.terminoTurno.toLowerCase()}`
+                  : metodoPago === "tarjeta"
+                  ? `Pagar ${formatSuiteMoney(depositAmount, country)} y confirmar`
+                  : `Pre-reservar y enviar comprobante`}
+              </span>
+            </button>
+          </div>
         </div>
       )}
     </div>

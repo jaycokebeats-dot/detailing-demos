@@ -117,15 +117,19 @@ export async function POST(req: Request) {
     );
 
     const isInstantPaid = bookingMode === "instant_deposit" && metodoPago === "tarjeta";
-    const seniaEfectiva =
-      bookingMode === "instant_deposit" ? senia : 0;
+    const isTransferPending =
+      bookingMode === "instant_deposit" && metodoPago === "transferencia" && senia > 0;
+    // Si paga con tarjeta, la seña ya entra confirmada en Caja. Si es transferencia, queda pre-reservada hasta 1 clic del dueño.
+    const seniaEfectiva = isInstantPaid ? senia : 0;
 
     const tagNota =
       bookingMode === "manual_approval"
-        ? "⏳ Reserva Online (Pendiente de confirmar horario)"
-        : metodoPago === "tarjeta"
-        ? `⚡ Reserva Online Autopilot — Seña pagada con tarjeta (${formatSuiteMoney(seniaEfectiva, country)})`
-        : `⚡ Reserva Online Autopilot — Anticipo por transferencia (${formatSuiteMoney(seniaEfectiva, country)})`;
+        ? `[SOLICITUD ONLINE] Pendiente de confirmar horario`
+        : isInstantPaid
+        ? `[ONLINE PAGADO] Anticipo con tarjeta: ${formatSuiteMoney(seniaEfectiva, country)}`
+        : isTransferPending
+        ? `[TRANSFERENCIA PENDIENTE:${senia}] Verificar comprobante por ${formatSuiteMoney(senia, country)}`
+        : `[RESERVA ONLINE]`;
 
     const notasFinal = [tagNota, notasCliente].filter(Boolean).join(" · ");
 
