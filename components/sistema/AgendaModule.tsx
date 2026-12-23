@@ -2,20 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  FaBell,
-  FaCalendarAlt,
-  FaCar,
-  FaCheck,
-  FaCheckCircle,
-  FaChevronLeft,
-  FaChevronRight,
-  FaClock,
-  FaEdit,
-  FaPlus,
-  FaSearch,
-  FaTrash,
-  FaWhatsapp,
-} from "react-icons/fa";
+  FiBell,
+  FiCalendar,
+  FiCheck,
+  FiChevronLeft,
+  FiChevronRight,
+  FiClock,
+  FiEdit2,
+  FiPlus,
+  FiSearch,
+  FiTrash2,
+  FiX,
+} from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import type { Business } from "@/data/business-helpers";
 import type { EstadoTrabajo, Trabajo } from "@/lib/taller-sync";
 import { autoCapitalizarTexto } from "@/lib/taller-sync";
@@ -128,18 +127,16 @@ export default function AgendaModule({
   const [filtroEstado, setFiltroEstado] = useState<"todos" | EstadoTrabajo>("todos");
   const [weekOffset, setWeekOffset] = useState<number>(0);
 
-  // Notificaciones Push
   const [notifSupported, setNotifSupported] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>("default");
   const [pushActive, setPushActive] = useState(false);
 
-  // Modales
   const [modalCitaOpen, setModalCitaOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [modalRecordatorio, setModalRecordatorio] = useState<Trabajo | null>(null);
   const [modalColaRecordatorios, setModalColaRecordatorios] = useState(false);
 
-  // Campos súper limpios (CERO plata / caja)
   const [fVehiculo, setFVehiculo] = useState("");
   const [fCliente, setFCliente] = useState("");
   const [fTelefono, setFTelefono] = useState("");
@@ -253,13 +250,13 @@ export default function AgendaModule({
   const enablePush = async () => {
     if (typeof window === "undefined") return;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      onShowToast("⚠️ En iPhone primero instalá la app: Compartir → Agregar a pantalla de inicio.");
+      onShowToast("En iPhone primero instalá la app: Compartir → Agregar a inicio.");
       return;
     }
     const perm = await Notification.requestPermission();
     setNotifPermission(perm);
     if (perm !== "granted") {
-      onShowToast("⚠️ Habilitá las notificaciones en los ajustes del navegador.");
+      onShowToast("Habilitá las notificaciones en ajustes del navegador.");
       return;
     }
     try {
@@ -281,11 +278,11 @@ export default function AgendaModule({
       });
       onShowToast(
         res.ok
-          ? `🔔 ¡Alertas activadas! Te avisaremos un día antes de cada ${config.terminoTurno.toLowerCase()}.`
-          : "⚠️ Activadas, probá nuevamente en un momento."
+          ? `Alertas activadas. Te avisaremos un día antes de cada ${config.terminoTurno.toLowerCase()}.`
+          : "Alertas activadas en este dispositivo."
       );
     } catch {
-      onShowToast("⚠️ No se pudieron activar las notificaciones en este dispositivo.");
+      onShowToast("No se pudieron activar las notificaciones en este dispositivo.");
     }
   };
 
@@ -328,7 +325,6 @@ export default function AgendaModule({
         return true;
       })
       .sort((a, b) => {
-        // Primero agendados y en taller ordenados por fecha ascendente
         const order: Record<string, number> = { agendado: 0, en_taller: 1, entregado: 2 };
         const diffState = (order[estadoDe(a)] ?? 1) - (order[estadoDe(b)] ?? 1);
         if (diffState !== 0) return diffState;
@@ -339,20 +335,20 @@ export default function AgendaModule({
   }, [trabajos, filtroEstado, busqueda]);
 
   const buildMensajeRecordatorio = (t: Trabajo) => {
-    const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
+    const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
     const termino = config.terminoTurno.toLowerCase();
-    return `${saludo} Te recordamos que mañana ${formatFechaVisual(t.fecha)} a las *${
+    return `${saludo} te recordamos que mañana ${formatFechaVisual(t.fecha)} a las *${
       t.horaTurno || "09:30"
     } hs* tenemos agendada la ${termino === "cita" ? "cita" : "fecha de tu turno"} para tu *${
       t.vehiculo
     }* en *${biz.nombre}*.\n\n• *Servicio:* ${t.servicios.join(" + ")}\n• *Dirección:* ${
       biz.direccion || biz.ciudad
-    }\n\nPor favor confirmame si venís en horario. ¡Te esperamos!`;
+    }\n\nPor favor confirmame si venís en horario. Te esperamos!`;
   };
 
   const buildMensajeListo = (t: Trabajo) => {
-    const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
-    return `${saludo} Te avisamos de *${biz.nombre}* que tu *${t.vehiculo}* ya quedó terminado y listo para retirar 🚗✨. ¡Te esperamos!`;
+    const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
+    return `${saludo} te avisamos de *${biz.nombre}* que tu *${t.vehiculo}* ya quedó terminado y listo para retirar. Te esperamos!`;
   };
 
   const handleAbrirNuevaCita = (fechaPreseleccionada?: string) => {
@@ -405,7 +401,7 @@ export default function AgendaModule({
       );
       setModalCitaOpen(false);
       setEditingId(null);
-      onShowToast(`✏️ ${config.terminoTurno} actualizado`);
+      onShowToast(`${config.terminoTurno} actualizado`);
       return;
     }
 
@@ -427,14 +423,14 @@ export default function AgendaModule({
 
     onChangeTrabajos([nuevo, ...trabajos]);
     setModalCitaOpen(false);
-    onShowToast(`📅 ${config.terminoTurno} agendado para ${nuevo.vehiculo}`);
+    onShowToast(`${config.terminoTurno} agendado para ${nuevo.vehiculo}`);
   };
 
   const cambiarEstado = (id: string, estado: EstadoTrabajo) => {
     onChangeTrabajos(
       trabajos.map((t) => (t.id === id ? { ...t, estadoTrabajo: estado } : t))
     );
-    onShowToast("✓ Estado actualizado");
+    onShowToast("Estado actualizado");
   };
 
   const marcarRecordatorioEnviado = (id: string) => {
@@ -450,7 +446,7 @@ export default function AgendaModule({
       )
     );
     setModalRecordatorio(null);
-    onShowToast('✅ Marcado como avisado. Si fue sin querer, tocá "Deshacer".');
+    onShowToast('Marcado como avisado. Tocá "Deshacer" si fue por error.');
   };
 
   const deshacerRecordatorio = (id: string) => {
@@ -461,7 +457,7 @@ export default function AgendaModule({
           : t
       )
     );
-    onShowToast("↩️ Recordatorio otra vez pendiente");
+    onShowToast("Recordatorio nuevamente pendiente");
   };
 
   const conteoAgendados = useMemo(
@@ -475,16 +471,13 @@ export default function AgendaModule({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      {/* CABECERA SIMPLE Y DIRECTA */}
-      <div className="bg-[#111726] border border-sky-500/20 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-lg">
+      {/* CABECERA MINIMALISTA */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-            Pizarra Digital & Recordatorios
-          </span>
-          <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1.5">
+          <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
             Agenda de {config.terminoTurno}s del Taller
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-zinc-500 mt-0.5">
             Tocá cualquier día libre para agendar y recibí alertas en el celular un día antes.
           </p>
         </div>
@@ -493,47 +486,44 @@ export default function AgendaModule({
           <button
             type="button"
             onClick={enablePush}
-            className={`p-2.5 px-3.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2 shrink-0 relative text-xs font-bold ${
+            className={`h-9 px-3.5 rounded-xl border transition-colors cursor-pointer flex items-center gap-2 shrink-0 text-xs font-medium ${
               notifPermission === "granted" && pushActive
-                ? "bg-slate-900 hover:bg-slate-800 border-sky-500/35 text-sky-300"
-                : "bg-sky-500 hover:bg-sky-400 border-sky-400 text-slate-950 font-black shadow-md"
+                ? "bg-[#111113] border-white/[0.14] text-white"
+                : "bg-white hover:bg-zinc-200 border-white text-zinc-950 font-semibold"
             }`}
             title="Activar o probar alertas en este celular"
           >
-            <FaBell className="size-3.5" />
-            <span className="hidden sm:inline">
+            <FiBell className="w-3.5 h-3.5" />
+            <span>
               {notifPermission === "granted" && pushActive
-                ? "Alertas Activas"
-                : "Activar Alertas"}
+                ? "Alertas activas"
+                : "Activar alertas"}
             </span>
             {notifPermission === "granted" && pushActive && (
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             )}
           </button>
         )}
       </div>
 
-      {/* ALERTA DE RECORDATORIOS PARA MAÑANA (1 O VARIOS EN FILA) */}
+      {/* RECORDATORIOS DE MAÑANA */}
       {turnosManianaPendientes.length > 0 && (
-        <div className="bg-gradient-to-r from-amber-950/70 via-[#241b0d] to-[#111726] border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+        <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span className="text-2xl">🔔</span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-white shrink-0">
+                <FiBell className="w-4 h-4" />
+              </div>
               <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
-                    {turnosManianaPendientes.length === 1
-                      ? `1 ${config.terminoTurno.toLowerCase()} agendado para mañana`
-                      : `${turnosManianaPendientes.length} ${config.terminoTurno.toLowerCase()}s agendados para mañana`}
-                  </h4>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                    Recordatorio 24 hs antes
-                  </span>
-                </div>
+                <h4 className="font-semibold text-white text-sm">
+                  {turnosManianaPendientes.length === 1
+                    ? `1 ${config.terminoTurno.toLowerCase()} agendado para mañana`
+                    : `${turnosManianaPendientes.length} ${config.terminoTurno.toLowerCase()}s agendados para mañana`}
+                </h4>
                 {turnosManianaPendientes.length === 1 && (
-                  <p className="text-xs text-slate-200 mt-1">
-                    {turnosManianaPendientes[0].cliente || "Cliente"} —{" "}
-                    <strong>{turnosManianaPendientes[0].vehiculo}</strong> (
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    {turnosManianaPendientes[0].cliente || "Cliente"} ·{" "}
+                    <strong className="text-zinc-200">{turnosManianaPendientes[0].vehiculo}</strong> (
                     {turnosManianaPendientes[0].horaTurno || "09:30"} hs)
                   </p>
                 )}
@@ -545,38 +535,37 @@ export default function AgendaModule({
                 <button
                   type="button"
                   onClick={() => setModalRecordatorio(turnosManianaPendientes[0])}
-                  className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
                 >
-                  <FaWhatsapp className="size-4" />
-                  <span>Enviar Recordatorio x WhatsApp</span>
+                  <FaWhatsapp className="text-sm text-emerald-600" />
+                  <span>Enviar recordatorio</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => marcarRecordatorioEnviado(turnosManianaPendientes[0].id)}
-                  className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
                 >
-                  <FaCheck className="size-3 text-emerald-400" />
-                  <span>Ya le avisé</span>
+                  Ya avisé
                 </button>
               </div>
             )}
           </div>
 
           {turnosManianaPendientes.length > 1 && (
-            <div className="grid gap-2 pt-1 border-t border-amber-400/20">
+            <div className="grid gap-2 pt-2 border-t border-white/[0.06]">
               {turnosManianaPendientes.map((t) => {
                 const primerNombre = (t.cliente || t.vehiculo).split(/\s+/)[0];
                 return (
                   <div
                     key={t.id}
-                    className="bg-[#0b101b]/85 border border-amber-400/25 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    className="bg-[#09090b] border border-white/[0.07] rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                   >
                     <div className="text-xs">
-                      <span className="font-mono font-black text-amber-300 mr-2">
-                        {t.horaTurno || "09:30"} hs
+                      <span className="font-mono text-zinc-400 mr-2">
+                        {t.horaTurno || "09:30"}
                       </span>
-                      <strong className="text-white">{t.cliente || "Cliente"}</strong>
-                      <span className="text-slate-300"> · {t.vehiculo}</span>
+                      <strong className="text-white font-semibold">{t.cliente || "Cliente"}</strong>
+                      <span className="text-zinc-400"> · {t.vehiculo}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <a
@@ -587,17 +576,17 @@ export default function AgendaModule({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => marcarRecordatorioEnviado(t.id)}
-                        className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-lg flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5"
                       >
-                        <FaWhatsapp className="size-3.5" />
+                        <FaWhatsapp className="text-sm text-emerald-600" />
                         <span>Avisar a {primerNombre}</span>
                       </a>
                       <button
                         type="button"
                         onClick={() => marcarRecordatorioEnviado(t.id)}
-                        className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
+                        className="px-2.5 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 text-xs font-medium rounded-lg cursor-pointer"
                       >
-                        ✓ Ya avisé
+                        Ya avisé
                       </button>
                     </div>
                   </div>
@@ -609,31 +598,34 @@ export default function AgendaModule({
       )}
 
       {turnosManianaPendientes.length === 0 && turnosManianaAvisados.length > 0 && (
-        <div className="bg-emerald-950/30 border border-emerald-500/25 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs text-emerald-200">
-          <FaCheckCircle className="size-4 text-emerald-400 shrink-0" />
+        <div className="bg-[#111113] border border-white/[0.08] rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs text-zinc-300">
+          <FiCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             {turnosManianaAvisados.length === 1
               ? "1 recordatorio enviado para mañana"
-              : `${turnosManianaAvisados.length} recordatorios enviados para mañana`}
-            {" · "}
-            <span className="text-emerald-300/80">
+              : `${turnosManianaAvisados.length} recordatorios enviados para mañana`}{" "}
+            <span className="text-zinc-500">
+              (
               {turnosManianaAvisados
                 .map(
                   (t) =>
                     `${t.cliente || t.vehiculo} (${formatHoraAviso(t.recordatorioEnviadoAt) || "ok"})`
                 )
                 .join(", ")}
+              )
             </span>
           </span>
         </div>
       )}
 
-      {/* PIZARRA SEMANAL PROTAGONISTA (LUN A SÁB) */}
-      <div className="bg-[#111726] border border-sky-500/25 rounded-2xl p-4 space-y-3 shadow-lg">
+      {/* PIZARRA SEMANAL */}
+      <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FaCalendarAlt className="size-4 text-sky-400 shrink-0" />
-            <span className="text-sm font-extrabold text-white">Pizarra de la Semana</span>
+            <FiCalendar className="w-4 h-4 text-zinc-400 shrink-0" />
+            <span className="text-sm font-semibold text-white tracking-tight">
+              Pizarra de la semana
+            </span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -641,7 +633,7 @@ export default function AgendaModule({
               <button
                 type="button"
                 onClick={() => setWeekOffset(0)}
-                className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold cursor-pointer mr-1"
+                className="px-2.5 py-1 rounded-lg bg-white/[0.06] text-zinc-200 text-[11px] font-medium cursor-pointer mr-1"
               >
                 Esta semana
               </button>
@@ -649,12 +641,11 @@ export default function AgendaModule({
             <button
               type="button"
               onClick={() => setWeekOffset((w) => w - 1)}
-              className="p-1.5 rounded-lg bg-[#0b101b] hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
-              title="Semana anterior"
+              className="p-1.5 rounded-lg bg-[#09090b] hover:bg-white/[0.06] border border-white/[0.07] text-zinc-400 hover:text-white cursor-pointer"
             >
-              <FaChevronLeft className="size-2.5" />
+              <FiChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="text-xs font-bold text-slate-200 px-2.5">
+            <span className="text-[11px] font-mono text-zinc-400 px-2.5">
               {pizarraDays[0]?.numeroDia} {pizarraDays[0]?.mesCorto} –{" "}
               {pizarraDays[pizarraDays.length - 1]?.numeroDia}{" "}
               {pizarraDays[pizarraDays.length - 1]?.mesCorto}
@@ -662,50 +653,43 @@ export default function AgendaModule({
             <button
               type="button"
               onClick={() => setWeekOffset((w) => w + 1)}
-              className="p-1.5 rounded-lg bg-[#0b101b] hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
-              title="Semana siguiente"
+              className="p-1.5 rounded-lg bg-[#09090b] hover:bg-white/[0.06] border border-white/[0.07] text-zinc-400 hover:text-white cursor-pointer"
             >
-              <FaChevronRight className="size-2.5" />
+              <FiChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
           {pizarraDays.map((day) => (
             <div
               key={day.iso}
               className={`rounded-xl p-2.5 border flex flex-col justify-between min-h-[108px] transition-colors ${
                 day.isToday
-                  ? "bg-sky-950/35 border-sky-400/50"
-                  : day.isTomorrow
-                  ? "bg-[#0d1526] border-amber-400/35"
-                  : "bg-[#0b101b] border-white/10"
+                  ? "bg-[#16161a] border-white/35"
+                  : "bg-[#09090b] border-white/[0.06]"
               }`}
             >
-              <div className="flex items-center justify-between gap-1 pb-1.5 mb-1.5 border-b border-white/5">
+              <div className="flex items-center justify-between gap-1 pb-1.5 mb-2 border-b border-white/[0.05]">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[11px] font-extrabold uppercase text-slate-300">
+                  <span className="text-[11px] font-medium uppercase text-zinc-500">
                     {day.diaCorto}
                   </span>
-                  <span className="text-xs font-black text-white">{day.numeroDia}</span>
+                  <span className="text-xs font-semibold text-white font-mono">
+                    {day.numeroDia}
+                  </span>
                   {day.isToday && (
-                    <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-sky-500 text-slate-950">
+                    <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-white text-zinc-950">
                       HOY
-                    </span>
-                  )}
-                  {day.isTomorrow && (
-                    <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300">
-                      MAÑ
                     </span>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => handleAbrirNuevaCita(day.iso)}
-                  className="w-5 h-5 rounded-md bg-white/5 hover:bg-sky-500 hover:text-slate-950 text-slate-300 flex items-center justify-center text-xs font-black transition-colors cursor-pointer shrink-0"
-                  title={`Agendar ${config.terminoTurno.toLowerCase()} el ${day.diaCorto} ${day.numeroDia}`}
+                  className="w-5 h-5 rounded-md bg-white/[0.04] hover:bg-white hover:text-zinc-950 text-zinc-400 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
-                  +
+                  <FiPlus className="w-3 h-3" />
                 </button>
               </div>
 
@@ -713,9 +697,9 @@ export default function AgendaModule({
                 <button
                   type="button"
                   onClick={() => handleAbrirNuevaCita(day.iso)}
-                  className="flex-1 w-full rounded-lg border border-dashed border-emerald-500/20 hover:border-emerald-400/50 hover:bg-emerald-500/5 text-[11px] font-semibold text-emerald-400/80 hover:text-emerald-300 flex items-center justify-center py-2 cursor-pointer transition-colors"
+                  className="flex-1 w-full rounded-lg border border-dashed border-white/[0.07] hover:border-white/25 text-[11px] text-zinc-600 hover:text-zinc-300 flex items-center justify-center py-2 cursor-pointer transition-colors"
                 >
-                  Libre
+                  Disponible
                 </button>
               ) : (
                 <div className="space-y-1">
@@ -726,13 +710,10 @@ export default function AgendaModule({
                         key={item.id}
                         type="button"
                         onClick={() => handleAbrirEditarCita(item)}
-                        title={`${item.horaTurno ? item.horaTurno + " hs · " : ""}${
-                          item.cliente || ""
-                        } (${item.vehiculo})`}
-                        className={`w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold truncate border cursor-pointer transition-all flex items-center gap-1.5 ${
+                        className={`w-full text-left px-2 py-1.5 rounded-lg text-[11px] font-medium truncate border cursor-pointer transition-colors flex items-center gap-1.5 ${
                           isTurno
-                            ? "bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/30"
-                            : "bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border-indigo-500/30"
+                            ? "bg-white/[0.04] hover:bg-white/[0.09] text-zinc-200 border-white/[0.08]"
+                            : "bg-zinc-800/60 hover:bg-zinc-800 text-zinc-300 border-white/[0.06]"
                         }`}
                       >
                         <span
@@ -740,17 +721,15 @@ export default function AgendaModule({
                             isTurno
                               ? item.recordatorioEnviado
                                 ? "bg-emerald-400"
-                                : "bg-amber-400"
-                              : "bg-indigo-400"
+                                : "bg-white"
+                              : "bg-zinc-400"
                           }`}
                         />
-                            <span className="truncate">{getPizarraLabel(item)}</span>
-                            {!isTurno && (
-                              <span className="text-[10px] font-semibold text-indigo-300/90 shrink-0">
-                                (en taller)
-                              </span>
-                            )}
-                          </button>
+                        <span className="truncate">{getPizarraLabel(item)}</span>
+                        {!isTurno && (
+                          <span className="text-[10px] text-zinc-500 shrink-0">(taller)</span>
+                        )}
+                      </button>
                     );
                   })}
                 </div>
@@ -762,68 +741,69 @@ export default function AgendaModule({
 
       {/* BARRA DE BÚSQUEDA + BOTÓN AGENDAR */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
-          <input
-            type="text"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar por cliente, auto o servicio..."
-            className="w-full pl-9 pr-4 py-2.5 bg-[#111726] border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
-          />
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          {(
+            [
+              { id: "todos", label: `Todos (${trabajos.length})` },
+              { id: "agendado", label: `${config.terminoTurno}s (${conteoAgendados})` },
+              { id: "en_taller", label: `En taller (${conteoEnTaller})` },
+              { id: "entregado", label: "Entregados" },
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFiltroEstado(f.id)}
+              className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                filtroEstado === f.id
+                  ? "bg-white text-zinc-950 font-semibold"
+                  : "bg-[#111113] text-zinc-400 hover:text-white border border-white/[0.07]"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleAbrirNuevaCita()}
-          className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg cursor-pointer flex items-center justify-center gap-2"
-        >
-          <FaPlus className="size-3.5" />
-          <span>Agendar {config.terminoTurno}</span>
-        </button>
-      </div>
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 sm:w-56">
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 w-3.5 h-3.5" />
+            <input
+              type="text"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Buscar cliente o auto..."
+              className="w-full pl-8 pr-3 py-2 bg-[#111113] border border-white/[0.08] focus:border-white/30 rounded-xl text-xs text-white placeholder:text-zinc-600 focus:outline-none"
+            />
+          </div>
 
-      {/* FILTROS SIMPLES DE AGENDA */}
-      <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-        {(
-          [
-            { id: "todos", label: `Todos (${trabajos.length})` },
-            { id: "agendado", label: `📅 ${config.terminoTurno}s (${conteoAgendados})` },
-            { id: "en_taller", label: `🔧 En Taller (${conteoEnTaller})` },
-            { id: "entregado", label: "✅ Entregados" },
-          ] as const
-        ).map((f) => (
           <button
-            key={f.id}
             type="button"
-            onClick={() => setFiltroEstado(f.id)}
-            className={`px-3.5 py-1.5 rounded-xl cursor-pointer ${
-              filtroEstado === f.id
-                ? "bg-sky-500 text-slate-950 font-extrabold"
-                : "bg-[#111726] text-slate-300 border border-white/5 hover:text-white"
-            }`}
+            onClick={() => handleAbrirNuevaCita()}
+            className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-colors"
           >
-            {f.label}
+            <FiPlus className="w-4 h-4" />
+            <span>Agendar {config.terminoTurno.toLowerCase()}</span>
           </button>
-        ))}
+        </div>
       </div>
 
-      {/* LISTADO LIMPIO DE CITAS (SIN MONTOS NI CAJA) */}
-      <div className="grid gap-3">
+      {/* LISTADO LIMPIO DE CITAS (CERO PLATA) */}
+      <div className="space-y-2.5">
         {trabajosFiltrados.length === 0 ? (
-          <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
-            No hay {config.terminoTurno.toLowerCase()}s en esta vista. Tocá{" "}
-            <strong className="text-white">&ldquo;Libre&rdquo;</strong> en cualquier día de la pizarra para agendar.
+          <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
+            Sin {config.terminoTurno.toLowerCase()}s en esta vista. Tocá &ldquo;Disponible&rdquo; en
+            la pizarra para agendar.
           </div>
         ) : (
           trabajosFiltrados.map((t) => (
             <div
               key={t.id}
-              className="bg-[#111726] border border-white/10 rounded-2xl p-4 space-y-2.5 shadow-md"
+              className="bg-[#111113] border border-white/[0.07] hover:border-white/[0.14] rounded-2xl p-4 sm:p-5 space-y-3 transition-colors"
             >
-              <div className="flex items-center justify-between gap-2 flex-wrap border-b border-white/5 pb-2.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono font-bold text-sky-300 px-2.5 py-0.5 rounded-lg bg-sky-950/80 border border-sky-500/30">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap text-xs">
+                  <span className="font-mono text-zinc-300 px-2.5 py-1 rounded-lg bg-[#09090b] border border-white/[0.08]">
                     {t.fecha === todayIso
                       ? "Hoy · "
                       : t.fecha === tomorrowIso
@@ -832,9 +812,9 @@ export default function AgendaModule({
                     {formatFechaVisual(t.fecha)}
                   </span>
                   {t.horaTurno && (
-                    <span className="text-xs font-mono font-bold text-emerald-300 px-2 py-0.5 rounded-lg bg-emerald-950/80 border border-emerald-500/30 flex items-center gap-1">
-                      <FaClock className="size-2.5" />
-                      <span>{t.horaTurno} hs</span>
+                    <span className="font-mono text-zinc-300 px-2.5 py-1 rounded-lg bg-[#09090b] border border-white/[0.08] flex items-center gap-1">
+                      <FiClock className="w-3 h-3 text-zinc-500" />
+                      <span>{t.horaTurno}</span>
                     </span>
                   )}
                 </div>
@@ -842,57 +822,56 @@ export default function AgendaModule({
                 <select
                   value={estadoDe(t)}
                   onChange={(e) => cambiarEstado(t.id, e.target.value as EstadoTrabajo)}
-                  className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#0b101b] text-white border border-slate-700 cursor-pointer focus:outline-none"
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#09090b] text-zinc-200 border border-white/[0.1] cursor-pointer focus:outline-none"
                 >
-                  <option value="agendado">📅 {config.terminoTurno} Agendado</option>
-                  <option value="en_taller">🔧 En Taller</option>
-                  <option value="entregado">✅ Entregado</option>
+                  <option value="agendado">{config.terminoTurno} agendado</option>
+                  <option value="en_taller">En taller</option>
+                  <option value="entregado">Entregado</option>
                 </select>
               </div>
 
-              <div>
-                <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                  <FaCar className="size-4 text-sky-400 shrink-0" />
-                  <span>{t.vehiculo}</span>
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold text-white tracking-tight">
+                  {t.vehiculo}
                 </h3>
                 {t.cliente && (
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Cliente: <strong className="text-slate-200">{t.cliente}</strong>
-                    {t.telefono && <span className="ml-1.5 font-mono">({t.telefono})</span>}
+                  <p className="text-xs text-zinc-400">
+                    {t.cliente}
+                    {t.telefono && (
+                      <span className="ml-2 font-mono text-zinc-500">{t.telefono}</span>
+                    )}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-1.5 mt-2">
+                <div className="flex flex-wrap gap-1.5 pt-1">
                   {t.servicios.map((s, idx) => (
                     <span
                       key={idx}
-                      className="text-[11px] font-medium px-2.5 py-1 rounded-xl bg-[#0b101b] text-slate-200 border border-slate-800"
+                      className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[#09090b] text-zinc-300 border border-white/[0.06]"
                     >
                       {s}
                     </span>
                   ))}
                 </div>
-                {t.notas && (
-                  <p className="text-xs text-slate-400 italic mt-1.5">Nota: {t.notas}</p>
-                )}
+                {t.notas && <p className="text-xs text-zinc-500 pt-0.5">{t.notas}</p>}
               </div>
 
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2 flex-wrap">
+              <div className="pt-3 border-t border-white/[0.05] flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap">
                   {estadoDe(t) === "agendado" && !t.recordatorioEnviado && (
                     <button
                       type="button"
                       onClick={() => setModalRecordatorio(t)}
-                      className="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] text-xs font-medium cursor-pointer flex items-center gap-1.5 transition-colors"
                     >
-                      <FaWhatsapp className="size-3.5" />
-                      <span>Recordatorio de {config.terminoTurno}</span>
+                      <FaWhatsapp className="text-emerald-400" />
+                      <span>Recordatorio de {config.terminoTurno.toLowerCase()}</span>
                     </button>
                   )}
 
                   {estadoDe(t) === "agendado" && t.recordatorioEnviado && (
                     <>
-                      <span className="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5">
-                        <FaCheck className="size-3" />
+                      <span className="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-medium flex items-center gap-1.5">
+                        <FiCheck className="w-3.5 h-3.5" />
                         <span>
                           Avisado
                           {t.recordatorioEnviadoAt
@@ -903,7 +882,7 @@ export default function AgendaModule({
                       <button
                         type="button"
                         onClick={() => deshacerRecordatorio(t.id)}
-                        className="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 text-xs font-semibold cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-zinc-500 hover:text-white border border-white/[0.08] text-xs cursor-pointer"
                       >
                         Deshacer
                       </button>
@@ -918,36 +897,52 @@ export default function AgendaModule({
                       )}?text=${encodeURIComponent(buildMensajeListo(t))}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] text-xs font-medium flex items-center gap-1.5 transition-colors"
                     >
-                      <FaWhatsapp className="size-3.5" />
-                      <span>Avisar &ldquo;Auto Listo&rdquo;</span>
+                      <FaWhatsapp className="text-emerald-400" />
+                      <span>Avisar vehículo listo</span>
                     </a>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleAbrirEditarCita(t)}
-                    className="text-slate-400 hover:text-sky-300 p-1.5 cursor-pointer"
-                    title="Editar cita"
+                    className="p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
                   >
-                    <FaEdit className="size-3.5" />
+                    <FiEdit2 className="w-3.5 h-3.5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (confirm(`¿Seguro que querés eliminar "${t.vehiculo}" de la agenda?`)) {
-                        onChangeTrabajos(trabajos.filter((item) => item.id !== t.id));
-                        onShowToast("🗑️ Eliminado de la agenda");
-                      }
-                    }}
-                    className="text-slate-500 hover:text-red-400 p-1.5 cursor-pointer"
-                    title="Eliminar cita"
-                  >
-                    <FaTrash className="size-3.5" />
-                  </button>
+                  {confirmDeleteId === t.id ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChangeTrabajos(trabajos.filter((item) => item.id !== t.id));
+                          setConfirmDeleteId(null);
+                          onShowToast("Eliminado de la agenda");
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
+                      >
+                        Borrar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-2 py-1 rounded-lg bg-white/[0.06] text-zinc-300 text-[11px] cursor-pointer"
+                      >
+                        No
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(t.id)}
+                      className="p-2 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer"
+                    >
+                      <FiTrash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -955,31 +950,31 @@ export default function AgendaModule({
         )}
       </div>
 
-      {/* MODAL ULTRA SIMPLE PARA AGENDAR CITA (CERO CAMPOS DE PLATA) */}
+      {/* MODAL AGENDAR CITA (CERO PLATA) */}
       {modalCitaOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleGuardarCita}
-            className="bg-[#111726] border border-sky-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-extrabold text-white text-base">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+              <h3 className="font-semibold text-white text-base">
                 {editingId
-                  ? `Editar ${config.terminoTurno}`
-                  : `📅 Agendar ${config.terminoTurno}`}
+                  ? `Editar ${config.terminoTurno.toLowerCase()}`
+                  : `Agendar ${config.terminoTurno.toLowerCase()}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalCitaOpen(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-medium text-zinc-400 mb-1">
                   {config.terminoVehiculo} *
                 </label>
                 <input
@@ -988,87 +983,87 @@ export default function AgendaModule({
                   value={fVehiculo}
                   onChange={(e) => setFVehiculo(e.target.value)}
                   placeholder="Ej: Toyota Hilux SRX"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Cliente</label>
+                <label className="block font-medium text-zinc-400 mb-1">Cliente</label>
                 <input
                   type="text"
                   value={fCliente}
                   onChange={(e) => setFCliente(e.target.value)}
-                  placeholder="Ej: Martín Gómez"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  placeholder="Martín Gómez"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">WhatsApp</label>
+                <label className="block font-medium text-zinc-400 mb-1">WhatsApp</label>
                 <input
                   type="tel"
                   value={fTelefono}
                   onChange={(e) => setFTelefono(e.target.value)}
                   placeholder={config.placeholderTelefono}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:col-span-2">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Fecha</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Fecha</label>
                   <input
                     type="date"
                     value={fFecha}
                     onChange={(e) => setFFecha(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark]"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Horario</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Horario</label>
                   <input
                     type="time"
                     value={fHora}
                     onChange={(e) => setFHora(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark]"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark] outline-none"
                   />
                 </div>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-300 mb-1">Trabajo a realizar</label>
+                <label className="block font-medium text-zinc-400 mb-1">Trabajo a realizar</label>
                 <input
                   type="text"
                   value={fServicio}
                   onChange={(e) => setFServicio(e.target.value)}
                   placeholder="Ej: Tratamiento Cerámico 9H + Interior"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               {editingId && (
                 <div className="sm:col-span-2">
-                  <label className="block font-bold text-slate-300 mb-1">Estado</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Estado</label>
                   <select
                     value={fEstado}
                     onChange={(e) => setFEstado(e.target.value as EstadoTrabajo)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   >
-                    <option value="agendado">📅 {config.terminoTurno} Agendado</option>
-                    <option value="en_taller">🔧 En Taller</option>
-                    <option value="entregado">✅ Entregado</option>
+                    <option value="agendado">{config.terminoTurno} agendado</option>
+                    <option value="en_taller">En taller</option>
+                    <option value="entregado">Entregado</option>
                   </select>
                 </div>
               )}
 
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-300 mb-1">Nota (opcional)</label>
+                <label className="block font-medium text-zinc-400 mb-1">Nota (opcional)</label>
                 <input
                   type="text"
                   value={fNotas}
                   onChange={(e) => setFNotas(e.target.value)}
                   placeholder="Ej: Retira a última hora"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
             </div>
@@ -1077,39 +1072,39 @@ export default function AgendaModule({
               <button
                 type="button"
                 onClick={() => setModalCitaOpen(false)}
-                className="px-4 py-2 text-xs text-slate-400 hover:text-white cursor-pointer"
+                className="px-4 py-2 text-xs text-zinc-400 hover:text-white cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+                className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
-                ✓ Guardar en Pizarra
+                Guardar
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* MODAL COLA DE RECORDATORIOS MÚLTIPLES */}
+      {/* MODAL COLA DE RECORDATORIOS */}
       {modalColaRecordatorios && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#111726] border border-amber-400/40 rounded-3xl p-5 sm:p-6 w-full max-w-lg space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-extrabold text-white text-base">
-                🔔 {config.terminoTurno}s de Mañana
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+              <h3 className="font-semibold text-white text-base">
+                {config.terminoTurno}s de mañana
               </h3>
               <button
                 type="button"
                 onClick={() => setModalColaRecordatorios(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-2.5 max-h-[60vh] overflow-y-auto">
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {trabajos
                 .filter((t) => t.fecha === tomorrowIso && estadoDe(t) === "agendado")
                 .sort((a, b) => (a.horaTurno || "09:30").localeCompare(b.horaTurno || "09:30"))
@@ -1118,27 +1113,27 @@ export default function AgendaModule({
                   return (
                     <div
                       key={t.id}
-                      className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3"
+                      className="bg-[#09090b] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-white truncate">
-                          <span className="font-mono text-amber-300 mr-1.5">
+                        <div className="text-xs font-semibold text-white truncate">
+                          <span className="font-mono text-zinc-400 mr-2">
                             {t.horaTurno || "09:30"}
                           </span>
                           {t.cliente || "Cliente"}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">{t.vehiculo}</div>
+                        <div className="text-[11px] text-zinc-500 truncate">{t.vehiculo}</div>
                       </div>
 
                       {t.recordatorioEnviado ? (
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
-                            ✓ Avisado
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-medium">
+                            Avisado
                           </span>
                           <button
                             type="button"
                             onClick={() => deshacerRecordatorio(t.id)}
-                            className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                            className="text-[11px] text-zinc-500 hover:text-white underline cursor-pointer"
                           >
                             Deshacer
                           </button>
@@ -1152,9 +1147,9 @@ export default function AgendaModule({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => marcarRecordatorioEnviado(t.id)}
-                          className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shrink-0"
+                          className="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 shrink-0"
                         >
-                          <FaWhatsapp className="size-3.5" />
+                          <FaWhatsapp className="text-sm text-emerald-600" />
                           <span>Avisar a {nombreCorto}</span>
                         </a>
                       )}
@@ -1168,22 +1163,22 @@ export default function AgendaModule({
 
       {/* MODAL RECORDATORIO INDIVIDUAL */}
       {modalRecordatorio && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#111726] border border-amber-400/40 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-white text-base">
-                🔔 Recordatorio de {config.terminoTurno}
+              <h3 className="font-semibold text-white text-base">
+                Recordatorio de {config.terminoTurno.toLowerCase()}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalRecordatorio(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-[#005c4b] text-white rounded-2xl p-3.5 text-xs leading-relaxed whitespace-pre-wrap">
+            <div className="bg-[#09090b] border border-white/[0.08] text-zinc-200 rounded-xl p-3.5 text-xs leading-relaxed whitespace-pre-wrap">
               {buildMensajeRecordatorio(modalRecordatorio)}
             </div>
 
@@ -1196,18 +1191,18 @@ export default function AgendaModule({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => marcarRecordatorioEnviado(modalRecordatorio.id)}
-                className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
               >
-                <FaWhatsapp className="size-4" />
-                <span>Abrir WhatsApp y Enviar Recordatorio</span>
+                <FaWhatsapp className="text-base text-emerald-600" />
+                <span>Abrir WhatsApp y enviar</span>
               </a>
 
               <button
                 type="button"
                 onClick={() => marcarRecordatorioEnviado(modalRecordatorio.id)}
-                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-300 font-medium text-xs cursor-pointer"
               >
-                ✓ Marcar como ya avisado
+                Marcar como ya avisado
               </button>
             </div>
           </div>

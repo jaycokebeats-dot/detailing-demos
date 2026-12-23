@@ -2,25 +2,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  FaArrowDown,
-  FaBell,
-  FaCalendarAlt,
-  FaCalendarCheck,
-  FaCar,
-  FaCheck,
-  FaCheckCircle,
-  FaChevronLeft,
-  FaChevronRight,
-  FaClock,
-  FaEdit,
-  FaEye,
-  FaEyeSlash,
-  FaFileInvoiceDollar,
-  FaPlus,
-  FaSearch,
-  FaTrash,
-  FaWhatsapp,
-} from "react-icons/fa";
+  FiBell,
+  FiCalendar,
+  FiCheck,
+  FiChevronLeft,
+  FiChevronRight,
+  FiClock,
+  FiEdit2,
+  FiEye,
+  FiEyeOff,
+  FiPlus,
+  FiSearch,
+  FiTrash2,
+  FiX,
+} from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import type { Business } from "@/data/business-helpers";
 import type {
   EstadoTrabajo,
@@ -50,7 +46,6 @@ export interface TallerModuleProps {
   onChangePresupuestos: (next: PresupuestoGuardado[]) => void;
   onShowToast: (msg: string) => void;
   externalOpenReminderTrigger?: number;
-  /** Si se pasa, activa notificaciones push reales (con la app cerrada) para este taller */
   pushSlug?: string;
 }
 
@@ -67,7 +62,6 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return out;
 }
 
-// "Listo para retirar" ya no es un estado: se considera "En taller" (con botón de aviso)
 function estadoDe(t: Trabajo): EstadoTrabajo {
   const e = t.estadoTrabajo || "en_taller";
   return e === "listo" ? "en_taller" : e;
@@ -80,16 +74,16 @@ function formatHoraAviso(iso?: string): string {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-const CATEGORIAS_GASTO: Record<GastoCategoria, { label: string; icon: string }> = {
-  insumos: { label: "Insumos & Químicos", icon: "🧽" },
-  polarizado_ppf: { label: "Láminas, PPF & Cerámicos", icon: "🛡️" },
-  alquiler: { label: "Alquiler / Local", icon: "🏢" },
-  luz: { label: "Luz & Servicios", icon: "⚡" },
-  internet: { label: "Internet / Celular", icon: "🌐" },
-  proveedor: { label: "Proveedores & Herramientas", icon: "📦" },
-  mantenimiento: { label: "Mantenimiento Taller", icon: "🔧" },
-  impuestos: { label: "Impuestos / Contador", icon: "🏛️" },
-  otro: { label: "Otros Gastos", icon: "🏷️" },
+const CATEGORIAS_GASTO: Record<GastoCategoria, string> = {
+  insumos: "Insumos y químicos",
+  polarizado_ppf: "Láminas, PPF y cerámicos",
+  alquiler: "Alquiler / Local",
+  luz: "Luz y servicios",
+  internet: "Internet / Celular",
+  proveedor: "Proveedores y herramientas",
+  mantenimiento: "Mantenimiento taller",
+  impuestos: "Impuestos / Contador",
+  otro: "Otros gastos",
 };
 
 function toIsoDate(d: Date): string {
@@ -143,10 +137,13 @@ const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 function getMondayOfWeek(offsetWeeks: number = 0): Date {
   const now = new Date();
-  const day = now.getDay(); // 0 Dom .. 6 Sab
+  const day = now.getDay();
   const diffToMonday = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + offsetWeeks * 7);
-  return monday;
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + diffToMonday + offsetWeeks * 7
+  );
 }
 
 function getPizarraLabel(t: Trabajo): string {
@@ -170,9 +167,7 @@ export default function TallerModule({
   pushSlug,
 }: TallerModuleProps) {
   const config = SUITE_COUNTRIES[country];
-  const [activeTab, setActiveTab] = useState<
-    "trabajos" | "presupuestos" | "gastos" | "balance"
-  >("trabajos");
+  const [activeTab, setActiveTab] = useState<"trabajos" | "presupuestos" | "gastos">("trabajos");
   const [mesFiltro, setMesFiltro] = useState<string>(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -185,7 +180,6 @@ export default function TallerModule({
   const [weekOffset, setWeekOffset] = useState<number>(0);
   const [modalColaRecordatorios, setModalColaRecordatorios] = useState<boolean>(false);
 
-  // Permiso de notificaciones nativas del celular / navegador
   const [notifSupported, setNotifSupported] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>("default");
   const [pushActive, setPushActive] = useState(false);
@@ -193,6 +187,7 @@ export default function TallerModule({
   // Modales
   const [modalNuevoTrabajo, setModalNuevoTrabajo] = useState(false);
   const [editingTrabajoId, setEditingTrabajoId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [modalNuevoGasto, setModalNuevoGasto] = useState(false);
   const [editingGastoId, setEditingGastoId] = useState<string | null>(null);
   const [modalEditarPres, setModalEditarPres] = useState<PresupuestoGuardado | null>(null);
@@ -200,14 +195,14 @@ export default function TallerModule({
   const [modalAgendarPres, setModalAgendarPres] = useState<PresupuestoGuardado | null>(null);
   const [modalRecordatorioWsp, setModalRecordatorioWsp] = useState<Trabajo | null>(null);
 
-  // Form Editar Presupuesto
+  // Form Presupuesto
   const [pCliente, setPCliente] = useState("");
   const [pTelefono, setPTelefono] = useState("");
   const [pVehiculo, setPVehiculo] = useState("");
   const [pServicios, setPServicios] = useState("");
   const [pMonto, setPMonto] = useState("");
 
-  // Form Nuevo Trabajo / Turno
+  // Form Trabajo / Turno
   const [fVehiculo, setFVehiculo] = useState("");
   const [fCliente, setFCliente] = useState("");
   const [fTelefono, setFTelefono] = useState("");
@@ -225,7 +220,7 @@ export default function TallerModule({
   const [agHora, setAgHora] = useState("09:30");
   const [agSenia, setAgSenia] = useState("");
 
-  // Form Nuevo Gasto (Sin Cheques)
+  // Form Gasto
   const [gCategoria, setGCategoria] = useState<GastoCategoria>("insumos");
   const [gConcepto, setGConcepto] = useState("");
   const [gMonto, setGMonto] = useState("");
@@ -234,7 +229,6 @@ export default function TallerModule({
   const todayIso = useMemo(() => toIsoDate(new Date()), []);
   const tomorrowIso = useMemo(() => getTomorrowIso(), []);
 
-  // Días de la Pizarra Semanal (Lun a Sáb, y Dom solo si hay algo agendado ese domingo)
   const pizarraDays = useMemo(() => {
     const monday = getMondayOfWeek(weekOffset);
     const days: {
@@ -254,7 +248,6 @@ export default function TallerModule({
         .filter((t) => t.fecha === iso && estadoDe(t) !== "entregado")
         .sort((a, b) => (a.horaTurno || "99:99").localeCompare(b.horaTurno || "99:99"));
 
-      // Domingo (i === 6) solo se muestra si tiene algún turno cargado
       if (i === 6 && items.length === 0) continue;
 
       days.push({
@@ -308,7 +301,6 @@ export default function TallerModule({
     } catch {}
   };
 
-  // Registrar Service Worker, leer permisos y re-sincronizar la suscripción push
   useEffect(() => {
     if (typeof window === "undefined" || !("Notification" in window)) return;
     setNotifSupported(true);
@@ -318,7 +310,8 @@ export default function TallerModule({
     navigator.serviceWorker
       .register("/sw-sistema.js")
       .then(async () => {
-        if (!pushSlug || Notification.permission !== "granted" || !("PushManager" in window)) return;
+        if (!pushSlug || Notification.permission !== "granted" || !("PushManager" in window))
+          return;
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.getSubscription();
         if (sub) {
@@ -330,17 +323,16 @@ export default function TallerModule({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Activar push REAL (llega con la app cerrada y el celu bloqueado)
   const enablePush = async () => {
     if (typeof window === "undefined") return;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      onShowToast("⚠️ En iPhone primero instalá la app: Compartir → Agregar a pantalla de inicio.");
+      onShowToast("En iPhone primero instalá la app: Compartir → Agregar a inicio.");
       return;
     }
     const perm = await Notification.requestPermission();
     setNotifPermission(perm);
     if (perm !== "granted") {
-      onShowToast("⚠️ Permiso denegado. Habilitá las notificaciones en los ajustes del navegador.");
+      onShowToast("Permiso denegado. Habilitá las notificaciones en ajustes del navegador.");
       return;
     }
     try {
@@ -362,16 +354,14 @@ export default function TallerModule({
       });
       onShowToast(
         res.ok
-          ? "🔔 ¡Listo! Te mandé una alerta de prueba. Desde ahora te avisamos los turnos de mañana."
-          : "⚠️ Quedó activado, pero falló la alerta de prueba. Probá de nuevo en un momento."
+          ? "Alertas activadas. Te enviamos una notificación de prueba."
+          : "Alertas activadas en este dispositivo."
       );
-    } catch (err) {
-      console.error(err);
-      onShowToast("⚠️ No se pudieron activar las notificaciones en este dispositivo.");
+    } catch {
+      onShowToast("No se pudieron activar las notificaciones en este dispositivo.");
     }
   };
 
-  // Si tocan la notificación nativa del celular, abrir directo el recordatorio de WhatsApp (o la cola si hay 2+)
   useEffect(() => {
     if (!externalOpenReminderTrigger) return;
     setActiveTab("trabajos");
@@ -379,10 +369,9 @@ export default function TallerModule({
       setModalColaRecordatorios(true);
       return;
     }
-    const primero = turnosManianaPendientes[0] || trabajos.find((t) => t.estadoTrabajo === "agendado");
-    if (primero) {
-      setModalRecordatorioWsp(primero);
-    }
+    const primero =
+      turnosManianaPendientes[0] || trabajos.find((t) => t.estadoTrabajo === "agendado");
+    if (primero) setModalRecordatorioWsp(primero);
   }, [externalOpenReminderTrigger, turnosManianaPendientes, trabajos]);
 
   useEffect(() => {
@@ -396,33 +385,27 @@ export default function TallerModule({
         }
         const target =
           trabajos.find((t) => t.id === event.data.trabajoId) || turnosManianaPendientes[0];
-        if (target) {
-          setModalRecordatorioWsp(target);
-        }
+        if (target) setModalRecordatorioWsp(target);
       }
     };
     navigator.serviceWorker.addEventListener("message", handler);
     return () => navigator.serviceWorker.removeEventListener("message", handler);
   }, [trabajos, turnosManianaPendientes]);
 
-  // Disparar notificación real en celular / escritorio
   const sendDeviceNotification = async (trabajo?: Trabajo, isManualTest: boolean = false) => {
     if (typeof window === "undefined" || !("Notification" in window)) {
-      onShowToast("⚠️ Tu navegador no soporta notificaciones nativas.");
+      onShowToast("Tu navegador no soporta notificaciones nativas.");
       return;
     }
-
     let perm = Notification.permission;
     if (perm !== "granted") {
       perm = await Notification.requestPermission();
       setNotifPermission(perm);
     }
-
     if (perm !== "granted") {
-      onShowToast("⚠️ Habilitá el permiso de notificaciones en el navegador para recibir alertas.");
+      onShowToast("Habilitá el permiso de notificaciones en el navegador.");
       return;
     }
-
     const target: Trabajo =
       trabajo ||
       turnosManianaPendientes[0] || {
@@ -437,10 +420,8 @@ export default function TallerModule({
         estadoPago: "pendiente",
       };
 
-    const title = `⏰ ${config.terminoTurno} mañana ${target.horaTurno || "09:30"} hs — ${biz.nombre}`;
-    const body = `${target.cliente || "Cliente"} · ${target.vehiculo} (${
-      target.servicios[0] || "Servicio agendado"
-    }). Tocá para enviarle el recordatorio por WhatsApp.`;
+    const title = `${config.terminoTurno} mañana ${target.horaTurno || "09:30"} hs — ${biz.nombre}`;
+    const body = `${target.cliente || "Cliente"} · ${target.vehiculo}. Tocá para enviar recordatorio.`;
 
     try {
       if ("serviceWorker" in navigator) {
@@ -457,42 +438,21 @@ export default function TallerModule({
               trabajoId: target.id,
             },
           });
-          onShowToast("🔔 ¡Notificación enviada a tu dispositivo!");
+          onShowToast("Notificación enviada a tu dispositivo");
           return;
         }
       }
     } catch {}
 
-    // Fallback directo Notification API
-    const n = new Notification(title, {
-      body,
-      icon: "/icon-taller.png",
-    });
+    const n = new Notification(title, { body, icon: "/icon-taller.png" });
     n.onclick = () => {
       window.focus();
       setActiveTab("trabajos");
-      setModalRecordatorioWsp(target as Trabajo);
+      setModalRecordatorioWsp(target);
       n.close();
     };
-    onShowToast("🔔 ¡Notificación enviada a tu dispositivo!");
+    onShowToast("Notificación enviada a tu dispositivo");
   };
-
-  // Auto-aviso 1 vez por sesión si ya tiene permisos activados y hay turnos mañana
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      !pushSlug &&
-      notifPermission === "granted" &&
-      turnosManianaPendientes.length > 0
-    ) {
-      const key = `apex_notif_auto_${tomorrowIso}`;
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        sendDeviceNotification(turnosManianaPendientes[0], false);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notifPermission, tomorrowIso]);
 
   const trabajosMes = useMemo(
     () => trabajos.filter((t) => t.fecha.startsWith(mesFiltro)),
@@ -522,11 +482,9 @@ export default function TallerModule({
       .reduce((acc, t) => acc + (t.senia || 0), 0);
 
     const ingresosReales = totalCobrado + seniasPendientes;
-
     const totalPendiente = trabajosMes
       .filter((t) => t.estadoPago === "pendiente")
       .reduce((acc, t) => acc + Math.max(0, (t.monto || 0) - (t.senia || 0)), 0);
-
     const totalFacturado = trabajosMes.reduce((acc, t) => acc + (t.monto || 0), 0);
     const totalGastos = gastosMes.reduce((acc, g) => acc + (g.monto || 0), 0);
     const gananciaNeta = ingresosReales - totalGastos;
@@ -570,28 +528,31 @@ export default function TallerModule({
   );
 
   const buildMensajeRecordatorio = (t: Trabajo) => {
-    const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
+    const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
     const termino = config.terminoTurno.toLowerCase();
-    return `${saludo} Te recordamos que mañana ${formatFechaVisual(t.fecha)} a las *${
+    return `${saludo} te recordamos que mañana ${formatFechaVisual(t.fecha)} a las *${
       t.horaTurno || "09:30"
     } hs* tenemos agendado el ${termino} para tu *${t.vehiculo}* en *${biz.nombre}*.\n\n• *Servicio:* ${t.servicios.join(
       " + "
-    )}\n• *Dirección:* ${biz.direccion || biz.ciudad}\n\nPor favor confirmame si venís en horario. ¡Te esperamos!`;
+    )}\n• *Dirección:* ${biz.direccion || biz.ciudad}\n\nPor favor confirmame si venís en horario. Te esperamos!`;
   };
 
   const buildMensajeListo = (t: Trabajo) => {
-    const saludo = t.cliente ? `¡Hola ${t.cliente}!` : "¡Hola!";
+    const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
     const saldo = Math.max(0, (t.monto || 0) - (t.senia || 0));
-    return `${saludo} Te avisamos de *${biz.nombre}* que tu *${
+    return `${saludo} te avisamos de *${biz.nombre}* que tu *${
       t.vehiculo
-    }* ya quedó terminado y listo para retirar 🚗✨.\n${
+    }* ya quedó terminado y listo para retirar.\n${
       t.estadoPago === "pendiente" && saldo > 0
         ? `\n• *Saldo pendiente al retirar:* ${formatSuiteMoney(saldo, country)}\n`
         : ""
-    }\n¡Te esperamos!`;
+    }\nTe esperamos!`;
   };
 
-  const handleAbrirNuevoTrabajo = (fechaPreseleccionada?: string, modoInicial: EstadoTrabajo = "agendado") => {
+  const handleAbrirNuevoTrabajo = (
+    fechaPreseleccionada?: string,
+    modoInicial: EstadoTrabajo = "agendado"
+  ) => {
     setEditingTrabajoId(null);
     setFVehiculo("");
     setFCliente("");
@@ -659,7 +620,7 @@ export default function TallerModule({
       if (nuevoMes && nuevoMes !== mesFiltro) setMesFiltro(nuevoMes);
       setModalNuevoTrabajo(false);
       setEditingTrabajoId(null);
-      onShowToast("✏️ Datos del vehículo actualizados");
+      onShowToast("Datos del vehículo actualizados");
       return;
     }
 
@@ -683,16 +644,10 @@ export default function TallerModule({
     const nuevoMes = nuevo.fecha.slice(0, 7);
     if (nuevoMes !== mesFiltro) setMesFiltro(nuevoMes);
     setModalNuevoTrabajo(false);
-    setFVehiculo("");
-    setFCliente("");
-    setFTelefono("");
-    setFServicio("");
-    setFMonto("");
-    setFSenia("");
     onShowToast(
       fEstadoTrabajo === "agendado"
-        ? `📅 ${config.terminoTurno} agendado para ${nuevo.vehiculo}`
-        : `🚗 ${nuevo.vehiculo} registrado en el taller`
+        ? `${config.terminoTurno} agendado para ${nuevo.vehiculo}`
+        : `${nuevo.vehiculo} registrado en el taller`
     );
 
     if (nuevo.fecha === tomorrowIso && notifPermission === "granted") {
@@ -733,7 +688,7 @@ export default function TallerModule({
     setModalAgendarPres(null);
     setAgSenia("");
     setActiveTab("trabajos");
-    onShowToast(`📅 ¡${config.terminoTurno} agendado desde el presupuesto!`);
+    onShowToast(`${config.terminoTurno} agendado desde el presupuesto`);
   };
 
   const handleAbrirNuevoGasto = () => {
@@ -775,7 +730,7 @@ export default function TallerModule({
       );
       setModalNuevoGasto(false);
       setEditingGastoId(null);
-      onShowToast("✏️ Gasto actualizado");
+      onShowToast("Gasto actualizado");
       return;
     }
 
@@ -791,7 +746,7 @@ export default function TallerModule({
     setModalNuevoGasto(false);
     setGConcepto("");
     setGMonto("");
-    onShowToast("📦 Gasto registrado en caja");
+    onShowToast("Gasto registrado en caja");
   };
 
   const handleAbrirNuevoPresupuesto = () => {
@@ -846,7 +801,7 @@ export default function TallerModule({
       onChangePresupuestos([nuevo, ...presupuestos]);
       setModalEditarPres(null);
       setIsCreatingPres(false);
-      onShowToast(`📋 ${config.terminoCotizacion} anotado`);
+      onShowToast(`${config.terminoCotizacion} anotado`);
       return;
     }
 
@@ -865,7 +820,7 @@ export default function TallerModule({
       )
     );
     setModalEditarPres(null);
-    onShowToast("✏️ Presupuesto actualizado");
+    onShowToast("Presupuesto actualizado");
   };
 
   const togglePago = (id: string) => {
@@ -882,7 +837,7 @@ export default function TallerModule({
     onChangeTrabajos(
       trabajos.map((t) => (t.id === id ? { ...t, estadoTrabajo: estado } : t))
     );
-    onShowToast("✓ Estado del vehículo actualizado");
+    onShowToast("Estado actualizado");
   };
 
   const marcarRecordatorioEnviado = (id: string) => {
@@ -894,7 +849,7 @@ export default function TallerModule({
       )
     );
     setModalRecordatorioWsp(null);
-    onShowToast("✅ Marcado como avisado. Si fue sin querer, tocá \"Deshacer\" en la tarjeta.");
+    onShowToast('Marcado como avisado. Tocá "Deshacer" si querés revertirlo.');
   };
 
   const deshacerRecordatorio = (id: string) => {
@@ -903,152 +858,161 @@ export default function TallerModule({
         t.id === id ? { ...t, recordatorioEnviado: false, recordatorioEnviadoAt: undefined } : t
       )
     );
-    onShowToast("↩️ Recordatorio otra vez pendiente");
+    onShowToast("Recordatorio nuevamente pendiente");
   };
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* BARRA SUPERIOR DEL MÓDULO + ALERTAS PUSH AL CELULAR */}
-      <div className="bg-[#111726] border border-sky-500/20 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+      {/* CABECERA MINIMALISTA + MES + PUSH + PRIVACIDAD */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Módulo 2 · Control de Taller, Agenda & Caja
-            </span>
-            <span className="text-xs text-slate-400">
-              Moneda activa: <strong className="text-slate-200">{config.monedaCodigo}</strong>
-            </span>
-          </div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
-            Agenda de {config.terminoTurno}s, Recordatorios & Caja Real
+          <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Agenda de {config.terminoTurno}s & Caja Real
           </h2>
-          <p className="text-xs text-slate-400">
-            Recibí notificaciones en el celular antes de cada {config.terminoTurno.toLowerCase()} y llevá ingresos, gastos y ganancia limpia del mes.
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Pizarra semanal, alertas Push 24 hs antes y ganancia limpia del mes en{" "}
+            {config.monedaCodigo}.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-          {/* Icono discreto de Alertas al Celular */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Selector de mes */}
+          <div className="flex items-center bg-[#111113] border border-white/[0.08] rounded-xl px-1.5 py-1 text-xs text-zinc-300">
+            <button
+              type="button"
+              onClick={() => setMesFiltro((m) => shiftMonth(m, -1))}
+              className="p-1.5 rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white cursor-pointer"
+              title="Mes anterior"
+            >
+              <FiChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="px-2.5 font-medium text-zinc-200 min-w-[105px] text-center">
+              {formatMesNombre(mesFiltro)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMesFiltro((m) => shiftMonth(m, 1))}
+              className="p-1.5 rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white cursor-pointer"
+              title="Mes siguiente"
+            >
+              <FiChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           {notifSupported && (
             <button
               type="button"
               onClick={() =>
                 pushSlug ? enablePush() : sendDeviceNotification(turnosManianaPendientes[0], true)
               }
-              className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center relative ${
-                notifPermission === "granted"
-                  ? "bg-slate-900 hover:bg-slate-800 border-sky-500/35 text-sky-400"
-                  : "bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-white"
+              className={`h-9 px-3 rounded-xl border text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                notifPermission === "granted" && (!pushSlug || pushActive)
+                  ? "bg-[#111113] border-white/[0.14] text-white"
+                  : "bg-[#111113] border-white/[0.08] text-zinc-400 hover:text-white"
               }`}
-              title={
-                notifPermission === "granted"
-                  ? "Notificaciones activas (tocar para probar alerta)"
-                  : "Activar notificaciones de turnos en el celular"
-              }
+              title="Activar o probar alertas de turnos en el celular"
             >
-              <FaBell className="size-3.5" />
+              <FiBell className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {notifPermission === "granted" && (!pushSlug || pushActive)
+                  ? "Alertas activas"
+                  : "Activar alertas"}
+              </span>
               {notifPermission === "granted" && (!pushSlug || pushActive) && (
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               )}
             </button>
           )}
 
-          {/* Icono discreto de Privacidad */}
           <button
             type="button"
             onClick={() => setOcultarMontos(!ocultarMontos)}
-            className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center justify-center"
-            title={ocultarMontos ? "Mostrar montos" : "Ocultar montos (modo privacidad)"}
+            className="w-9 h-9 rounded-xl bg-[#111113] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center justify-center"
+            title={ocultarMontos ? "Mostrar montos" : "Ocultar montos"}
           >
-            {ocultarMontos ? <FaEyeSlash className="size-3.5 text-amber-300" /> : <FaEye className="size-3.5" />}
+            {ocultarMontos ? <FiEyeOff className="w-3.5 h-3.5" /> : <FiEye className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* KPIS LIMPIOS (SIN CHEQUES) */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-[#111726] border border-sky-500/25 rounded-2xl p-4 shadow-md">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase mb-1">
-            <span>Ingresos ({formatMesNombre(mesFiltro).split(" ")[0]})</span>
-            <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-bold">
-              {metricas.cantCobrados}/{trabajosMes.length} autos
+      {/* KPIS DARK LUXURY */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+            <span>Ingresos</span>
+            <span className="font-mono text-zinc-400">
+              {metricas.cantCobrados}/{trabajosMes.length}
             </span>
           </div>
-          <p className="text-lg sm:text-2xl font-black text-white font-mono truncate">
+          <p className="text-xl sm:text-2xl font-semibold text-white font-mono tracking-tight truncate">
             {formatSuiteMoney(metricas.ingresosReales, country, ocultarMontos)}
           </p>
-          <span className="text-[11px] text-sky-400/80 block mt-0.5 truncate">
-            Facturado total: {formatSuiteMoney(metricas.totalFacturado, country, ocultarMontos)}
+          <span className="text-[11px] text-zinc-500 block truncate">
+            Facturado: {formatSuiteMoney(metricas.totalFacturado, country, ocultarMontos)}
           </span>
         </div>
 
-        <div className="bg-[#111726] border border-red-500/20 rounded-2xl p-4 shadow-md">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase mb-1">
-            <span>Gastos & Insumos</span>
-            <span className="w-5 h-5 rounded-md bg-red-500/15 text-red-400 flex items-center justify-center">
-              <FaArrowDown className="size-2.5" />
-            </span>
-          </div>
-          <p className="text-lg sm:text-2xl font-black text-red-200 font-mono truncate">
+        <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 space-y-1.5">
+          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">
+            Gastos e insumos
+          </span>
+          <p className="text-xl sm:text-2xl font-semibold text-zinc-200 font-mono tracking-tight truncate">
             {formatSuiteMoney(metricas.totalGastos, country, ocultarMontos)}
           </p>
-          <span className="text-[11px] text-red-400/80 block mt-0.5">
-            {gastosMes.length} gastos en {formatMesNombre(mesFiltro).split(" ")[0].toLowerCase()}
+          <span className="text-[11px] text-zinc-500 block">
+            {gastosMes.length} movimiento(s)
           </span>
         </div>
 
-        <div className="bg-[#111726] border border-emerald-500/30 rounded-2xl p-4 shadow-md">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase mb-1">
-            <span>Ganancia Limpia</span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
-              {metricas.margen}% margen
-            </span>
+        <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+            <span>Ganancia limpia</span>
+            <span className="font-mono text-emerald-400">{metricas.margen}%</span>
           </div>
-          <p className="text-lg sm:text-2xl font-black text-emerald-400 font-mono truncate">
+          <p className="text-xl sm:text-2xl font-semibold text-emerald-400 font-mono tracking-tight truncate">
             {formatSuiteMoney(metricas.gananciaNeta, country, ocultarMontos)}
           </p>
-          <span className="text-[11px] text-emerald-400/80 block mt-0.5">
-            En caja descontando gastos
+          <span className="text-[11px] text-zinc-500 block">
+            Descontando gastos
           </span>
         </div>
 
-        <div className="bg-[#111726] border border-amber-500/25 rounded-2xl p-4 shadow-md">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase mb-1">
-            <span>Falta Cobrar</span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
-              {metricas.cantPendientes} pendiente(s)
-            </span>
-          </div>
-          <p className="text-lg sm:text-2xl font-black text-amber-300 font-mono truncate">
+        <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 space-y-1.5">
+          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">
+            Falta cobrar
+          </span>
+          <p className="text-xl sm:text-2xl font-semibold text-zinc-200 font-mono tracking-tight truncate">
             {formatSuiteMoney(metricas.totalPendiente, country, ocultarMontos)}
           </p>
-          <span className="text-[11px] text-amber-300/80 block mt-0.5">
-            Saldos al entregar vehículos
+          <span className="text-[11px] text-zinc-500 block">
+            {metricas.cantPendientes} pendiente(s)
           </span>
         </div>
       </section>
 
-      {/* ALERTA INTELIGENTE: TURNOS PARA MAÑANA (SOPORTA 1 O VARIOS EN FILA) */}
+      {/* BANDEJA DE RECORDATORIOS PARA MAÑANA */}
       {turnosManianaPendientes.length > 0 && (
-        <div className="bg-gradient-to-r from-amber-950/70 via-[#241b0d] to-[#111726] border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+        <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span className="text-2xl">🔔</span>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-white shrink-0">
+                <FiBell className="w-4 h-4" />
+              </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
+                  <h4 className="font-semibold text-white text-sm">
                     {turnosManianaPendientes.length === 1
                       ? `1 ${config.terminoTurno.toLowerCase()} agendado para mañana`
                       : `${turnosManianaPendientes.length} ${config.terminoTurno.toLowerCase()}s agendados para mañana`}
                   </h4>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                    Recordatorio 24 hs antes
+                  <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
+                    Recordatorio 24 hs
                   </span>
                 </div>
                 {turnosManianaPendientes.length === 1 && (
-                  <p className="text-xs text-slate-200 mt-1">
-                    {turnosManianaPendientes[0].cliente || "Cliente"} —{" "}
-                    <strong>{turnosManianaPendientes[0].vehiculo}</strong> (
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    {turnosManianaPendientes[0].cliente || "Cliente"} ·{" "}
+                    <strong className="text-zinc-200">{turnosManianaPendientes[0].vehiculo}</strong> (
                     {turnosManianaPendientes[0].horaTurno || "09:30"} hs)
                   </p>
                 )}
@@ -1060,39 +1024,38 @@ export default function TallerModule({
                 <button
                   type="button"
                   onClick={() => setModalRecordatorioWsp(turnosManianaPendientes[0])}
-                  className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-colors"
                 >
-                  <FaWhatsapp className="size-4" />
-                  <span>Enviar Recordatorio x WhatsApp</span>
+                  <FaWhatsapp className="text-sm text-emerald-600" />
+                  <span>Enviar recordatorio</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => marcarRecordatorioEnviado(turnosManianaPendientes[0].id)}
-                  className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
                 >
-                  <FaCheck className="size-3 text-emerald-400" />
-                  <span>Ya le avisé</span>
+                  <FiCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Ya avisé</span>
                 </button>
               </div>
             )}
           </div>
 
-          {/* Si hay 2 o más turnos mañana, mostrar lista directa uno por uno */}
           {turnosManianaPendientes.length > 1 && (
-            <div className="grid gap-2 pt-1 border-t border-amber-400/20">
+            <div className="grid gap-2 pt-2 border-t border-white/[0.06]">
               {turnosManianaPendientes.map((t) => {
                 const primerNombre = (t.cliente || t.vehiculo).split(/\s+/)[0];
                 return (
                   <div
                     key={t.id}
-                    className="bg-[#0b101b]/85 border border-amber-400/25 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    className="bg-[#09090b] border border-white/[0.07] rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                   >
                     <div className="text-xs">
-                      <span className="font-mono font-black text-amber-300 mr-2">
-                        {t.horaTurno || "09:30"} hs
+                      <span className="font-mono text-zinc-400 mr-2">
+                        {t.horaTurno || "09:30"}
                       </span>
-                      <strong className="text-white">{t.cliente || "Cliente"}</strong>
-                      <span className="text-slate-300"> · {t.vehiculo}</span>
+                      <strong className="text-white font-semibold">{t.cliente || "Cliente"}</strong>
+                      <span className="text-zinc-400"> · {t.vehiculo}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <a
@@ -1103,17 +1066,17 @@ export default function TallerModule({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => marcarRecordatorioEnviado(t.id)}
-                        className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-lg flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5"
                       >
-                        <FaWhatsapp className="size-3.5" />
+                        <FaWhatsapp className="text-sm text-emerald-600" />
                         <span>Avisar a {primerNombre}</span>
                       </a>
                       <button
                         type="button"
                         onClick={() => marcarRecordatorioEnviado(t.id)}
-                        className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
+                        className="px-2.5 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 text-xs font-medium rounded-lg cursor-pointer"
                       >
-                        ✓ Ya avisé
+                        Ya avisé
                       </button>
                     </div>
                   </div>
@@ -1124,83 +1087,216 @@ export default function TallerModule({
         </div>
       )}
 
-      {/* RESUMEN DISCRETO: recordatorios de mañana ya enviados */}
       {turnosManianaPendientes.length === 0 && turnosManianaAvisados.length > 0 && (
-        <div className="bg-emerald-950/30 border border-emerald-500/25 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs text-emerald-200">
-          <FaCheckCircle className="size-4 text-emerald-400 shrink-0" />
+        <div className="bg-[#111113] border border-white/[0.08] rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs text-zinc-300">
+          <FiCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             {turnosManianaAvisados.length === 1
-              ? "1 recordatorio enviado para mañana"
-              : `${turnosManianaAvisados.length} recordatorios enviados para mañana`}
-            {" · "}
-            <span className="text-emerald-300/80">
+              ? "Recordatorio de mañana enviado"
+              : `${turnosManianaAvisados.length} recordatorios de mañana enviados`}{" "}
+            <span className="text-zinc-500">
+              (
               {turnosManianaAvisados
-                .map((t) => `${t.cliente || t.vehiculo} (${formatHoraAviso(t.recordatorioEnviadoAt) || "ok"})`)
+                .map(
+                  (t) =>
+                    `${t.cliente || t.vehiculo}${
+                      t.recordatorioEnviadoAt ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}` : ""
+                    }`
+                )
                 .join(", ")}
+              )
             </span>
           </span>
         </div>
       )}
 
-      {/* ALERTA DE PRESUPUESTOS PENDIENTES DE AGENDAR */}
+      {/* PRESUPUESTOS PENDIENTES DE AGENDAR */}
       {presupuestosPendientes.length > 0 && activeTab === "trabajos" && (
-        <div className="bg-gradient-to-r from-emerald-950/70 via-[#0b221c] to-[#111726] border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">📥</span>
-            <div>
-              <h4 className="font-extrabold text-white text-sm">
-                {presupuestosPendientes.length} {config.terminoCotizacion.toLowerCase()} pendiente de agendar {config.terminoTurno.toLowerCase()}
-              </h4>
-              <p className="text-xs text-slate-300">
-                {presupuestosPendientes[0].cliente} ·{" "}
-                <strong>{presupuestosPendientes[0].vehiculo}</strong> (
-                {formatSuiteMoney(presupuestosPendientes[0].monto, country, ocultarMontos)})
-              </p>
-            </div>
+        <div className="bg-[#111113] border border-white/[0.12] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="text-xs font-semibold text-white block">
+              {presupuestosPendientes.length} {config.terminoCotizacion.toLowerCase()} pendiente de
+              asignar fecha
+            </span>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              {presupuestosPendientes[0].cliente} ·{" "}
+              <strong className="text-zinc-200">{presupuestosPendientes[0].vehiculo}</strong> (
+              {formatSuiteMoney(presupuestosPendientes[0].monto, country, ocultarMontos)})
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => setModalAgendarPres(presupuestosPendientes[0])}
-            className="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5 self-start sm:self-auto shrink-0"
+            className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 self-start sm:self-auto shrink-0 transition-colors"
           >
-            <FaCalendarCheck className="size-3.5" />
-            <span>Agendar {config.terminoTurno}</span>
+            <FiCalendar className="w-3.5 h-3.5" />
+            <span>Asignar {config.terminoTurno.toLowerCase()}</span>
           </button>
         </div>
       )}
 
-      {/* SOLAPAS INTERNAS + SELECTOR DE MES DISCRETO A LA DERECHA */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-white/10 pb-3">
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+      {/* PIZARRA SEMANAL PROTAGONISTA */}
+      <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 space-y-3.5">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <FiCalendar className="w-4 h-4 text-zinc-400 shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold text-white tracking-tight">
+              Pizarra de la semana
+            </span>
+            <span className="text-[11px] text-zinc-500 hidden sm:inline">
+              · Tocá un día disponible para agendar
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            {weekOffset !== 0 && (
+              <button
+                type="button"
+                onClick={() => setWeekOffset(0)}
+                className="px-2.5 py-1 rounded-lg bg-white/[0.06] text-zinc-200 text-[11px] font-medium cursor-pointer mr-1"
+              >
+                Esta semana
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setWeekOffset((w) => w - 1)}
+              className="p-1.5 rounded-lg bg-[#09090b] hover:bg-white/[0.06] border border-white/[0.07] text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <FiChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="text-[11px] font-mono text-zinc-400 px-2">
+              {pizarraDays[0]?.numeroDia} {pizarraDays[0]?.mesCorto} –{" "}
+              {pizarraDays[pizarraDays.length - 1]?.numeroDia}{" "}
+              {pizarraDays[pizarraDays.length - 1]?.mesCorto}
+            </span>
+            <button
+              type="button"
+              onClick={() => setWeekOffset((w) => w + 1)}
+              className="p-1.5 rounded-lg bg-[#09090b] hover:bg-white/[0.06] border border-white/[0.07] text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <FiChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {pizarraDays.map((day) => (
+            <div
+              key={day.iso}
+              className={`rounded-xl p-2.5 border flex flex-col justify-between min-h-[104px] transition-colors ${
+                day.isToday
+                  ? "bg-[#16161a] border-white/35"
+                  : "bg-[#09090b] border-white/[0.06]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1 pb-1.5 mb-2 border-b border-white/[0.05]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-[11px] font-medium uppercase text-zinc-500">
+                    {day.diaCorto}
+                  </span>
+                  <span className="text-xs font-semibold text-white font-mono">
+                    {day.numeroDia}
+                  </span>
+                  {day.isToday && (
+                    <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-white text-zinc-950">
+                      HOY
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleAbrirNuevoTrabajo(day.iso, "agendado")}
+                  className="w-5 h-5 rounded-md bg-white/[0.04] hover:bg-white hover:text-zinc-950 text-zinc-400 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  title={`Agendar ${config.terminoTurno.toLowerCase()}`}
+                >
+                  <FiPlus className="w-3 h-3" />
+                </button>
+              </div>
+
+              {day.items.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => handleAbrirNuevoTrabajo(day.iso, "agendado")}
+                  className="flex-1 w-full rounded-lg border border-dashed border-white/[0.07] hover:border-white/25 text-[11px] text-zinc-600 hover:text-zinc-300 flex items-center justify-center py-2 cursor-pointer transition-colors"
+                >
+                  Disponible
+                </button>
+              ) : (
+                <div className="space-y-1">
+                  {day.items.map((item) => {
+                    const isTurno = estadoDe(item) === "agendado";
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleAbrirEditarTrabajo(item)}
+                        title={`${item.horaTurno ? item.horaTurno + " hs · " : ""}${
+                          item.cliente || ""
+                        } (${item.vehiculo})`}
+                        className={`w-full text-left px-2 py-1.5 rounded-lg text-[11px] font-medium truncate border cursor-pointer transition-colors flex items-center gap-1.5 ${
+                          isTurno
+                            ? "bg-white/[0.04] hover:bg-white/[0.09] text-zinc-200 border-white/[0.08]"
+                            : "bg-zinc-800/60 hover:bg-zinc-800 text-zinc-300 border-white/[0.06]"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            isTurno
+                              ? item.recordatorioEnviado
+                                ? "bg-emerald-400"
+                                : "bg-white"
+                              : "bg-zinc-400"
+                          }`}
+                        />
+                        <span className="truncate">{getPizarraLabel(item)}</span>
+                        {!isTurno && (
+                          <span className="text-[10px] text-zinc-500 shrink-0">(taller)</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* BARRA DE SOLAPAS INTERNAS MONOCROMÁTICA + BOTÓN PRINCIPAL */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+        <div className="inline-flex items-center bg-[#111113] p-1 rounded-xl border border-white/[0.08] self-start flex-wrap">
           <button
             type="button"
             onClick={() => setActiveTab("trabajos")}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
               activeTab === "trabajos"
-                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+                ? "bg-white text-zinc-950 font-semibold"
+                : "text-zinc-400 hover:text-white"
             }`}
           >
-            <FaCar className="size-3.5 shrink-0" />
-            <span className="truncate">
-              Autos & {config.terminoTurno}s ({trabajosMes.length})
-            </span>
+            Vehículos & {config.terminoTurno}s ({trabajosMes.length})
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("presupuestos")}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 ${
               activeTab === "presupuestos"
-                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+                ? "bg-white text-zinc-950 font-semibold"
+                : "text-zinc-400 hover:text-white"
             }`}
           >
-            <FaCalendarCheck className="size-3.5 shrink-0" />
-            <span className="truncate">{config.terminoCotizacion}es</span>
+            <span>{config.terminoCotizacion}es</span>
             {presupuestosPendientes.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950 shrink-0">
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                  activeTab === "presupuestos"
+                    ? "bg-zinc-950/15 text-zinc-950"
+                    : "bg-white/[0.09] text-zinc-200"
+                }`}
+              >
                 {presupuestosPendientes.length}
               </span>
             )}
@@ -1209,439 +1305,300 @@ export default function TallerModule({
           <button
             type="button"
             onClick={() => setActiveTab("gastos")}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
               activeTab === "gastos"
-                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
+                ? "bg-white text-zinc-950 font-semibold"
+                : "text-zinc-400 hover:text-white"
             }`}
           >
-            <FaFileInvoiceDollar className="size-3.5 shrink-0" />
-            <span className="truncate">Gastos ({gastosMes.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("balance")}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer ${
-              activeTab === "balance"
-                ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-                : "bg-[#111726] text-slate-300 hover:text-white border border-white/5"
-            }`}
-          >
-            <FaCheckCircle className="size-3.5 shrink-0" />
-            <span className="truncate">Resumen</span>
+            Gastos ({gastosMes.length})
           </button>
         </div>
 
-        {/* Selector de mes compacto y discreto */}
-        <div className="flex items-center gap-0.5 bg-[#111726] border border-white/10 rounded-xl px-1.5 py-1 text-xs text-slate-300 self-end sm:self-auto shrink-0">
+        {activeTab === "trabajos" && (
           <button
             type="button"
-            onClick={() => setMesFiltro((m) => shiftMonth(m, -1))}
-            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
-            title="Mes anterior"
+            onClick={() => handleAbrirNuevoTrabajo()}
+            className="px-4 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
           >
-            <FaChevronLeft className="size-2.5" />
+            <FiPlus className="w-4 h-4" />
+            <span>Agendar {config.terminoTurno.toLowerCase()} / Cargar auto</span>
           </button>
-          <div className="flex items-center gap-1.5 px-1">
-            <FaCalendarAlt className="size-3 text-slate-400 shrink-0" />
-            <input
-              type="month"
-              value={mesFiltro}
-              onChange={(e) => {
-                if (e.target.value) setMesFiltro(e.target.value);
-              }}
-              className="bg-transparent border-none text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer [color-scheme:dark]"
-              title="Cambiar mes"
-            />
-          </div>
+        )}
+
+        {activeTab === "presupuestos" && (
           <button
             type="button"
-            onClick={() => setMesFiltro((m) => shiftMonth(m, 1))}
-            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
-            title="Mes siguiente"
+            onClick={handleAbrirNuevoPresupuesto}
+            className="px-4 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
           >
-            <FaChevronRight className="size-2.5" />
+            <FiPlus className="w-4 h-4" />
+            <span>Anotar {config.terminoCotizacion.toLowerCase()}</span>
           </button>
-        </div>
+        )}
+
+        {activeTab === "gastos" && (
+          <button
+            type="button"
+            onClick={handleAbrirNuevoGasto}
+            className="px-4 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <FiPlus className="w-4 h-4" />
+            <span>Registrar gasto</span>
+          </button>
+        )}
       </div>
 
       {/* TAB 1: TRABAJOS Y TURNOS */}
       {activeTab === "trabajos" && (
-        <div className="space-y-4">
-          {/* PIZARRA SEMANAL DEL TALLER (LUN A SÁB) */}
-          <div className="bg-[#111726] border border-sky-500/20 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-md">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <FaCalendarAlt className="size-3.5 text-sky-400 shrink-0" />
-                <span className="text-xs sm:text-sm font-extrabold text-white">
-                  Pizarra de la Semana
-                </span>
-                <span className="text-[11px] text-slate-400 hidden sm:inline">
-                  · Tocá un día libre para agendar
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1">
-                {weekOffset !== 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setWeekOffset(0)}
-                    className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold cursor-pointer mr-1"
-                  >
-                    Hoy
-                  </button>
-                )}
+        <div className="space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {(
+                [
+                  { id: "todos", label: `Todos (${trabajosMes.length})` },
+                  { id: "agendado", label: `${config.terminoTurno}s` },
+                  { id: "en_taller", label: "En taller" },
+                  { id: "entregado", label: "Entregados" },
+                  { id: "pendiente_pago", label: "Falta cobrar" },
+                ] as const
+              ).map((f) => (
                 <button
+                  key={f.id}
                   type="button"
-                  onClick={() => setWeekOffset((w) => w - 1)}
-                  className="p-1.5 rounded-lg bg-[#0b101b] hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
-                  title="Semana anterior"
-                >
-                  <FaChevronLeft className="size-2.5" />
-                </button>
-                <span className="text-[11px] font-semibold text-slate-300 px-2">
-                  {pizarraDays[0]?.numeroDia} {pizarraDays[0]?.mesCorto} –{" "}
-                  {pizarraDays[pizarraDays.length - 1]?.numeroDia}{" "}
-                  {pizarraDays[pizarraDays.length - 1]?.mesCorto}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setWeekOffset((w) => w + 1)}
-                  className="p-1.5 rounded-lg bg-[#0b101b] hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
-                  title="Semana siguiente"
-                >
-                  <FaChevronRight className="size-2.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-              {pizarraDays.map((day) => (
-                <div
-                  key={day.iso}
-                  className={`rounded-xl p-2.5 border flex flex-col justify-between min-h-[96px] transition-colors ${
-                    day.isToday
-                      ? "bg-sky-950/35 border-sky-400/50"
-                      : day.isTomorrow
-                      ? "bg-[#0d1526] border-amber-400/35"
-                      : "bg-[#0b101b] border-white/10"
+                  onClick={() => setFiltroEstado(f.id)}
+                  className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                    filtroEstado === f.id
+                      ? "bg-white/[0.12] text-white font-medium border border-white/20"
+                      : "bg-[#111113] text-zinc-400 hover:text-white border border-white/[0.06]"
                   }`}
                 >
-                  {/* Cabecera del día + botón rápido '+' */}
-                  <div className="flex items-center justify-between gap-1 pb-1.5 mb-1.5 border-b border-white/5">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[11px] font-extrabold uppercase text-slate-300">
-                        {day.diaCorto}
-                      </span>
-                      <span className="text-xs font-black text-white">{day.numeroDia}</span>
-                      {day.isToday && (
-                        <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-sky-500 text-slate-950">
-                          HOY
-                        </span>
-                      )}
-                      {day.isTomorrow && (
-                        <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300">
-                          MAÑ
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleAbrirNuevoTrabajo(day.iso, "agendado")}
-                      className="w-5 h-5 rounded-md bg-white/5 hover:bg-sky-500 hover:text-slate-950 text-slate-300 flex items-center justify-center text-xs font-black transition-colors cursor-pointer shrink-0"
-                      title={`Agendar ${config.terminoTurno.toLowerCase()} el ${day.diaCorto} ${day.numeroDia}`}
-                    >
-                      +
-                    </button>
-                  </div>
-
-                  {/* Lista compacta de turnos/autos del día */}
-                  {day.items.length === 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => handleAbrirNuevoTrabajo(day.iso, "agendado")}
-                      className="flex-1 w-full rounded-lg border border-dashed border-emerald-500/20 hover:border-emerald-400/50 hover:bg-emerald-500/5 text-[11px] font-semibold text-emerald-400/80 hover:text-emerald-300 flex items-center justify-center py-2 cursor-pointer transition-colors"
-                    >
-                      Libre
-                    </button>
-                  ) : (
-                    <div className="space-y-1">
-                      {day.items.map((item) => {
-                        const isTurno = estadoDe(item) === "agendado";
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => handleAbrirEditarTrabajo(item)}
-                            title={`${item.horaTurno ? item.horaTurno + " hs · " : ""}${item.cliente || ""} (${item.vehiculo})`}
-                            className={`w-full text-left px-2 py-1 rounded-lg text-[11px] font-bold truncate border cursor-pointer transition-all flex items-center gap-1.5 ${
-                              isTurno
-                                ? "bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/30"
-                                : "bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border-indigo-500/30"
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                isTurno
-                                  ? item.recordatorioEnviado
-                                    ? "bg-emerald-400"
-                                    : "bg-amber-400"
-                                  : "bg-indigo-400"
-                              }`}
-                            />
-                            <span className="truncate">{getPizarraLabel(item)}</span>
-                            {!isTurno && (
-                              <span className="text-[10px] font-semibold text-indigo-300/90 shrink-0">
-                                (en taller)
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                  {f.label}
+                </button>
               ))}
             </div>
-          </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
+            <div className="relative w-full sm:w-64">
+              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 w-3.5 h-3.5" />
               <input
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar vehículo, cliente o tratamiento..."
-                className="w-full pl-9 pr-4 py-2.5 bg-[#111726] border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                placeholder="Buscar vehículo o cliente..."
+                className="w-full pl-8 pr-3 py-1.5 bg-[#111113] border border-white/[0.08] focus:border-white/30 rounded-lg text-xs text-white placeholder:text-zinc-600 focus:outline-none"
               />
             </div>
-
-            <button
-              type="button"
-              onClick={() => handleAbrirNuevoTrabajo()}
-              className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg cursor-pointer flex items-center justify-center gap-2"
-            >
-              <FaPlus className="size-3.5" />
-              <span>Agendar {config.terminoTurno} / Cargar Auto</span>
-            </button>
-          </div>
-
-          {/* Filtros rápidos (sin scroll horizontal oculto en celular) */}
-          <div className="flex flex-wrap items-center gap-1.5 pb-1 text-xs font-semibold">
-            {(
-              [
-                { id: "todos", label: `Todos (${trabajosMes.length})` },
-                { id: "agendado", label: `📅 ${config.terminoTurno}s` },
-                { id: "en_taller", label: "🔧 En Taller" },
-                { id: "entregado", label: "✅ Entregados" },
-                { id: "pendiente_pago", label: "⏳ Falta Cobrar" },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFiltroEstado(f.id)}
-                className={`px-3 py-1.5 rounded-xl cursor-pointer shrink-0 ${
-                  filtroEstado === f.id
-                    ? "bg-sky-500 text-slate-950 font-extrabold"
-                    : "bg-[#111726] text-slate-300 border border-white/5 hover:text-white"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
           </div>
 
           {turnosOtrosMeses.length > 0 && (
-            <div className="bg-[#101c33] border border-sky-500/35 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5">
-                <FaCalendarAlt className="size-4 text-sky-400 shrink-0" />
-                <span>
-                  Hay <strong>{turnosOtrosMeses.length}</strong>{" "}
-                  {config.terminoTurno.toLowerCase()}(s) agendado(s) en{" "}
-                  <strong>{formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))}</strong>.
-                </span>
-              </div>
+            <div className="bg-[#111113] border border-white/[0.1] rounded-xl p-3.5 flex items-center justify-between gap-3 flex-wrap text-xs">
+              <span className="text-zinc-300">
+                Tenés <strong>{turnosOtrosMeses.length}</strong>{" "}
+                {config.terminoTurno.toLowerCase()}(s) agendado(s) en{" "}
+                <strong>{formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))}</strong>.
+              </span>
               <button
                 type="button"
                 onClick={() => setMesFiltro(turnosOtrosMeses[0].fecha.slice(0, 7))}
-                className="px-3.5 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold rounded-xl cursor-pointer self-start sm:self-auto"
+                className="px-3 py-1.5 bg-white text-zinc-950 font-semibold rounded-lg cursor-pointer"
               >
-                Ir a {formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))} →
+                Ver {formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))}
               </button>
             </div>
           )}
 
-          <div className="grid gap-3">
+          <div className="space-y-2.5">
             {trabajosFiltrados.length === 0 ? (
-              <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
-                No hay vehículos ni {config.terminoTurno.toLowerCase()}s cargados en{" "}
-                <strong className="text-white">{formatMesNombre(mesFiltro)}</strong>.
+              <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
+                Sin vehículos ni {config.terminoTurno.toLowerCase()}s en{" "}
+                <strong className="text-zinc-300">{formatMesNombre(mesFiltro)}</strong>.
               </div>
             ) : (
-            trabajosFiltrados.map((t) => {
-              const saldoRestante = Math.max(0, (t.monto || 0) - (t.senia || 0));
-              return (
-                <div
-                  key={t.id}
-                  className="bg-[#111726] border border-white/10 rounded-2xl p-4 space-y-3 shadow-md"
-                >
-                  <div className="flex items-center justify-between gap-2 flex-wrap border-b border-white/5 pb-2.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-mono font-bold text-sky-300 px-2.5 py-0.5 rounded-lg bg-sky-950/80 border border-sky-500/30">
-                        {t.fecha === tomorrowIso ? "Mañana · " : ""}
-                        {formatFechaVisual(t.fecha)}
-                      </span>
-                      {t.horaTurno && (
-                        <span className="text-xs font-mono font-bold text-emerald-300 px-2 py-0.5 rounded-lg bg-emerald-950/80 border border-emerald-500/30 flex items-center gap-1">
-                          <FaClock className="size-2.5" />
-                          <span>{t.horaTurno} hs</span>
+              trabajosFiltrados.map((t) => {
+                const saldoRestante = Math.max(0, (t.monto || 0) - (t.senia || 0));
+                return (
+                  <div
+                    key={t.id}
+                    className="bg-[#111113] border border-white/[0.07] hover:border-white/[0.14] rounded-2xl p-4 sm:p-5 space-y-3.5 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap text-xs">
+                        <span className="font-mono text-zinc-300 px-2.5 py-1 rounded-lg bg-[#09090b] border border-white/[0.08]">
+                          {t.fecha === tomorrowIso ? "Mañana · " : ""}
+                          {formatFechaVisual(t.fecha)}
                         </span>
-                      )}
-                      {t.senia && t.senia > 0 && (
-                        <span className="text-[11px] font-mono font-bold text-cyan-300 px-2 py-0.5 rounded-lg bg-cyan-950/80 border border-cyan-500/30">
-                          {config.terminoSenia}: {formatSuiteMoney(t.senia, country, ocultarMontos)}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => togglePago(t.id)}
-                        className={`px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase cursor-pointer ${
-                          t.estadoPago === "cobrado"
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                            : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                        }`}
-                      >
-                        {t.estadoPago === "cobrado" ? "✓ Cobrado" : "⏳ Pendiente"}
-                      </button>
-                    </div>
-
-                    <select
-                      value={estadoDe(t)}
-                      onChange={(e) =>
-                        cambiarEstadoTrabajo(t.id, e.target.value as EstadoTrabajo)
-                      }
-                      className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#0b101b] text-white border border-slate-700 cursor-pointer focus:outline-none"
-                    >
-                      <option value="agendado">📅 {config.terminoTurno} Agendado</option>
-                      <option value="en_taller">🔧 En Taller</option>
-                      <option value="entregado">✅ Entregado</option>
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                        <FaCar className="size-4 text-sky-400 shrink-0" />
-                        <span>{t.vehiculo}</span>
-                      </h3>
-                      {t.cliente && (
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          Cliente: <strong className="text-slate-200">{t.cliente}</strong>
-                          {t.telefono && <span className="ml-1.5 font-mono">({t.telefono})</span>}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {t.servicios.map((s, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[11px] font-medium px-2.5 py-1 rounded-xl bg-[#0b101b] text-slate-200 border border-slate-800"
-                          >
-                            {s}
+                        {t.horaTurno && (
+                          <span className="font-mono text-zinc-300 px-2.5 py-1 rounded-lg bg-[#09090b] border border-white/[0.08] flex items-center gap-1">
+                            <FiClock className="w-3 h-3 text-zinc-500" />
+                            <span>{t.horaTurno}</span>
                           </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="text-left sm:text-right shrink-0">
-                      <div className="text-lg font-black text-sky-400 font-mono">
-                        {formatSuiteMoney(t.monto, country, ocultarMontos)}
-                      </div>
-                      <div className="text-[11px] text-slate-400 capitalize">
-                        Pago: {t.medioPago === "cheque" ? "transferencia" : t.medioPago}
-                        {t.estadoPago === "pendiente" && t.senia
-                          ? ` · Resta ${formatSuiteMoney(saldoRestante, country, ocultarMontos)}`
-                          : ""}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {t.estadoTrabajo === "agendado" && !t.recordatorioEnviado && (
+                        )}
+                        {t.senia && t.senia > 0 && (
+                          <span className="text-[11px] font-mono text-zinc-300 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                            {config.terminoSenia}:{" "}
+                            {formatSuiteMoney(t.senia, country, ocultarMontos)}
+                          </span>
+                        )}
                         <button
                           type="button"
-                          onClick={() => setModalRecordatorioWsp(t)}
-                          className="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                          onClick={() => togglePago(t.id)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer border transition-colors ${
+                            t.estadoPago === "cobrado"
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+                              : "bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white"
+                          }`}
                         >
-                          <FaWhatsapp className="size-3.5" />
-                          <span>Recordatorio de {config.terminoTurno}</span>
+                          {t.estadoPago === "cobrado" ? "Cobrado" : "Pendiente"}
                         </button>
-                      )}
+                      </div>
 
-                      {t.estadoTrabajo === "agendado" && t.recordatorioEnviado && (
-                        <>
-                          <span className="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/30 text-xs font-bold flex items-center gap-1.5">
-                            <FaCheck className="size-3" />
-                            <span>
-                              Avisado{t.recordatorioEnviadoAt ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}` : ""}
+                      <select
+                        value={estadoDe(t)}
+                        onChange={(e) =>
+                          cambiarEstadoTrabajo(t.id, e.target.value as EstadoTrabajo)
+                        }
+                        className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#09090b] text-zinc-200 border border-white/[0.1] cursor-pointer focus:outline-none"
+                      >
+                        <option value="agendado">{config.terminoTurno} agendado</option>
+                        <option value="en_taller">En taller</option>
+                        <option value="entregado">Entregado</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <h3 className="text-base font-semibold text-white tracking-tight">
+                          {t.vehiculo}
+                        </h3>
+                        {t.cliente && (
+                          <p className="text-xs text-zinc-400">
+                            {t.cliente}
+                            {t.telefono && (
+                              <span className="ml-2 font-mono text-zinc-500">{t.telefono}</span>
+                            )}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {t.servicios.map((s, idx) => (
+                            <span
+                              key={idx}
+                              className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[#09090b] text-zinc-300 border border-white/[0.06]"
+                            >
+                              {s}
                             </span>
-                          </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="text-left sm:text-right shrink-0">
+                        <div className="text-lg font-semibold text-white font-mono">
+                          {formatSuiteMoney(t.monto, country, ocultarMontos)}
+                        </div>
+                        <div className="text-[11px] text-zinc-500 capitalize">
+                          {t.medioPago === "cheque" ? "transferencia" : t.medioPago}
+                          {t.estadoPago === "pendiente" && t.senia
+                            ? ` · Resta ${formatSuiteMoney(saldoRestante, country, ocultarMontos)}`
+                            : ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-white/[0.05] flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {t.estadoTrabajo === "agendado" && !t.recordatorioEnviado && (
                           <button
                             type="button"
-                            onClick={() => deshacerRecordatorio(t.id)}
-                            className="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 text-xs font-semibold cursor-pointer"
+                            onClick={() => setModalRecordatorioWsp(t)}
+                            className="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] text-xs font-medium cursor-pointer flex items-center gap-1.5 transition-colors"
                           >
-                            Deshacer
+                            <FaWhatsapp className="text-emerald-400" />
+                            <span>Recordatorio de {config.terminoTurno.toLowerCase()}</span>
                           </button>
-                        </>
-                      )}
+                        )}
 
-                      {estadoDe(t) === "en_taller" && (
-                        <a
-                          href={`https://wa.me/${cleanSuitePhone(
-                            t.telefono || "",
-                            country
-                          )}?text=${encodeURIComponent(buildMensajeListo(t))}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5"
+                        {t.estadoTrabajo === "agendado" && t.recordatorioEnviado && (
+                          <>
+                            <span className="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-medium flex items-center gap-1.5">
+                              <FiCheck className="w-3.5 h-3.5" />
+                              <span>
+                                Avisado
+                                {t.recordatorioEnviadoAt
+                                  ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}`
+                                  : ""}
+                              </span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => deshacerRecordatorio(t.id)}
+                              className="px-2.5 py-1.5 rounded-lg text-zinc-500 hover:text-white border border-white/[0.08] text-xs cursor-pointer"
+                            >
+                              Deshacer
+                            </button>
+                          </>
+                        )}
+
+                        {estadoDe(t) === "en_taller" && (
+                          <a
+                            href={`https://wa.me/${cleanSuitePhone(
+                              t.telefono || "",
+                              country
+                            )}?text=${encodeURIComponent(buildMensajeListo(t))}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] text-xs font-medium flex items-center gap-1.5 transition-colors"
+                          >
+                            <FaWhatsapp className="text-emerald-400" />
+                            <span>Avisar vehículo listo</span>
+                          </a>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleAbrirEditarTrabajo(t)}
+                          className="p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                          title="Editar"
                         >
-                          <FaWhatsapp className="size-3.5" />
-                          <span>Avisar &ldquo;Auto Listo&rdquo;</span>
-                        </a>
-                      )}
-                    </div>
+                          <FiEdit2 className="w-3.5 h-3.5" />
+                        </button>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleAbrirEditarTrabajo(t)}
-                        className="text-slate-400 hover:text-sky-300 p-1.5 cursor-pointer"
-                        title="Editar vehículo / turno"
-                      >
-                        <FaEdit className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (confirm(`¿Seguro que querés eliminar "${t.vehiculo}"?`)) {
-                            onChangeTrabajos(trabajos.filter((item) => item.id !== t.id));
-                            onShowToast("🗑️ Registro eliminado");
-                          }
-                        }}
-                        className="text-slate-500 hover:text-red-400 p-1.5 cursor-pointer"
-                        title="Eliminar registro"
-                      >
-                        <FaTrash className="size-3.5" />
-                      </button>
+                        {confirmDeleteId === t.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onChangeTrabajos(trabajos.filter((item) => item.id !== t.id));
+                                setConfirmDeleteId(null);
+                                onShowToast("Registro eliminado");
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
+                            >
+                              Borrar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 rounded-lg bg-white/[0.06] text-zinc-300 text-[11px] cursor-pointer"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(t.id)}
+                            className="p-2 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer transition-colors"
+                            title="Eliminar"
+                          >
+                            <FiTrash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })
+                );
+              })
             )}
           </div>
         </div>
@@ -1649,51 +1606,39 @@ export default function TallerModule({
 
       {/* TAB 2: PRESUPUESTOS */}
       {activeTab === "presupuestos" && (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleAbrirNuevoPresupuesto}
-              className="px-4 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl shadow-md cursor-pointer flex items-center gap-2"
-            >
-              <FaPlus className="size-3" />
-              <span>Anotar {config.terminoCotizacion}</span>
-            </button>
-          </div>
-
+        <div className="space-y-2.5">
           {presupuestos.length === 0 ? (
-            <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
-              Todavía no hay {config.terminoCotizacion.toLowerCase()}es anotados. Tocá{" "}
-              <strong className="text-white">&ldquo;+ Anotar {config.terminoCotizacion}&rdquo;</strong> para registrar uno y agendarlo cuando el cliente confirme.
+            <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
+              No hay {config.terminoCotizacion.toLowerCase()}es anotados todavía.
             </div>
           ) : (
             presupuestos.map((p) => (
               <div
                 key={p.id}
-                className="bg-[#111726] border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-white text-sm sm:text-base">
+                    <span className="font-semibold text-white text-sm sm:text-base">
                       {p.vehiculo}
                     </span>
                     <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-medium uppercase px-2 py-0.5 rounded-full border ${
                         p.estado === "agendado"
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-amber-500/20 text-amber-300"
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                          : "bg-white/[0.05] text-zinc-300 border-white/[0.08]"
                       }`}
                     >
-                      {p.estado === "agendado" ? "✓ Agendado" : "Pendiente"}
+                      {p.estado === "agendado" ? "Agendado" : "Pendiente"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Cliente: <strong className="text-slate-200">{p.cliente}</strong> · Total:{" "}
-                    <strong className="text-sky-300 font-mono">
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    {p.cliente} ·{" "}
+                    <strong className="text-white font-mono">
                       {formatSuiteMoney(p.monto, country, ocultarMontos)}
                     </strong>
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">{p.servicios.join(" · ")}</p>
+                  <p className="text-xs text-zinc-500 mt-1">{p.servicios.join(" · ")}</p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
@@ -1701,31 +1646,27 @@ export default function TallerModule({
                     <button
                       type="button"
                       onClick={() => setModalAgendarPres(p)}
-                      className="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+                      className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer transition-colors"
                     >
-                      📅 Agendar {config.terminoTurno}
+                      Agendar {config.terminoTurno.toLowerCase()}
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => handleAbrirEditarPresupuesto(p)}
-                    className="p-2 text-slate-400 hover:text-sky-300 cursor-pointer"
-                    title="Editar presupuesto"
+                    className="p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
                   >
-                    <FaEdit className="size-3.5" />
+                    <FiEdit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      if (confirm(`¿Seguro que querés eliminar el presupuesto de "${p.vehiculo}"?`)) {
-                        onChangePresupuestos(presupuestos.filter((item) => item.id !== p.id));
-                        onShowToast("🗑️ Presupuesto eliminado");
-                      }
+                      onChangePresupuestos(presupuestos.filter((item) => item.id !== p.id));
+                      onShowToast("Presupuesto eliminado");
                     }}
-                    className="p-2 text-slate-500 hover:text-red-400 cursor-pointer"
-                    title="Eliminar presupuesto"
+                    className="p-2 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer"
                   >
-                    <FaTrash className="size-3.5" />
+                    <FiTrash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -1734,148 +1675,94 @@ export default function TallerModule({
         </div>
       )}
 
-      {/* TAB 3: GASTOS (SIN CHEQUES) */}
+      {/* TAB 3: GASTOS */}
       {activeTab === "gastos" && (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleAbrirNuevoGasto}
-              className="px-4 py-2.5 bg-red-500/90 hover:bg-red-400 text-white font-bold text-xs rounded-xl cursor-pointer flex items-center gap-2"
-            >
-              <FaPlus className="size-3" />
-              <span>Registrar Gasto / Insumo</span>
-            </button>
-          </div>
-
-          <div className="grid gap-2.5">
-            {gastosMes.length === 0 ? (
-              <div className="bg-[#111726] border border-dashed border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
-                No hay gastos registrados en{" "}
-                <strong className="text-white">{formatMesNombre(mesFiltro)}</strong>.
-              </div>
-            ) : (
-            gastosMes.map((g) => {
-              const cat = CATEGORIAS_GASTO[g.categoria] || CATEGORIAS_GASTO.otro;
-              return (
-                <div
-                  key={g.id}
-                  className="bg-[#111726] border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl">{cat.icon}</span>
-                    <div>
-                      <div className="font-bold text-white text-sm">{g.concepto}</div>
-                      <div className="text-xs text-slate-400">
-                        {cat.label} · {formatFechaVisual(g.fecha)} · Pago:{" "}
-                        <span className="capitalize">
-                          {g.medioPago === "cheque" ? "transferencia" : g.medioPago}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-mono font-black text-red-300 text-sm sm:text-base">
-                      -{formatSuiteMoney(g.monto, country, ocultarMontos)}
+        <div className="space-y-2.5">
+          {gastosMes.length === 0 ? (
+            <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
+              Sin gastos registrados en {formatMesNombre(mesFiltro)}.
+            </div>
+          ) : (
+            gastosMes.map((g) => (
+              <div
+                key={g.id}
+                className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 flex items-center justify-between gap-3"
+              >
+                <div>
+                  <div className="font-medium text-white text-sm">{g.concepto}</div>
+                  <div className="text-xs text-zinc-500">
+                    {CATEGORIAS_GASTO[g.categoria] || "Gasto"} · {formatFechaVisual(g.fecha)} ·{" "}
+                    <span className="capitalize">
+                      {g.medioPago === "cheque" ? "transferencia" : g.medioPago}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleAbrirEditarGasto(g)}
-                      className="text-slate-400 hover:text-sky-300 p-1 cursor-pointer"
-                      title="Editar gasto"
-                    >
-                      <FaEdit className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (confirm(`¿Seguro que querés eliminar el gasto "${g.concepto}"?`)) {
-                          onChangeGastos(gastos.filter((item) => item.id !== g.id));
-                          onShowToast("🗑️ Gasto eliminado");
-                        }
-                      }}
-                      className="text-slate-500 hover:text-red-400 p-1 cursor-pointer"
-                      title="Eliminar gasto"
-                    >
-                      <FaTrash className="size-3.5" />
-                    </button>
                   </div>
                 </div>
-              );
-            })
-            )}
-          </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-semibold text-zinc-200 text-sm sm:text-base mr-1">
+                    -{formatSuiteMoney(g.monto, country, ocultarMontos)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAbrirEditarGasto(g)}
+                    className="p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    <FiEdit2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeGastos(gastos.filter((item) => item.id !== g.id));
+                      onShowToast("Gasto eliminado");
+                    }}
+                    className="p-2 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer"
+                  >
+                    <FiTrash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       )}
 
-      {/* TAB 4: RESUMEN DE CAJA LIMPIO */}
-      {activeTab === "balance" && (
-        <div className="bg-[#111726] border border-white/10 rounded-3xl p-6 space-y-5">
-          <h3 className="text-base font-extrabold text-white">
-            Balance Neto de {formatMesNombre(mesFiltro)} ({config.monedaCodigo})
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-[#0b101b] border border-slate-800 rounded-2xl p-4">
-              <span className="text-xs text-slate-400 block">Total Ingresado (Cobrado + {config.terminoSenia}s)</span>
-              <span className="text-xl font-black text-sky-400 font-mono block mt-1">
-                {formatSuiteMoney(metricas.ingresosReales, country, ocultarMontos)}
-              </span>
-            </div>
-            <div className="bg-[#0b101b] border border-slate-800 rounded-2xl p-4">
-              <span className="text-xs text-slate-400 block">Total Gastos Operativos</span>
-              <span className="text-xl font-black text-red-300 font-mono block mt-1">
-                -{formatSuiteMoney(metricas.totalGastos, country, ocultarMontos)}
-              </span>
-            </div>
-            <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4">
-              <span className="text-xs text-emerald-300 font-bold block">Ganancia Real en Mano</span>
-              <span className="text-2xl font-black text-emerald-400 font-mono block mt-1">
-                {formatSuiteMoney(metricas.gananciaNeta, country, ocultarMontos)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL NUEVO TURNO / TRABAJO (SIN CHEQUES) */}
+      {/* MODAL NUEVO TURNO / TRABAJO */}
       {modalNuevoTrabajo && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleGuardarTrabajo}
-            className="bg-[#111726] border border-sky-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-lg space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-extrabold text-white text-base">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+              <h3 className="font-semibold text-white text-base">
                 {editingTrabajoId
-                  ? `Editar ${config.terminoVehiculo} / ${config.terminoTurno}`
-                  : `Agendar ${config.terminoTurno} o Cargar Vehículo`}
+                  ? `Editar ${config.terminoVehiculo.toLowerCase()}`
+                  : `Agendar ${config.terminoTurno.toLowerCase()} o ingreso`}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalNuevoTrabajo(false)}
-                className="text-slate-400 hover:text-white text-sm cursor-pointer"
+                className="p-1 text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Selector rápido arriba al crear (Turno vs Ya ingresó hoy) */}
             {!editingTrabajoId && (
-              <div className="grid grid-cols-2 gap-2 bg-[#0b101b] p-1.5 rounded-2xl border border-slate-800">
+              <div className="grid grid-cols-2 gap-1.5 bg-[#09090b] p-1 rounded-xl border border-white/[0.07]">
                 <button
                   type="button"
                   onClick={() => {
                     setFEstadoTrabajo("agendado");
                     if (fFecha === todayIso) setFFecha(getTomorrowIso());
                   }}
-                  className={`py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
+                  className={`py-2 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                     fEstadoTrabajo === "agendado"
-                      ? "bg-sky-500 text-slate-950 shadow-sm"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-white text-zinc-950 font-semibold"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
-                  📅 Agendar {config.terminoTurno}
+                  Agendar {config.terminoTurno.toLowerCase()}
                 </button>
                 <button
                   type="button"
@@ -1883,20 +1770,20 @@ export default function TallerModule({
                     setFEstadoTrabajo("en_taller");
                     setFFecha(todayIso);
                   }}
-                  className={`py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
+                  className={`py-2 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                     fEstadoTrabajo === "en_taller"
-                      ? "bg-indigo-400 text-slate-950 shadow-sm"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-white text-zinc-950 font-semibold"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
-                  🔧 Entró hoy al Taller
+                  Entró hoy al taller
                 </button>
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-medium text-zinc-400 mb-1">
                   {config.terminoVehiculo} *
                 </label>
                 <input
@@ -1905,54 +1792,54 @@ export default function TallerModule({
                   value={fVehiculo}
                   onChange={(e) => setFVehiculo(e.target.value)}
                   placeholder="Ej: VW Amarok V6"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Cliente</label>
+                <label className="block font-medium text-zinc-400 mb-1">Cliente</label>
                 <input
                   type="text"
                   value={fCliente}
                   onChange={(e) => setFCliente(e.target.value)}
-                  placeholder="Ej: Juan Pérez"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  placeholder="Juan Pérez"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">WhatsApp</label>
+                <label className="block font-medium text-zinc-400 mb-1">WhatsApp</label>
                 <input
                   type="tel"
                   value={fTelefono}
                   onChange={(e) => setFTelefono(e.target.value)}
                   placeholder={config.placeholderTelefono}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-300 mb-1">Servicio / Tratamiento</label>
+                <label className="block font-medium text-zinc-400 mb-1">Servicio / tratamiento</label>
                 <input
                   type="text"
                   value={fServicio}
                   onChange={(e) => setFServicio(e.target.value)}
                   placeholder="Ej: Tratamiento Cerámico 9H + Interior"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               {editingTrabajoId && (
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Estado</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Estado</label>
                   <select
                     value={fEstadoTrabajo}
                     onChange={(e) => setFEstadoTrabajo(e.target.value as EstadoTrabajo)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   >
-                    <option value="agendado">📅 {config.terminoTurno} Agendado</option>
-                    <option value="en_taller">🔧 En Taller</option>
-                    <option value="entregado">✅ Entregado</option>
+                    <option value="agendado">{config.terminoTurno} agendado</option>
+                    <option value="en_taller">En taller</option>
+                    <option value="entregado">Entregado</option>
                   </select>
                 </div>
               )}
@@ -1967,62 +1854,61 @@ export default function TallerModule({
                 }
               >
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Fecha</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Fecha</label>
                   <input
                     type="date"
                     value={fFecha}
                     onChange={(e) => setFFecha(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark]"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark] outline-none"
                   />
                 </div>
                 {fEstadoTrabajo === "agendado" && (
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Hora</label>
+                    <label className="block font-medium text-zinc-400 mb-1">Hora</label>
                     <input
                       type="time"
                       value={fHora}
                       onChange={(e) => setFHora(e.target.value)}
-                      className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark]"
+                      className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-2.5 py-2.5 text-white [color-scheme:dark] outline-none"
                     />
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
-                  Importe Total ({config.monedaSimbolo})
+                <label className="block font-medium text-zinc-400 mb-1">
+                  Importe total ({config.monedaSimbolo})
                 </label>
                 <input
                   type="text"
                   value={fMonto}
                   onChange={(e) => setFMonto(e.target.value)}
                   placeholder="0"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white font-mono outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
-                  {config.terminoSenia} entregada (opcional)
+                <label className="block font-medium text-zinc-400 mb-1">
+                  {config.terminoSenia} entregada
                 </label>
                 <input
                   type="text"
                   value={fSenia}
                   onChange={(e) => setFSenia(e.target.value)}
                   placeholder="0"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white font-mono outline-none"
                 />
               </div>
 
-              {/* Medio de pago y cobro solo cuando ya está en taller o editando */}
               {(editingTrabajoId || fEstadoTrabajo !== "agendado") && (
                 <>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Medio de Pago</label>
+                    <label className="block font-medium text-zinc-400 mb-1">Medio de pago</label>
                     <select
                       value={fMedioPago}
                       onChange={(e) => setFMedioPago(e.target.value as MedioPagoLimpio)}
-                      className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                      className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                     >
                       <option value="transferencia">Transferencia</option>
                       <option value="efectivo">Efectivo</option>
@@ -2031,14 +1917,14 @@ export default function TallerModule({
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Cobro</label>
+                    <label className="block font-medium text-zinc-400 mb-1">Cobro</label>
                     <select
                       value={fEstadoPago}
                       onChange={(e) => setFEstadoPago(e.target.value as "cobrado" | "pendiente")}
-                      className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                      className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                     >
-                      <option value="pendiente">⏳ Pendiente de cobro</option>
-                      <option value="cobrado">✓ Ya cobrado total</option>
+                      <option value="pendiente">Pendiente de cobro</option>
+                      <option value="cobrado">Cobrado total</option>
                     </select>
                   </div>
                 </>
@@ -2049,15 +1935,15 @@ export default function TallerModule({
               <button
                 type="button"
                 onClick={() => setModalNuevoTrabajo(false)}
-                className="px-4 py-2 text-xs text-slate-400 hover:text-white cursor-pointer"
+                className="px-4 py-2 text-xs text-zinc-400 hover:text-white cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+                className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
-                ✓ Guardar en Agenda
+                Guardar
               </button>
             </div>
           </form>
@@ -2066,40 +1952,42 @@ export default function TallerModule({
 
       {/* MODAL AGENDAR DESDE PRESUPUESTO */}
       {modalAgendarPres && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleConfirmarAgendarPresupuesto}
-            className="bg-[#111726] border border-emerald-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl"
           >
-            <h3 className="font-extrabold text-white text-base">
-              📅 Agendar {config.terminoTurno}: {modalAgendarPres.vehiculo}
+            <h3 className="font-semibold text-white text-base">
+              Asignar {config.terminoTurno.toLowerCase()}: {modalAgendarPres.vehiculo}
             </h3>
-            <p className="text-xs text-slate-300">
-              Cliente: <strong>{modalAgendarPres.cliente}</strong> · Total:{" "}
-              <strong>{formatSuiteMoney(modalAgendarPres.monto, country)}</strong>
+            <p className="text-xs text-zinc-400">
+              {modalAgendarPres.cliente} ·{" "}
+              <strong className="text-white font-mono">
+                {formatSuiteMoney(modalAgendarPres.monto, country)}
+              </strong>
             </p>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Fecha de Ingreso</label>
+                <label className="block font-medium text-zinc-400 mb-1">Fecha</label>
                 <input
                   type="date"
                   value={agFecha}
                   onChange={(e) => setAgFecha(e.target.value)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-white [color-scheme:dark] outline-none"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Horario</label>
+                <label className="block font-medium text-zinc-400 mb-1">Horario</label>
                 <input
                   type="time"
                   value={agHora}
                   onChange={(e) => setAgHora(e.target.value)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-white [color-scheme:dark] outline-none"
                 />
               </div>
               <div className="col-span-2">
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-medium text-zinc-400 mb-1">
                   {config.terminoSenia} recibida (opcional)
                 </label>
                 <input
@@ -2107,7 +1995,7 @@ export default function TallerModule({
                   value={agSenia}
                   onChange={(e) => setAgSenia(e.target.value)}
                   placeholder="0"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2 text-white font-mono"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-white font-mono outline-none"
                 />
               </div>
             </div>
@@ -2116,60 +2004,60 @@ export default function TallerModule({
               <button
                 type="button"
                 onClick={() => setModalAgendarPres(null)}
-                className="px-4 py-2 text-xs text-slate-400 cursor-pointer"
+                className="px-4 py-2 text-xs text-zinc-400 cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+                className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
-                ✓ Confirmar {config.terminoTurno}
+                Confirmar {config.terminoTurno.toLowerCase()}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* MODAL NUEVO GASTO (SIN CHEQUE) */}
+      {/* MODAL NUEVO GASTO */}
       {modalNuevoGasto && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleGuardarGasto}
-            className="bg-[#111726] border border-red-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl"
           >
-            <h3 className="font-extrabold text-white text-base">
-              {editingGastoId ? "Editar Gasto" : "Registrar Gasto o Insumo"}
+            <h3 className="font-semibold text-white text-base">
+              {editingGastoId ? "Editar gasto" : "Registrar gasto o insumo"}
             </h3>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Categoría</label>
+                <label className="block font-medium text-zinc-400 mb-1">Categoría</label>
                 <select
                   value={gCategoria}
                   onChange={(e) => setGCategoria(e.target.value as GastoCategoria)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                 >
-                  {Object.entries(CATEGORIAS_GASTO).map(([k, v]) => (
+                  {Object.entries(CATEGORIAS_GASTO).map(([k, label]) => (
                     <option key={k} value={k}>
-                      {v.icon} {v.label}
+                      {label}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Concepto *</label>
+                <label className="block font-medium text-zinc-400 mb-1">Concepto *</label>
                 <input
                   type="text"
                   required
                   value={gConcepto}
                   onChange={(e) => setGConcepto(e.target.value)}
-                  placeholder="Ej: Compra de sellador cerámico y microfibras"
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white"
+                  placeholder="Ej: Sellador cerámico y microfibras"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">
+                  <label className="block font-medium text-zinc-400 mb-1">
                     Importe ({config.monedaSimbolo}) *
                   </label>
                   <input
@@ -2178,17 +2066,17 @@ export default function TallerModule({
                     value={gMonto}
                     onChange={(e) => setGMonto(e.target.value)}
                     placeholder="0"
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white font-mono outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Medio de Pago</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Medio de pago</label>
                   <select
                     value={gMedio}
                     onChange={(e) =>
                       setGMedio(e.target.value as "efectivo" | "transferencia" | "tarjeta")
                     }
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   >
                     <option value="transferencia">Transferencia</option>
                     <option value="efectivo">Efectivo</option>
@@ -2202,15 +2090,15 @@ export default function TallerModule({
               <button
                 type="button"
                 onClick={() => setModalNuevoGasto(false)}
-                className="px-4 py-2 text-xs text-slate-400 cursor-pointer"
+                className="px-4 py-2 text-xs text-zinc-400 cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-red-500 hover:bg-red-400 text-white font-bold text-xs rounded-xl cursor-pointer"
+                className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
-                ✓ Guardar Gasto
+                Guardar gasto
               </button>
             </div>
           </form>
@@ -2219,28 +2107,28 @@ export default function TallerModule({
 
       {/* MODAL EDITAR PRESUPUESTO */}
       {modalEditarPres && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleGuardarEditarPresupuesto}
-            className="bg-[#111726] border border-sky-500/30 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-extrabold text-white text-base">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+              <h3 className="font-semibold text-white text-base">
                 {isCreatingPres
-                  ? `Anotar ${config.terminoCotizacion}`
-                  : `Editar ${config.terminoCotizacion}`}
+                  ? `Anotar ${config.terminoCotizacion.toLowerCase()}`
+                  : `Editar ${config.terminoCotizacion.toLowerCase()}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalEditarPres(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-medium text-zinc-400 mb-1">
                   {config.terminoVehiculo} *
                 </label>
                 <input
@@ -2248,47 +2136,49 @@ export default function TallerModule({
                   required
                   value={pVehiculo}
                   onChange={(e) => setPVehiculo(e.target.value)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Cliente</label>
+                  <label className="block font-medium text-zinc-400 mb-1">Cliente</label>
                   <input
                     type="text"
                     value={pCliente}
                     onChange={(e) => setPCliente(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">WhatsApp</label>
+                  <label className="block font-medium text-zinc-400 mb-1">WhatsApp</label>
                   <input
                     type="tel"
                     value={pTelefono}
                     onChange={(e) => setPTelefono(e.target.value)}
-                    className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3 py-2.5 text-white"
+                    className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Servicios (separados por ·)</label>
+                <label className="block font-medium text-zinc-400 mb-1">
+                  Servicios (separados por ·)
+                </label>
                 <input
                   type="text"
                   value={pServicios}
                   onChange={(e) => setPServicios(e.target.value)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white outline-none"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-medium text-zinc-400 mb-1">
                   Total ({config.monedaSimbolo})
                 </label>
                 <input
                   type="text"
                   value={pMonto}
                   onChange={(e) => setPMonto(e.target.value)}
-                  className="w-full bg-[#0b101b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono"
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white font-mono outline-none"
                 />
               </div>
             </div>
@@ -2296,43 +2186,39 @@ export default function TallerModule({
               <button
                 type="button"
                 onClick={() => setModalEditarPres(null)}
-                className="px-4 py-2 text-xs text-slate-400 cursor-pointer"
+                className="px-4 py-2 text-xs text-zinc-400 cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl cursor-pointer"
+                className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
-                ✓ Guardar Cambios
+                Guardar
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* MODAL COLA DE RECORDATORIOS MÚLTIPLES (CUANDO HAY 2+ TURNOS MAÑANA) */}
+      {/* MODAL COLA DE RECORDATORIOS MÚLTIPLES */}
       {modalColaRecordatorios && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#111726] border border-amber-400/40 rounded-3xl p-5 sm:p-6 w-full max-w-lg space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-extrabold text-white text-base">
-                🔔 {config.terminoTurno}s de Mañana
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+              <h3 className="font-semibold text-white text-base">
+                {config.terminoTurno}s de mañana
               </h3>
               <button
                 type="button"
                 onClick={() => setModalColaRecordatorios(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-300">
-              Tocá cada botón para abrir WhatsApp con su mensaje personalizado. A medida que los envíes quedan marcados como avisados:
-            </p>
-
-            <div className="space-y-2.5 max-h-[60vh] overflow-y-auto">
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {trabajos
                 .filter((t) => t.fecha === tomorrowIso && t.estadoTrabajo === "agendado")
                 .sort((a, b) => (a.horaTurno || "09:30").localeCompare(b.horaTurno || "09:30"))
@@ -2341,27 +2227,27 @@ export default function TallerModule({
                   return (
                     <div
                       key={t.id}
-                      className="bg-[#0b101b] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3"
+                      className="bg-[#09090b] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-white truncate">
-                          <span className="font-mono text-amber-300 mr-1.5">
+                        <div className="text-xs font-semibold text-white truncate">
+                          <span className="font-mono text-zinc-400 mr-2">
                             {t.horaTurno || "09:30"}
                           </span>
                           {t.cliente || "Cliente"}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">{t.vehiculo}</div>
+                        <div className="text-[11px] text-zinc-500 truncate">{t.vehiculo}</div>
                       </div>
 
                       {t.recordatorioEnviado ? (
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
-                            ✓ Avisado
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-medium">
+                            Avisado
                           </span>
                           <button
                             type="button"
                             onClick={() => deshacerRecordatorio(t.id)}
-                            className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                            className="text-[11px] text-zinc-500 hover:text-white underline cursor-pointer"
                           >
                             Deshacer
                           </button>
@@ -2375,9 +2261,9 @@ export default function TallerModule({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => marcarRecordatorioEnviado(t.id)}
-                          className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shrink-0"
+                          className="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 shrink-0"
                         >
-                          <FaWhatsapp className="size-3.5" />
+                          <FaWhatsapp className="text-sm text-emerald-600" />
                           <span>Avisar a {nombreCorto}</span>
                         </a>
                       )}
@@ -2385,38 +2271,28 @@ export default function TallerModule({
                   );
                 })}
             </div>
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setModalColaRecordatorios(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer"
-              >
-                Listo
-              </button>
-            </div>
           </div>
         </div>
       )}
 
-      {/* MODAL RECORDATORIO DE WHATSAPP EN 1 CLIC */}
+      {/* MODAL RECORDATORIO INDIVIDUAL */}
       {modalRecordatorioWsp && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#111726] border border-amber-400/40 rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-white text-base">
-                🔔 Recordatorio de {config.terminoTurno}
+              <h3 className="font-semibold text-white text-base">
+                Recordatorio de {config.terminoTurno.toLowerCase()}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalRecordatorioWsp(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
-                ✕
+                <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-[#005c4b] text-white rounded-2xl p-3.5 text-xs leading-relaxed whitespace-pre-wrap">
+            <div className="bg-[#09090b] border border-white/[0.08] text-zinc-200 rounded-xl p-3.5 text-xs leading-relaxed whitespace-pre-wrap">
               {buildMensajeRecordatorio(modalRecordatorioWsp)}
             </div>
 
@@ -2425,24 +2301,22 @@ export default function TallerModule({
                 href={`https://wa.me/${cleanSuitePhone(
                   modalRecordatorioWsp.telefono || "",
                   country
-                )}?text=${encodeURIComponent(
-                  buildMensajeRecordatorio(modalRecordatorioWsp)
-                )}`}
+                )}?text=${encodeURIComponent(buildMensajeRecordatorio(modalRecordatorioWsp))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => marcarRecordatorioEnviado(modalRecordatorioWsp.id)}
-                className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
               >
-                <FaWhatsapp className="size-4" />
-                <span>Abrir WhatsApp y Enviar Recordatorio</span>
+                <FaWhatsapp className="text-base text-emerald-600" />
+                <span>Abrir WhatsApp y enviar</span>
               </a>
 
               <button
                 type="button"
                 onClick={() => marcarRecordatorioEnviado(modalRecordatorioWsp.id)}
-                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-300 font-medium text-xs cursor-pointer"
               >
-                ✓ Marcar como ya avisado
+                Marcar como ya avisado
               </button>
             </div>
           </div>

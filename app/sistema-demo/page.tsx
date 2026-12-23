@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { FiCalendar, FiDownload, FiFileText } from "react-icons/fi";
 import PresupuestoModule from "@/components/sistema/PresupuestoModule";
 import TallerModule from "@/components/sistema/TallerModule";
 import RecepcionModule from "@/components/sistema/RecepcionModule";
@@ -15,13 +16,11 @@ import type { Gasto, PresupuestoGuardado, Trabajo } from "@/lib/taller-sync";
 type SuiteTabId = "presupuesto" | "taller" | "recepcion";
 
 export default function SistemaDemoPage() {
-  // Orden exacto pedido: 1. Presupuesto PDF -> 2. Taller & Caja -> 3. Ficha de Recepción
   const [activeSuiteTab, setActiveSuiteTab] = useState<SuiteTabId>("presupuesto");
   const [country, setCountry] = useState<SuiteCountryCode>("AR");
   const [toast, setToast] = useState<string | null>(null);
   const [reminderTrigger, setReminderTrigger] = useState(0);
 
-  // Estado compartido en vivo entre Presupuesto y Taller & Caja
   const [trabajos, setTrabajos] = useState<Trabajo[]>(() =>
     getInitialSuiteTallerData("AR").trabajos
   );
@@ -32,7 +31,6 @@ export default function SistemaDemoPage() {
     () => getInitialSuiteTallerData("AR").presupuestos || []
   );
 
-  // PWA Install Prompt
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isStandalone, setIsStandalone] = useState(false);
 
@@ -43,7 +41,6 @@ export default function SistemaDemoPage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  // Leer parámetros iniciales (?tab=taller&recordatorio=1 o ?pais=MX/CO)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -83,7 +80,7 @@ export default function SistemaDemoPage() {
     setPresupuestos(fresh.presupuestos || []);
     if (!silent) {
       showToast(
-        `${SUITE_COUNTRIES[nextCountry].bandera} Moneda y términos adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais}`
+        `Moneda y términos adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais} (${SUITE_COUNTRIES[nextCountry].monedaCodigo})`
       );
     }
   };
@@ -105,7 +102,7 @@ export default function SistemaDemoPage() {
     });
     if (goToTaller) {
       setActiveSuiteTab("taller");
-      showToast("📅 Presupuesto enviado a Taller & Caja listo para agendar turno");
+      showToast("Presupuesto enviado a Taller & Caja listo para agendar");
     }
   };
 
@@ -130,8 +127,7 @@ export default function SistemaDemoPage() {
   );
 
   return (
-    <div className="admin-scope min-h-screen bg-[#090d16] text-slate-100 font-sans print:min-h-0 print:bg-white print:text-slate-900">
-      {/* Estilos limpios garantizados para los PDFs A4 */}
+    <div className="admin-scope min-h-screen bg-[#09090b] text-zinc-100 font-sans antialiased selection:bg-white selection:text-zinc-950 print:min-h-0 print:bg-white print:text-slate-900">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -167,40 +163,36 @@ export default function SistemaDemoPage() {
         }}
       />
 
-      {/* Notificación Toast flotante */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 bg-slate-900 border border-sky-400/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-semibold no-print">
+        <div className="fixed top-4 right-4 z-50 bg-[#18181b] border border-white/[0.14] text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium no-print">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
-      {/* =========================================================================
-          CABECERA MAESTRA UNIFICADA (OCULTA AL IMPRIMIR PDF)
-         ========================================================================= */}
-      <header className="screen-only print:hidden sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur-md border-b border-white/10 shadow-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2.5 space-y-3">
-          {/* Fila 1: Logo del Taller Ficticio + Selector de País AR/MX/CO + Instalar */}
+      {/* CABECERA OBSIDIANA MINIMALISTA */}
+      <header className="screen-only print:hidden sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-white/[0.07]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 pb-3 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-3.5 min-w-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo/apex-detail-logo.svg"
                 alt={biz.nombre}
-                className="h-10 sm:h-11 w-auto object-contain shrink-0"
+                className="h-9 sm:h-10 w-auto object-contain shrink-0"
               />
-              <div className="hidden md:block">
-                <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">
-                  Sistema Integral de Gestión
+              <div className="hidden md:block border-l border-white/[0.08] pl-3.5">
+                <span className="text-xs font-medium text-white tracking-tight block">
+                  Sistema Integral de Estudio
                 </span>
-                <span className="text-xs text-slate-400">
+                <span className="text-[11px] text-zinc-500">
                   {biz.ciudad} · Personalizado con tu marca
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {/* Selector limpio únicamente con AR, MX y CO */}
-              <div className="flex items-center bg-[#111726] p-1 rounded-xl border border-white/10">
+              <div className="flex items-center bg-[#111113] p-0.5 rounded-lg border border-white/[0.08]">
                 {(["AR", "MX", "CO"] as SuiteCountryCode[]).map((code) => {
                   const item = SUITE_COUNTRIES[code];
                   const active = country === code;
@@ -209,15 +201,14 @@ export default function SistemaDemoPage() {
                       key={code}
                       type="button"
                       onClick={() => handleChangeCountry(code)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium transition-colors cursor-pointer ${
                         active
-                          ? "bg-sky-500 text-slate-950 shadow-sm"
-                          : "text-slate-300 hover:text-white"
+                          ? "bg-white text-zinc-950 font-semibold"
+                          : "text-zinc-500 hover:text-zinc-200"
                       }`}
                       title={`Ver demo adaptada a ${item.nombrePais}`}
                     >
-                      <span>{item.bandera}</span>
-                      <span>{code}</span>
+                      {code}
                     </button>
                   );
                 })}
@@ -227,27 +218,27 @@ export default function SistemaDemoPage() {
                 <button
                   type="button"
                   onClick={handleInstallApp}
-                  className="bg-slate-800 hover:bg-slate-700 text-white border border-white/10 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer hidden sm:flex items-center gap-1.5"
+                  className="h-8 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] text-xs font-medium cursor-pointer hidden sm:flex items-center gap-1.5 transition-colors"
                 >
-                  <span>📲</span>
+                  <FiDownload className="w-3.5 h-3.5" />
                   <span>Instalar App</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Fila 2: BARRA DE NAVEGACIÓN LIMPIA DE 2 MÓDULOS (Ficha Recepción oculta) */}
-          <nav className="grid grid-cols-2 gap-2 sm:gap-2.5 bg-[#111726] p-1.5 rounded-2xl border border-white/10">
+          {/* BARRA DE 2 MÓDULOS DARK LUXURY */}
+          <nav className="grid grid-cols-2 gap-1 bg-[#111113] p-1 rounded-xl border border-white/[0.07]">
             <button
               type="button"
               onClick={() => setActiveSuiteTab("presupuesto")}
-              className={`py-2.5 px-3 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 ${
+              className={`py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeSuiteTab === "presupuesto"
-                  ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              <span>🧾</span>
+              <FiFileText className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">
                 1. {SUITE_COUNTRIES[country].terminoCotizacion} PDF
               </span>
@@ -256,16 +247,16 @@ export default function SistemaDemoPage() {
             <button
               type="button"
               onClick={() => setActiveSuiteTab("taller")}
-              className={`py-2.5 px-3 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 relative ${
+              className={`py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 relative ${
                 activeSuiteTab === "taller"
-                  ? "bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-400/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              <span>💰</span>
+              <FiCalendar className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">2. Taller & Caja</span>
               {pendingQuotesCount > 0 && activeSuiteTab !== "taller" && (
-                <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950">
+                <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-white/[0.12] text-zinc-200">
                   {pendingQuotesCount}
                 </span>
               )}
@@ -274,7 +265,6 @@ export default function SistemaDemoPage() {
         </div>
       </header>
 
-      {/* MÓDULO ACTIVO */}
       <main>
         {activeSuiteTab === "presupuesto" && (
           <PresupuestoModule

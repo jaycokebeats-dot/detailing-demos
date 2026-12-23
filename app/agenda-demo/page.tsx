@@ -240,36 +240,48 @@ export default function AgendaDemoPage() {
       localStorage.setItem("agenda_only_active_pais", nextCountry);
     } catch {}
     showToast(
-      `${SUITE_COUNTRIES[nextCountry].bandera} Términos adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais}`
+      `Términos adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais}`
     );
   };
 
   return (
-    <div className="admin-scope min-h-screen bg-[#090d16] text-slate-100 font-sans">
+    <div className="admin-scope min-h-screen bg-[#09090b] text-zinc-100 font-sans antialiased selection:bg-white selection:text-zinc-950">
       {toast && (
-        <div className="fixed top-4 right-4 z-50 bg-slate-900 border border-sky-400/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+        <div className="fixed top-4 right-4 z-50 bg-[#18181b] border border-white/[0.14] text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
-      <header className="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur-md border-b border-white/10 shadow-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-white/[0.07]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3.5 min-w-0">
             {customName ? (
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-black text-sm flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-wider">
                   {initials}
                 </div>
                 <div className="min-w-0">
-                  <span className="font-extrabold text-sm sm:text-base text-white block truncate">
+                  <span className="font-semibold text-sm sm:text-base text-white block truncate tracking-tight">
                     {customName}
                   </span>
-                  <span className="text-[11px] text-slate-400 block">
-                    {syncStatus === "synced"
-                      ? "🟢 Agenda sincronizada"
-                      : syncStatus === "saving"
-                      ? "🟡 Guardando..."
-                      : "🟠 Modo local"}
+                  <span className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        syncStatus === "synced"
+                          ? "bg-emerald-400"
+                          : syncStatus === "saving"
+                          ? "bg-amber-400"
+                          : "bg-zinc-500"
+                      }`}
+                    />
+                    <span>
+                      {syncStatus === "synced"
+                        ? "Agenda sincronizada"
+                        : syncStatus === "saving"
+                        ? "Guardando..."
+                        : "Modo local"}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -279,41 +291,50 @@ export default function AgendaDemoPage() {
                 <img
                   src="/logo/apex-detail-logo.svg"
                   alt={biz.nombre}
-                  className="h-10 w-auto object-contain shrink-0"
+                  className="h-9 w-auto object-contain shrink-0"
                 />
-                <div className="hidden sm:block">
-                  <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">
+                <div className="hidden sm:block border-l border-white/[0.08] pl-3.5">
+                  <span className="text-xs font-medium text-white tracking-tight block">
                     Agenda de {SUITE_COUNTRIES[country].terminoTurno}s
                   </span>
-                  <span className="text-xs text-slate-400">
-                    {syncStatus === "synced"
-                      ? "🟢 Sincronizada en la nube"
-                      : syncStatus === "saving"
-                      ? "🟡 Guardando..."
-                      : "🟠 Modo local"}
+                  <span className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        syncStatus === "synced"
+                          ? "bg-emerald-400"
+                          : syncStatus === "saving"
+                          ? "bg-amber-400"
+                          : "bg-zinc-500"
+                      }`}
+                    />
+                    <span>
+                      {syncStatus === "synced"
+                        ? "Sincronizada en la nube"
+                        : syncStatus === "saving"
+                        ? "Guardando..."
+                        : "Modo local"}
+                    </span>
                   </span>
                 </div>
               </>
             )}
           </div>
 
-          <div className="flex items-center bg-[#111726] p-1 rounded-xl border border-white/10 shrink-0">
+          <div className="flex items-center bg-[#111113] p-0.5 rounded-lg border border-white/[0.08] shrink-0">
             {(["AR", "MX", "CO"] as SuiteCountryCode[]).map((code) => {
-              const item = SUITE_COUNTRIES[code];
               const active = country === code;
               return (
                 <button
                   key={code}
                   type="button"
                   onClick={() => handleChangeCountry(code)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium transition-colors cursor-pointer ${
                     active
-                      ? "bg-sky-500 text-slate-950 shadow-sm"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-white text-zinc-950 font-semibold"
+                      : "text-zinc-500 hover:text-zinc-200"
                   }`}
                 >
-                  <span>{item.bandera}</span>
-                  <span>{code}</span>
+                  {code}
                 </button>
               );
             })}
@@ -322,9 +343,9 @@ export default function AgendaDemoPage() {
       </header>
 
       {loading ? (
-        <div className="py-24 text-center text-slate-400 text-sm flex flex-col items-center gap-3">
-          <span className="w-7 h-7 border-2 border-sky-400 border-t-transparent rounded-full animate-spin" />
-          <span>Cargando pizarra de agenda...</span>
+        <div className="py-28 text-center text-zinc-500 text-xs tracking-wide flex flex-col items-center gap-3">
+          <span className="w-5 h-5 border border-zinc-300 border-t-transparent rounded-full animate-spin" />
+          <span>Cargando agenda...</span>
         </div>
       ) : (
         <main>

@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FaWhatsapp, FaCopy, FaFilePdf, FaCheck, FaCalendarCheck, FaPlus } from "react-icons/fa";
+import {
+  FiCalendar,
+  FiCheck,
+  FiCopy,
+  FiFileText,
+  FiPlus,
+  FiRotateCcw,
+} from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import type { Business, ServiceItem } from "@/data/business-helpers";
 import type { PresupuestoGuardado } from "@/lib/taller-sync";
 import {
@@ -114,7 +122,7 @@ export default function PresupuestoModule({
 
   const whatsAppMessage = useMemo(() => {
     const nombreTaller = biz.nombre || "Apex Detail Studio";
-    const saludo = clienteNombre.trim() ? `¡Hola ${clienteNombre.trim()}!` : `¡Hola!`;
+    const saludo = clienteNombre.trim() ? `Hola ${clienteNombre.trim()},` : `Hola,`;
     const infoAuto = vehiculoModelo.trim()
       ? ` para tu *${vehiculoModelo.trim()}* (${selectedTamanioObj.label})`
       : ``;
@@ -132,8 +140,8 @@ export default function PresupuestoModule({
 
     const esCotizacion = config.terminoCotizacion.toLowerCase() === "cotización";
     const intro = esCotizacion
-      ? `${saludo} Te comparto la *cotización*${infoAuto} en *${nombreTaller}*:\n`
-      : `${saludo} Te paso el *presupuesto*${infoAuto} en *${nombreTaller}*:\n`;
+      ? `${saludo} te comparto la *cotización*${infoAuto} en *${nombreTaller}*:\n`
+      : `${saludo} te paso el *presupuesto*${infoAuto} en *${nombreTaller}*:\n`;
 
     const bloques: string[] = [
       intro,
@@ -149,8 +157,8 @@ export default function PresupuestoModule({
 
     bloques.push(
       country === "AR"
-        ? `\nAvisame cualquier duda y coordinamos tu turno cuando quieras. ¡Saludos!`
-        : `\nQuedamos atentos para agendar tu cita cuando gustes. ¡Saludos!`
+        ? `\nAvisame cualquier duda y coordinamos tu turno cuando quieras. Saludos!`
+        : `\nQuedamos atentos para agendar tu cita cuando gustes. Saludos!`
     );
 
     return bloques.join("\n");
@@ -256,7 +264,7 @@ export default function PresupuestoModule({
       setCopied(true);
       const obj = buildPresupuestoObj();
       if (obj) onSavePresupuesto(obj, false);
-      onShowToast("✨ ¡Mensaje copiado y guardado en Taller & Caja!");
+      onShowToast("Mensaje copiado y guardado en Taller & Caja");
       setTimeout(() => setCopied(false), 3000);
     }
   };
@@ -264,7 +272,7 @@ export default function PresupuestoModule({
   const handleGuardarYAgendar = () => {
     const obj = buildPresupuestoObj();
     if (!obj) {
-      onShowToast("⚠️ Seleccioná al menos un servicio o completá el auto primero.");
+      onShowToast("Seleccioná al menos un servicio o completá el auto primero.");
       return;
     }
     onSavePresupuesto(obj, true);
@@ -280,46 +288,46 @@ export default function PresupuestoModule({
     setFormaPago("");
     setNotasExtras("");
     initServices(biz.servicios || config.serviciosDemo);
-    onShowToast("🔄 Formulario limpio para un nuevo presupuesto.");
+    onShowToast("Formulario limpio para un nuevo presupuesto");
   };
 
   return (
     <div>
       {/* =========================================================================
-          VISTA INTERACTIVA EN PANTALLA
+          VISTA INTERACTIVA EN PANTALLA — DARK LUXURY
          ========================================================================= */}
       <div className="screen-only print:hidden max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Subcabecera rápida del módulo */}
-        <div className="bg-[#111726] border border-sky-500/20 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+        {/* Subcabecera minimalista */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                Módulo 1 · {config.terminoCotizacion} PDF & WhatsApp
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
+                Generador de {config.terminoCotizacion} PDF & WhatsApp
+              </h2>
+              <span className="text-[11px] font-mono text-zinc-500 px-2 py-0.5 rounded-md bg-[#111113] border border-white/[0.07]">
+                {folio}
               </span>
-              <span className="text-xs text-slate-400 font-mono">{folio}</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
-              Generador Rápido de {config.terminoCotizacion} con tu Logo
-            </h2>
-            <p className="text-xs text-slate-400">
-              Seleccioná los tratamientos, ajustá precios en el momento y enviá el PDF limpio o el mensaje directo por WhatsApp.
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Tildá tratamientos, ajustá valores en vivo y descargá el PDF con tu logo en segundos.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleResetForm}
-              className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-[#111113] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              🔄 Limpiar
+              <FiRotateCcw className="w-3.5 h-3.5" />
+              <span>Limpiar</span>
             </button>
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs px-4 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-lg shadow-sky-500/20"
+              className="h-9 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <FaFilePdf className="size-3.5" />
+              <FiFileText className="w-3.5 h-3.5" />
               <span>Ver / Descargar PDF</span>
             </button>
           </div>
@@ -329,46 +337,46 @@ export default function PresupuestoModule({
           {/* COLUMNA IZQUIERDA: FORMULARIO (7 cols) */}
           <div className="lg:col-span-7 space-y-5">
             {/* PASO 1: CLIENTE Y VEHÍCULO */}
-            <div className="bg-[#111726] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4 shadow-md">
-              <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold flex items-center justify-center border border-sky-500/30">
+            <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5 border-b border-white/[0.06] pb-3">
+                <span className="w-5 h-5 rounded-full bg-white text-zinc-950 text-[11px] font-semibold flex items-center justify-center">
                   1
                 </span>
-                <span className="font-bold text-sm text-white">
-                  Datos del Cliente y {config.terminoVehiculo}
+                <span className="font-semibold text-sm text-white tracking-tight">
+                  Cliente y {config.terminoVehiculo.toLowerCase()}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Nombre del Cliente
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    Nombre del cliente
                   </label>
                   <input
                     type="text"
                     value={clienteNombre}
                     onChange={(e) => setClienteNombre(e.target.value)}
-                    placeholder="Ej: Martín Gómez"
-                    className="w-full bg-[#0b101b] border border-slate-700/80 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    placeholder="Martín Gómez"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    WhatsApp / Celular
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    WhatsApp
                   </label>
                   <input
                     type="tel"
                     value={clienteTelefono}
                     onChange={(e) => setClienteTelefono(e.target.value)}
                     placeholder={config.placeholderTelefono}
-                    className="w-full bg-[#0b101b] border border-slate-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Marca y Modelo del {config.terminoVehiculo}
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    Marca y modelo del {config.terminoVehiculo.toLowerCase()}
                   </label>
                   <input
                     type="text"
@@ -381,14 +389,14 @@ export default function PresupuestoModule({
                         ? "Ej: Toyota Fortuner / Mazda CX-30"
                         : "Ej: Toyota Hilux SRX / VW Vento GLI"
                     }
-                    className="w-full bg-[#0b101b] border border-slate-700/80 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Segmento / Tamaño
+                <label className="block text-xs font-medium text-zinc-400 mb-2">
+                  Segmento / tamaño
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {config.tamanios.map((t) => {
@@ -398,14 +406,26 @@ export default function PresupuestoModule({
                         key={t.id}
                         type="button"
                         onClick={() => setVehiculoTamanio(t.id)}
-                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-sky-500/15 border-sky-400 shadow-md"
-                            : "bg-[#0b101b] border-slate-800 hover:border-slate-700"
+                            ? "bg-white text-zinc-950 border-white"
+                            : "bg-[#09090b] text-zinc-200 border-white/[0.07] hover:border-white/25"
                         }`}
                       >
-                        <div className="text-xs font-bold text-white">{t.label}</div>
-                        <div className="text-[10px] text-slate-400 mt-0.5 truncate">{t.ejemplos}</div>
+                        <div
+                          className={`text-xs font-semibold ${
+                            isSelected ? "text-zinc-950" : "text-white"
+                          }`}
+                        >
+                          {t.label}
+                        </div>
+                        <div
+                          className={`text-[10px] mt-0.5 truncate ${
+                            isSelected ? "text-zinc-600" : "text-zinc-500"
+                          }`}
+                        >
+                          {t.ejemplos}
+                        </div>
                       </button>
                     );
                   })}
@@ -414,35 +434,35 @@ export default function PresupuestoModule({
             </div>
 
             {/* PASO 2: SERVICIOS Y PRECIOS */}
-            <div className="bg-[#111726] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4 shadow-md">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold flex items-center justify-center border border-sky-500/30">
+            <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-white text-zinc-950 text-[11px] font-semibold flex items-center justify-center">
                     2
                   </span>
-                  <span className="font-bold text-sm text-white">
-                    Servicios & Precios ({config.monedaCodigo})
+                  <span className="font-semibold text-sm text-white tracking-tight">
+                    Servicios y valores ({config.monedaCodigo})
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleAddCustomService}
-                  className="text-xs font-bold text-sky-300 hover:text-white bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                  className="text-xs font-medium text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
                 >
-                  <FaPlus className="size-2.5" />
-                  <span>Servicio Extra</span>
+                  <FiPlus className="w-3.5 h-3.5" />
+                  <span>Servicio extra</span>
                 </button>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {serviciosState.map((srv, idx) => (
                   <div
                     key={idx}
-                    className={`p-3.5 rounded-2xl border transition-all ${
+                    className={`p-3.5 rounded-xl border transition-all ${
                       srv.activo
-                        ? "bg-[#162033] border-sky-500/40 shadow-sm"
-                        : "bg-[#0b101b]/80 border-slate-800/80 opacity-65"
+                        ? "bg-[#16161a] border-white/40"
+                        : "bg-[#09090b]/70 border-white/[0.06] opacity-60 hover:opacity-85"
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -454,40 +474,40 @@ export default function PresupuestoModule({
                           type="checkbox"
                           checked={srv.activo}
                           onChange={() => {}}
-                          className="w-4 h-4 rounded border-slate-600 bg-slate-900 cursor-pointer accent-sky-400 shrink-0"
+                          className="w-4 h-4 rounded border-zinc-600 bg-zinc-900 cursor-pointer accent-white shrink-0"
                         />
-                        <span className="text-xs sm:text-sm font-bold text-white">
+                        <span className="text-xs sm:text-sm font-medium text-white">
                           {srv.nombre}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                        <span className="text-xs text-slate-400 font-mono">
+                        <span className="text-xs text-zinc-500 font-mono">
                           {config.monedaSimbolo}
                         </span>
                         <input
                           type="text"
                           value={srv.precioManual}
                           onChange={(e) => handlePriceChange(idx, e.target.value)}
-                          placeholder="Precio"
+                          placeholder="0"
                           disabled={!srv.activo}
-                          className={`w-28 sm:w-32 bg-[#090d16] border rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono font-bold text-right ${
+                          className={`w-28 sm:w-32 bg-[#09090b] border rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono font-semibold text-right outline-none ${
                             srv.activo
-                              ? "border-sky-500/40 text-white focus:border-sky-400 focus:outline-none"
-                              : "border-slate-800 text-slate-600"
+                              ? "border-white/20 text-white focus:border-white/50"
+                              : "border-white/[0.05] text-zinc-600"
                           }`}
                         />
                       </div>
                     </div>
 
                     {srv.activo && (
-                      <div className="mt-2.5 pt-2 border-t border-white/10 pl-7">
+                      <div className="mt-2.5 pt-2.5 border-t border-white/[0.06] pl-7">
                         <input
                           type="text"
                           value={srv.detalle}
                           onChange={(e) => handleDetailChange(idx, e.target.value)}
                           placeholder="Aclaración opcional (ej: incluye descontaminado y sellado de cristales)"
-                          className="w-full bg-[#090d16] border border-slate-800 focus:border-sky-400/60 rounded-xl px-3 py-1.5 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none"
+                          className="w-full bg-[#09090b] border border-white/[0.08] focus:border-white/30 rounded-lg px-3 py-1.5 text-[11px] text-zinc-200 placeholder:text-zinc-600 focus:outline-none"
                         />
                       </div>
                     )}
@@ -497,27 +517,27 @@ export default function PresupuestoModule({
             </div>
 
             {/* PASO 3: CONDICIONES OPCIONALES */}
-            <div className="bg-[#111726] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4 shadow-md">
-              <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold flex items-center justify-center border border-sky-500/30">
+            <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5 border-b border-white/[0.06] pb-3">
+                <span className="w-5 h-5 rounded-full bg-white/[0.12] text-white text-[11px] font-semibold flex items-center justify-center">
                   3
                 </span>
-                <span className="font-bold text-sm text-white">
-                  Entrega, Garantía & Pago (Opcional)
+                <span className="font-semibold text-sm text-white tracking-tight">
+                  Plazo, garantía y condiciones (opcional)
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Tiempo Estimado
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    Tiempo estimado
                   </label>
                   <input
                     type="text"
                     value={tiempoEstimado}
                     onChange={(e) => setTiempoEstimado(e.target.value)}
                     placeholder="Ej: 24 a 48 hs"
-                    className="w-full bg-[#0b101b] border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
                   />
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {config.tiemposSugeridos.map((t) => (
@@ -525,7 +545,7 @@ export default function PresupuestoModule({
                         key={t}
                         type="button"
                         onClick={() => setTiempoEstimado(t)}
-                        className="text-[10px] bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white px-2 py-0.5 rounded-lg border border-slate-800 cursor-pointer"
+                        className="text-[10px] bg-[#09090b] hover:bg-white/[0.06] text-zinc-400 hover:text-white px-2 py-0.5 rounded-md border border-white/[0.07] cursor-pointer transition-colors"
                       >
                         {t}
                       </button>
@@ -534,7 +554,7 @@ export default function PresupuestoModule({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                     Garantía
                   </label>
                   <input
@@ -542,20 +562,20 @@ export default function PresupuestoModule({
                     value={garantia}
                     onChange={(e) => setGarantia(e.target.value)}
                     placeholder="Ej: Garantía escrita por 3 años"
-                    className="w-full bg-[#0b101b] border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Forma de Pago / Beneficio
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    Medios de pago / beneficio
                   </label>
                   <input
                     type="text"
                     value={formaPago}
                     onChange={(e) => setFormaPago(e.target.value)}
                     placeholder="Ej: Efectivo, Transferencia o Tarjeta"
-                    className="w-full bg-[#0b101b] border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
                   />
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {config.formasPagoSugeridas.map((fp) => (
@@ -563,7 +583,7 @@ export default function PresupuestoModule({
                         key={fp}
                         type="button"
                         onClick={() => setFormaPago(fp)}
-                        className="text-[10px] bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white px-2 py-0.5 rounded-lg border border-slate-800 cursor-pointer"
+                        className="text-[10px] bg-[#09090b] hover:bg-white/[0.06] text-zinc-400 hover:text-white px-2 py-0.5 rounded-md border border-white/[0.07] cursor-pointer transition-colors"
                       >
                         {fp}
                       </button>
@@ -572,15 +592,15 @@ export default function PresupuestoModule({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Nota adicional para el cliente
+                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    Nota adicional
                   </label>
                   <input
                     type="text"
                     value={notasExtras}
                     onChange={(e) => setNotasExtras(e.target.value)}
-                    placeholder="Ej: Incluye lavado de detalle exterior sin cargo al entregar."
-                    className="w-full bg-[#0b101b] border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                    placeholder="Ej: Incluye lavado de cortesía exterior al entregar."
+                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
                   />
                 </div>
               </div>
@@ -588,32 +608,32 @@ export default function PresupuestoModule({
           </div>
 
           {/* COLUMNA DERECHA: TOTAL, PDF Y WHATSAPP (5 cols) */}
-          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
-            <div className="bg-[#111726] border border-sky-500/25 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-28">
+            <div className="bg-[#111113] border border-white/[0.1] rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Total {config.terminoCotizacion} ({config.monedaCodigo})
+                <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+                  Total {config.terminoCotizacion.toLowerCase()} ({config.monedaCodigo})
                 </span>
-                <span className="text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2.5 py-0.5 rounded-full font-mono">
+                <span className="text-[11px] font-mono bg-white/[0.06] text-zinc-300 border border-white/[0.08] px-2.5 py-0.5 rounded-full">
                   {serviciosActivos.length} servicio(s)
                 </span>
               </div>
 
-              <div className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
+              <div className="text-3xl sm:text-4xl font-semibold text-white font-mono tracking-tight">
                 {formatAmount(totalCotizado)}
               </div>
 
-              {/* Botón principal: Descargar PDF con Logo */}
+              {/* Botón principal: Blanco Puro Dark Luxury */}
               <button
                 type="button"
                 onClick={handlePrintPdf}
-                className="w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2.5 shadow-xl shadow-sky-950/50 active:scale-95 bg-sky-500 hover:bg-sky-400 text-slate-950"
+                className="w-full py-3.5 rounded-xl font-semibold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 bg-white hover:bg-zinc-200 text-zinc-950"
               >
-                <FaFilePdf className="size-4 shrink-0" />
-                <span>Generar {config.terminoCotizacion} en PDF (con Logo)</span>
+                <FiFileText className="w-4 h-4 shrink-0" />
+                <span>Generar {config.terminoCotizacion} PDF con Logo</span>
               </button>
 
-              {/* Botón WhatsApp */}
+              {/* Botón WhatsApp limpio */}
               <a
                 href={whatsAppUrl}
                 target="_blank"
@@ -622,29 +642,29 @@ export default function PresupuestoModule({
                   const obj = buildPresupuestoObj();
                   if (obj) onSavePresupuesto(obj, false);
                 }}
-                className="w-full py-3.5 rounded-2xl font-black text-sm transition-all cursor-pointer flex items-center justify-center gap-2.5 shadow-lg active:scale-95 bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+                className="w-full py-3 rounded-xl font-medium text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-white"
               >
-                <FaWhatsapp className="size-5 shrink-0" />
+                <FaWhatsapp className="text-base text-emerald-400 shrink-0" />
                 <span>
                   Enviar por WhatsApp{clienteNombre.trim() ? ` a ${clienteNombre.trim()}` : ""}
                 </span>
               </a>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2 pt-0.5">
                 <button
                   type="button"
                   onClick={handleCopyMessage}
-                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-[#0b101b] hover:bg-slate-800 border border-slate-700 text-slate-200 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-3 rounded-xl font-medium text-xs bg-[#09090b] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {copied ? (
                     <>
-                      <FaCheck className="size-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">¡Copiado!</span>
+                      <FiCheck className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-emerald-400">Copiado</span>
                     </>
                   ) : (
                     <>
-                      <FaCopy className="size-3.5 text-slate-400" />
-                      <span>Copiar Texto</span>
+                      <FiCopy className="w-3.5 h-3.5 text-zinc-400" />
+                      <span>Copiar texto</span>
                     </>
                   )}
                 </button>
@@ -652,21 +672,24 @@ export default function PresupuestoModule({
                 <button
                   type="button"
                   onClick={handleGuardarYAgendar}
-                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-[#0b101b] hover:bg-slate-800 border border-sky-500/40 text-sky-300 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-3 rounded-xl font-medium text-xs bg-[#09090b] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <FaCalendarCheck className="size-3.5 text-sky-400" />
-                  <span>Pasar a Taller</span>
+                  <FiCalendar className="w-3.5 h-3.5 text-zinc-400" />
+                  <span>Pasar a agenda</span>
                 </button>
               </div>
             </div>
 
-            {/* Vista previa burbuja WhatsApp */}
-            <div className="bg-[#0b141a] border border-[#202c33] rounded-3xl p-4 sm:p-5 shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#202c33] pb-2.5 mb-3 text-xs">
-                <span className="font-bold text-emerald-400">📱 Vista Previa en WhatsApp</span>
-                <span className="text-[10px] text-slate-400">Listo para enviar</span>
+            {/* Vista previa mensaje WhatsApp sobria */}
+            <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+              <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5 mb-3 text-xs">
+                <span className="font-medium text-zinc-300 flex items-center gap-1.5">
+                  <FaWhatsapp className="text-emerald-400" />
+                  <span>Vista previa del mensaje</span>
+                </span>
+                <span className="text-[10px] text-zinc-500">WhatsApp</span>
               </div>
-              <div className="bg-[#005c4b] text-neutral-100 rounded-2xl rounded-tr-none p-3.5 text-xs leading-relaxed whitespace-pre-wrap shadow-md">
+              <div className="bg-[#09090b] border border-white/[0.06] text-zinc-300 rounded-xl p-3.5 text-xs leading-relaxed whitespace-pre-wrap">
                 {whatsAppMessage}
               </div>
             </div>
@@ -675,10 +698,9 @@ export default function PresupuestoModule({
       </div>
 
       {/* =========================================================================
-          PDF REDISEÑADO: AMIGABLE A LA VISTA, CON LOGO Y SIN RENGLONES DE FIRMA
+          PDF IMPRESO A4: BLANCO LIMPIO, CON LOGO Y SIN RENGLONES DE FIRMA (INTACTO)
          ========================================================================= */}
       <div className="print-document hidden print:block bg-white text-slate-900 font-sans">
-        {/* ENCABEZADO CON LOGO PROTAGONISTA */}
         <div className="flex items-center justify-between gap-6 pb-5 mb-6 border-b-2 border-slate-200">
           <div className="flex items-center gap-4">
             {biz.logo_url && (
@@ -695,14 +717,14 @@ export default function PresupuestoModule({
                   {biz.nombre}
                 </h1>
               )}
-              <p className="text-xs font-bold text-sky-700 uppercase tracking-wider">
+              <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                 {config.terminoCotizacion} de Estética Vehicular
               </p>
               <div className="text-[11px] text-slate-500 mt-1 space-y-0.5">
-                {biz.direccion && <div>📍 {biz.direccion}</div>}
+                {biz.direccion && <div>{biz.direccion}</div>}
                 <div className="flex items-center gap-3 flex-wrap">
-                  {biz.telefono && <span>📞 {biz.telefono}</span>}
-                  {biz.instagram && <span>📸 @{biz.instagram.replace(/^@/, "")}</span>}
+                  {biz.telefono && <span>Tel: {biz.telefono}</span>}
+                  {biz.instagram && <span>@{biz.instagram.replace(/^@/, "")}</span>}
                 </div>
               </div>
             </div>
@@ -719,7 +741,6 @@ export default function PresupuestoModule({
           </div>
         </div>
 
-        {/* TARJETA DE CLIENTE Y VEHÍCULO (AMIGABLE Y RESPIRADA) */}
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
           <div className="grid grid-cols-3 gap-4">
             <div>
@@ -756,7 +777,6 @@ export default function PresupuestoModule({
           </div>
         </div>
 
-        {/* LISTA MODERNA DE SERVICIOS */}
         <div className="mb-6">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
             Detalle de Tratamientos Propuestos
@@ -774,7 +794,7 @@ export default function PresupuestoModule({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-extrabold text-slate-900">{srv.nombre}</span>
                       {srv.proteccion && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                           {srv.proteccion}
                         </span>
                       )}
@@ -802,21 +822,20 @@ export default function PresupuestoModule({
           </div>
         </div>
 
-        {/* BLOQUE DE RESUMEN Y TOTAL */}
         <div className="print-page-break-avoid flex items-stretch justify-between gap-6 mb-6">
           <div className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-1.5">
             {garantia.trim() && (
               <div>
-                <strong className="text-slate-800">🛡️ Garantía:</strong> {garantia.trim()}
+                <strong className="text-slate-800">Garantía:</strong> {garantia.trim()}
               </div>
             )}
             <div>
-              <strong className="text-slate-800">💳 Medios de pago:</strong>{" "}
+              <strong className="text-slate-800">Medios de pago:</strong>{" "}
               {formaPago.trim() || "Efectivo, Transferencia o Tarjeta"}
             </div>
             {notasExtras.trim() && (
               <div>
-                <strong className="text-slate-800">✨ Nota:</strong> {notasExtras.trim()}
+                <strong className="text-slate-800">Nota:</strong> {notasExtras.trim()}
               </div>
             )}
             {!garantia.trim() && !notasExtras.trim() && (
@@ -826,20 +845,19 @@ export default function PresupuestoModule({
             )}
           </div>
 
-          <div className="w-[240px] bg-slate-900 text-white rounded-2xl p-4 flex flex-col justify-center text-right">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
+          <div className="w-[240px] bg-zinc-950 text-white rounded-2xl p-4 flex flex-col justify-center text-right">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
               Total {config.terminoCotizacion}
             </span>
             <span className="text-2xl font-black font-mono tracking-tight mt-1 text-white">
               {formatAmount(totalCotizado)}
             </span>
-            <span className="text-[10px] text-slate-300 mt-0.5">
+            <span className="text-[10px] text-zinc-400 mt-0.5">
               Moneda: {config.monedaCodigo}
             </span>
           </div>
         </div>
 
-        {/* PIE LIMPIO Y AMIGABLE (SIN FIRMAS) */}
         <div className="print-page-break-avoid pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <span>
             Gracias por confiar en <strong className="text-slate-800">{biz.nombre}</strong>. Para reservar tu{" "}
