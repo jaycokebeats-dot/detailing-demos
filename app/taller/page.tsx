@@ -68,7 +68,62 @@ import {
   FaBell,
   FaHistory,
   FaRedo,
+  FaChevronLeft,
+  FaChevronRight,
 } from "react-icons/fa";
+
+const VAPID_PUBLIC_KEY =
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
+  "BE8SX88Qu_gfvYguK-V80-RwBOkHfnnv7rNTij2hF0UAUCmvGh66VWK0bWgnrHWY1zUJQKF4oi5cL-wqFdGbbDE";
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+const DIAS_PIZARRA_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const MESES_PIZARRA_CORTOS = [
+  "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+  "Jul", "Ago", "Sep", "Oct", "Nov", "Dic",
+];
+
+function toLocalIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getMondayOfWeek(offsetWeeks: number = 0): Date {
+  const now = new Date();
+  const day = now.getDay();
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + diffToMonday + offsetWeeks * 7
+  );
+}
+
+function formatHoraAviso(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function getPizarraItemLabel(t: Trabajo): string {
+  const baseName = (t.cliente || "").trim()
+    ? (t.cliente || "").trim().split(/\s+/)[0]
+    : (t.vehiculo || "Auto").trim().split(/\s+/)[0];
+  return t.estadoTrabajo === "agendado" && t.horaTurno
+    ? `${t.horaTurno} · ${baseName}`
+    : baseName;
+}
 
 // Tipos importados desde @/lib/taller-sync
 
@@ -463,6 +518,18 @@ export default function TallerGestionPage() {
     () => currentSlug === "demo-taller" || currentSlug === "demo",
     [currentSlug]
   );
+
+  const isAm = useMemo(
+    () =>
+      currentSlug === "am-centro-de-estetica-vehicular" ||
+      biz.slug === "am-centro-de-estetica-vehicular",
+    [currentSlug, biz.slug]
+  );
+
+  const [weekOffset, setWeekOffset] = useState<number>(0);
+  const [notifSupported, setNotifSupported] = useState<boolean>(false);
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission>("default");
+  const [pushActive, setPushActive] = useState<boolean>(false);
 
   const isMx = useMemo(
     () => isPlatinum || isTheZone || biz.pais === "MX" || biz.template === "mexico",
@@ -1180,6 +1247,206 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     };
   }, []);
 
+  // Push Notifications + Pizarra Semanal para AM Estética Vehicular
+  const todayIso = useMemo(() => toLocalIsoDate(new Date()), []);
+  const tomorrowIso = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return toLocalIsoDate(d);
+  }, []);
+
+  const pizarraDays = useMemo(() => {
+    const monday = getMondayOfWeek(weekOffset);
+    const days: {
+      iso: string;
+      diaCorto: string;
+      numeroDia: number;
+      mesCorto: string;
+      isToday: boolean;
+      isTomorrow: boolean;
+      items: Trabajo[];
+    }[] = [];
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const iso = toLocalIsoDate(d);
+      const items = trabajos
+        .filter(
+          (t) =>
+            t.fecha === iso &&
+            t.estadoTrabajo !== "entregado" &&
+            !(t.medioPago === "cheque" && t.servicios.length === 1 && t.servicios[0] === "Cheque en Cartera")
+        )
+        .sort((a, b) => (a.horaTurno || "99:99").localeCompare(b.horaTurno || "99:99"));
+
+      if (i === 6 && items.length === 0) continue;
+
+      days.push({
+        iso,
+        diaCorto: DIAS_PIZARRA_CORTOS[d.getDay()],
+        numeroDia: d.getDate(),
+        mesCorto: MESES_PIZARRA_CORTOS[d.getMonth()],
+        isToday: iso === todayIso,
+        isTomorrow: iso === tomorrowIso,
+        items,
+      });
+    }
+    return days;
+  }, [weekOffset, trabajos, todayIso, tomorrowIso]);
+
+  const turnosManianaPendientesAm = useMemo(
+    () =>
+      trabajos
+        .filter(
+          (t) =>
+            t.fecha === tomorrowIso &&
+            t.estadoTrabajo === "agendado" &&
+            !t.recordatorioEnviado
+        )
+        .sort((a, b) => (a.horaTurno || "99:99").localeCompare(b.horaTurno || "99:99")),
+    [trabajos, tomorrowIso]
+  );
+
+  const turnosManianaAvisadosAm = useMemo(
+    () =>
+      trabajos.filter(
+        (t) =>
+          t.fecha === tomorrowIso &&
+          t.estadoTrabajo === "agendado" &&
+          t.recordatorioEnviado
+      ),
+    [trabajos, tomorrowIso]
+  );
+
+  const postAmPushSubscription = async (sub: PushSubscription) => {
+    if (!isAm) return;
+    try {
+      await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: "am-centro-de-estetica-vehicular",
+          subscription: sub.toJSON(),
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Argentina/Cordoba",
+          country: "AR",
+          path: typeof window !== "undefined" ? window.location.pathname : "/panel-caja-1611",
+          bizName: biz.nombre || "AM Estética Vehicular",
+        }),
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (!isAm) return;
+    if (typeof window === "undefined") return;
+    if ("Notification" in window) {
+      setNotifSupported(true);
+      setNotifPermission(Notification.permission);
+    } else {
+      // En iOS Safari sin instalar a inicio, mostramos igual el botón para guiarlo a instalar la PWA
+      setNotifSupported(true);
+    }
+    if (!("serviceWorker" in navigator)) return;
+
+    navigator.serviceWorker
+      .register("/sw-sistema.js")
+      .then(async () => {
+        if (
+          !("Notification" in window) ||
+          Notification.permission !== "granted" ||
+          !("PushManager" in window)
+        ) {
+          return;
+        }
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          setPushActive(true);
+          await postAmPushSubscription(sub);
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAm, biz.nombre]);
+
+  const enableAmPush = async () => {
+    if (typeof window === "undefined") return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      setModalInstallOpen(true);
+      showToast("📱 En iPhone primero agregá el panel a Pantalla de Inicio (Compartir → Agregar a inicio) y abrilo desde ahí.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setNotifPermission(perm);
+    if (perm !== "granted") {
+      showToast("⚠️ Permiso bloqueado. Habilitá las notificaciones en los ajustes del navegador o teléfono.");
+      return;
+    }
+    try {
+      await navigator.serviceWorker.register("/sw-sistema.js");
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+        });
+      }
+      await postAmPushSubscription(sub);
+      setPushActive(true);
+      const res = await fetch("/api/push/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: "am-centro-de-estetica-vehicular",
+          endpoint: sub.endpoint,
+        }),
+      });
+      showToast(
+        res.ok
+          ? "🔔 ¡Alertas activadas! Te enviamos una notificación de prueba a este celu."
+          : "🔔 Alertas activadas en este dispositivo."
+      );
+    } catch {
+      showToast("⚠️ No se pudieron activar las notificaciones en este dispositivo.");
+    }
+  };
+
+  // Si abre el panel tocando una notificación Push (?recordatorio=1 o postMessage del Service Worker)
+  const openedFromPushRef = useRef(false);
+  useEffect(() => {
+    if (!isAm || typeof window === "undefined") return;
+    if (!openedFromPushRef.current && trabajos.length > 0) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("recordatorio") === "1") {
+        openedFromPushRef.current = true;
+        setActiveTab("trabajos");
+        if (turnosManianaPendientesAm.length === 1) {
+          setTrabajoWhatsAppModal(turnosManianaPendientesAm[0]);
+        }
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+    }
+  }, [isAm, trabajos, turnosManianaPendientesAm]);
+
+  useEffect(() => {
+    if (!isAm || typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    const handler = (event: MessageEvent) => {
+      if (event.data && event.data.type === "OPEN_REMINDER_MODAL") {
+        setActiveTab("trabajos");
+        if (turnosManianaPendientesAm.length > 1) return;
+        const target =
+          trabajos.find((t) => t.id === event.data.trabajoId) || turnosManianaPendientesAm[0];
+        if (target) setTrabajoWhatsAppModal(target);
+      }
+    };
+    navigator.serviceWorker.addEventListener("message", handler);
+    return () => navigator.serviceWorker.removeEventListener("message", handler);
+  }, [isAm, trabajos, turnosManianaPendientesAm]);
+
   // Lista de servicios sugeridos (usa los servicios reales del taller si existen)
   const serviciosOpciones = useMemo(() => {
     if (biz.servicios && biz.servicios.length > 0) {
@@ -1610,10 +1877,14 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     });
   };
 
-  // Abrir modal para CARGAR NUEVO TRABAJO
-  const handleAbrirModalNuevoTrabajo = () => {
+  // Abrir modal para CARGAR NUEVO TRABAJO (admite fecha preseleccionada desde la Pizarra Semanal)
+  const handleAbrirModalNuevoTrabajo = (fechaPreseleccionada?: string | React.MouseEvent) => {
+    const fechaIso =
+      typeof fechaPreseleccionada === "string" && /^\d{4}-\d{2}-\d{2}$/.test(fechaPreseleccionada)
+        ? fechaPreseleccionada
+        : toLocalIsoDate(new Date());
     setFormTrabajoId(null);
-    setFormTrabajoFecha(new Date().toISOString().split("T")[0]);
+    setFormTrabajoFecha(fechaIso);
     setFormTrabajoHoraTurno("09:00");
     setFormTrabajoEstadoTrabajo("agendado");
     setFormTrabajoEstadoPago("pendiente");
@@ -2166,11 +2437,25 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
   // Marcar recordatorio como avisado / enviado para que no moleste el aviso
   const handleMarcarRecordatorioEnviado = (ids: string[]) => {
     const idsSet = new Set(ids);
+    const nowIso = new Date().toISOString();
     const actualizados = trabajos.map((t) =>
-      idsSet.has(t.id) ? { ...t, recordatorioEnviado: true } : t
+      idsSet.has(t.id)
+        ? { ...t, recordatorioEnviado: true, recordatorioEnviadoAt: nowIso }
+        : t
     );
     guardarTrabajos(actualizados);
-    showToast("✅ Recordatorio marcado como avisado. ¡El cartel ya no aparecerá!");
+    showToast("✅ Recordatorio marcado como avisado.");
+  };
+
+  // Deshacer marca de recordatorio avisado
+  const handleDeshacerRecordatorioEnviado = (id: string) => {
+    const actualizados = trabajos.map((t) =>
+      t.id === id
+        ? { ...t, recordatorioEnviado: false, recordatorioEnviadoAt: undefined }
+        : t
+    );
+    guardarTrabajos(actualizados);
+    showToast("↩️ Recordatorio nuevamente pendiente.");
   };
 
   // Eliminar Trabajo (con confirmación rápida, desvinculación de presupuestos y opción de Deshacer)
@@ -2417,6 +2702,36 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
               className="bg-transparent border-none text-xs font-semibold text-white focus:outline-none cursor-pointer"
             />
           </div>
+
+          {/* Botón Alertas Push al Celular (AM Estética Vehicular) */}
+          {isAm && notifSupported && (
+            <button
+              type="button"
+              onClick={enableAmPush}
+              className={`p-2 px-2.5 rounded-xl border text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                notifPermission === "granted" && pushActive
+                  ? "bg-emerald-950/50 border-emerald-500/40 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
+                  : "bg-[#121c2e] border-sky-500/35 text-sky-200 hover:text-white hover:border-sky-400"
+              }`}
+              title={
+                notifPermission === "granted" && pushActive
+                  ? "Alertas Push activas en este dispositivo. Tocá para enviar una alerta de prueba."
+                  : "Activar notificaciones en el celular para que te avise 1 día antes de cada turno"
+              }
+            >
+              <FaBell
+                className={`size-3.5 ${
+                  notifPermission === "granted" && pushActive ? "text-emerald-400" : "text-sky-400"
+                }`}
+              />
+              <span className="hidden sm:inline">
+                {notifPermission === "granted" && pushActive ? "Alertas Activas" : "Activar Alertas"}
+              </span>
+              {notifPermission === "granted" && pushActive && (
+                <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+            </button>
+          )}
 
           {/* Botón modo privacidad */}
           <button
@@ -2682,53 +2997,323 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
             )}
 
             {/* ALERTAS INTELIGENTES: Recordatorios de Turnos para Mañana */}
-            {trabajos.filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado).length > 0 && (
-              <div className="bg-gradient-to-r from-amber-950/60 via-[#261e10] to-[#0e1726] border border-amber-500/35 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <span className="text-2xl sm:text-3xl">⏰</span>
-                  <div>
-                    <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
-                      Recordatorio: {trabajos.filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado).length} auto(s) tienen {isMx ? "cita" : "turno"} mañana
-                    </h4>
-                    <p className="text-xs text-slate-300 mt-1">
-                      {trabajos
-                        .filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado)
-                        .map((t) => `${t.cliente || "Cliente"} (${t.vehiculo} - ${t.horaTurno || "09:00"} ${isMx ? "hrs" : "hs"})`)
-                        .join(" · ")}
-                    </p>
+            {isAm ? (
+              <>
+                {turnosManianaPendientesAm.length > 0 && (
+                  <div className="bg-gradient-to-r from-amber-950/60 via-[#261e10] to-[#0e1726] border border-amber-500/35 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3.5">
+                        <span className="text-2xl sm:text-3xl">⏰</span>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
+                              {turnosManianaPendientesAm.length === 1
+                                ? "Recordatorio: 1 turno agendado para mañana"
+                                : `Recordatorio: ${turnosManianaPendientesAm.length} turnos agendados para mañana`}
+                            </h4>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-400/35">
+                              Aviso 24 hs
+                            </span>
+                          </div>
+                          {turnosManianaPendientesAm.length === 1 && (
+                            <p className="text-xs text-slate-300 mt-1">
+                              {turnosManianaPendientesAm[0].cliente || "Cliente"} ·{" "}
+                              <strong className="text-white">{turnosManianaPendientesAm[0].vehiculo}</strong> (
+                              {turnosManianaPendientesAm[0].horaTurno || "09:00"} hs)
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {turnosManianaPendientesAm.length === 1 && (
+                        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const t = turnosManianaPendientesAm[0];
+                              enviarWhatsAppDirecto(t, getMensajeRecordatorioTurno(t));
+                              handleMarcarRecordatorioEnviado([t.id]);
+                            }}
+                            className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-transform active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <FaWhatsapp className="size-3.5 text-slate-950" />
+                            <span>Enviar Recordatorio x WhatsApp</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleMarcarRecordatorioEnviado([turnosManianaPendientesAm[0].id])}
+                            className="px-3.5 py-2.5 bg-[#172235] hover:bg-[#1e2d45] text-slate-200 hover:text-white border border-sky-500/30 font-bold text-xs rounded-xl transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <FaCheck className="size-3 text-emerald-400" />
+                            <span>Ya le avisé</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {turnosManianaPendientesAm.length > 1 && (
+                      <div className="grid gap-2 pt-2.5 border-t border-amber-500/20">
+                        {turnosManianaPendientesAm.map((t) => {
+                          const primerNombre = (t.cliente || t.vehiculo).split(/\s+/)[0];
+                          return (
+                            <div
+                              key={t.id}
+                              className="bg-[#0b1220]/90 border border-sky-500/20 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                            >
+                              <div className="text-xs">
+                                <span className="font-mono font-bold text-amber-300 mr-2">
+                                  {t.horaTurno || "09:00"} hs
+                                </span>
+                                <strong className="text-white font-bold">{t.cliente || "Cliente"}</strong>
+                                <span className="text-slate-300"> · {t.vehiculo}</span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    enviarWhatsAppDirecto(t, getMensajeRecordatorioTurno(t));
+                                    handleMarcarRecordatorioEnviado([t.id]);
+                                  }}
+                                  className="px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-lg flex items-center gap-1.5 cursor-pointer shadow-sm"
+                                >
+                                  <FaWhatsapp className="size-3.5" />
+                                  <span>Avisar a {primerNombre}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleMarcarRecordatorioEnviado([t.id])}
+                                  className="px-2.5 py-1.5 bg-[#172235] hover:bg-[#1e2d45] border border-sky-500/30 text-slate-200 text-xs font-bold rounded-lg cursor-pointer"
+                                >
+                                  Ya avisé
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {turnosManianaPendientesAm.length === 0 && turnosManianaAvisadosAm.length > 0 && (
+                  <div className="bg-[#0f1728] border border-emerald-500/30 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2.5 flex-wrap text-xs text-slate-200 shadow-md">
+                    <div className="flex items-center gap-2">
+                      <FaCheckCircle className="size-4 text-emerald-400 shrink-0" />
+                      <span>
+                        {turnosManianaAvisadosAm.length === 1
+                          ? "Recordatorio de mañana enviado"
+                          : `${turnosManianaAvisadosAm.length} recordatorios de mañana enviados`}{" "}
+                        <span className="text-slate-400">
+                          (
+                          {turnosManianaAvisadosAm
+                            .map(
+                              (t) =>
+                                `${t.cliente || t.vehiculo}${
+                                  t.recordatorioEnviadoAt
+                                    ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}`
+                                    : ""
+                                }`
+                            )
+                            .join(", ")}
+                          )
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* PIZARRA VISUAL DE LA SEMANA (CON ESTÉTICA AZUL NOCHE & CELESTE DE AM) */}
+                <div className="bg-[#0f1728] border border-sky-500/25 rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-lg">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <FaCalendarAlt className="size-4 text-sky-400 shrink-0" />
+                      <span className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
+                        Pizarra Visual de la Semana
+                      </span>
+                      <span className="text-[11px] text-slate-400 hidden sm:inline">
+                        · Tocá un día disponible para agendar turno o un auto para ver/editar
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {weekOffset !== 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setWeekOffset(0)}
+                          className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/35 text-sky-200 text-[11px] font-bold cursor-pointer mr-1 transition-colors"
+                        >
+                          Esta semana
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setWeekOffset((w) => w - 1)}
+                        className="p-1.5 rounded-lg bg-[#0a101d] hover:bg-[#142038] border border-sky-500/25 text-sky-300 hover:text-white cursor-pointer transition-colors"
+                        title="Semana anterior"
+                      >
+                        <FaChevronLeft className="size-3" />
+                      </button>
+                      <span className="text-[11px] font-mono font-bold text-sky-200 px-2">
+                        {pizarraDays[0]?.numeroDia} {pizarraDays[0]?.mesCorto} –{" "}
+                        {pizarraDays[pizarraDays.length - 1]?.numeroDia}{" "}
+                        {pizarraDays[pizarraDays.length - 1]?.mesCorto}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setWeekOffset((w) => w + 1)}
+                        className="p-1.5 rounded-lg bg-[#0a101d] hover:bg-[#142038] border border-sky-500/25 text-sky-300 hover:text-white cursor-pointer transition-colors"
+                        title="Semana siguiente"
+                      >
+                        <FaChevronRight className="size-3" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    {pizarraDays.map((day) => (
+                      <div
+                        key={day.iso}
+                        className={`rounded-xl p-2.5 border flex flex-col justify-between min-h-[112px] transition-all ${
+                          day.isToday
+                            ? "bg-gradient-to-b from-sky-950/55 to-[#0b1220] border-sky-400/60 shadow-[0_0_16px_rgba(56,189,248,0.14)]"
+                            : "bg-[#0a101d] border-sky-500/15 hover:border-sky-500/30"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1 pb-1.5 mb-2 border-b border-sky-500/15">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-[11px] font-bold uppercase text-slate-400">
+                              {day.diaCorto}
+                            </span>
+                            <span className="text-xs font-extrabold text-white font-mono">
+                              {day.numeroDia}
+                            </span>
+                            {day.isToday && (
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 leading-none">
+                                HOY
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleAbrirModalNuevoTrabajo(day.iso)}
+                            className="size-5 rounded-md bg-sky-500/15 hover:bg-sky-400 hover:text-slate-950 text-sky-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            title={`Agendar turno el ${day.diaCorto} ${day.numeroDia}`}
+                          >
+                            <FaPlus className="size-2.5" />
+                          </button>
+                        </div>
+
+                        {day.items.length === 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => handleAbrirModalNuevoTrabajo(day.iso)}
+                            className="flex-1 w-full rounded-lg border border-dashed border-sky-500/20 hover:border-sky-400/50 hover:bg-sky-950/25 text-[11px] font-medium text-slate-500 hover:text-sky-200 flex items-center justify-center py-2 cursor-pointer transition-all"
+                          >
+                            Disponible
+                          </button>
+                        ) : (
+                          <div className="space-y-1.5">
+                            {day.items.map((item) => {
+                              const estado = item.estadoTrabajo || "en_taller";
+                              const isTurno = estado === "agendado";
+                              const isListo = estado === "listo";
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => handleAbrirModalEditarTrabajo(item)}
+                                  title={`${item.horaTurno ? item.horaTurno + " hs · " : ""}${
+                                    item.cliente ? item.cliente + " · " : ""
+                                  }${item.vehiculo}`}
+                                  className={`w-full text-left px-2 py-1.5 rounded-lg text-[11px] font-semibold truncate border cursor-pointer transition-all flex items-center gap-1.5 ${
+                                    isTurno
+                                      ? "bg-sky-950/60 hover:bg-sky-900/70 text-sky-100 border-sky-500/35"
+                                      : isListo
+                                      ? "bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-100 border-emerald-500/40"
+                                      : "bg-indigo-950/60 hover:bg-indigo-900/70 text-indigo-100 border-indigo-500/35"
+                                  }`}
+                                >
+                                  <span
+                                    className={`size-1.5 rounded-full shrink-0 ${
+                                      isTurno
+                                        ? item.recordatorioEnviado
+                                          ? "bg-emerald-400"
+                                          : "bg-sky-400"
+                                        : isListo
+                                        ? "bg-emerald-400"
+                                        : "bg-indigo-400"
+                                    }`}
+                                  />
+                                  <span className="truncate">{getPizarraItemLabel(item)}</span>
+                                  {!isTurno && (
+                                    <span
+                                      className={`text-[9px] font-bold shrink-0 ${
+                                        isListo ? "text-emerald-300" : "text-indigo-300"
+                                      }`}
+                                    >
+                                      {isListo ? "(listo)" : "(taller)"}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const primerManiana = trabajos.find((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado);
-                      if (primerManiana) setTrabajoWhatsAppModal(primerManiana);
-                    }}
-                    className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-transform active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <FaWhatsapp className="size-3.5 text-slate-950" />
-                    <span>Enviar Recordatorio x WhatsApp</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleMarcarRecordatorioEnviado(
-                        trabajos
+              </>
+            ) : (
+              trabajos.filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado).length > 0 && (
+                <div className="bg-gradient-to-r from-amber-950/60 via-[#261e10] to-[#0e1726] border border-amber-500/35 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <span className="text-2xl sm:text-3xl">⏰</span>
+                    <div>
+                      <h4 className="font-extrabold text-amber-200 text-sm sm:text-base">
+                        Recordatorio: {trabajos.filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado).length} auto(s) tienen {isMx ? "cita" : "turno"} mañana
+                      </h4>
+                      <p className="text-xs text-slate-300 mt-1">
+                        {trabajos
                           .filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado)
-                          .map((t) => t.id)
-                      )
-                    }
-                    className="px-3.5 py-2.5 bg-[#172235] hover:bg-[#1e2d45] text-slate-200 hover:text-white border border-sky-500/30 font-bold text-xs rounded-xl transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                    title="Ocultar recordatorio porque ya le avisaste al cliente"
-                  >
-                    <FaCheck className="size-3 text-emerald-400" />
-                    <span>Ya le avisé</span>
-                  </button>
+                          .map((t) => `${t.cliente || "Cliente"} (${t.vehiculo} - ${t.horaTurno || "09:00"} ${isMx ? "hrs" : "hs"})`)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const primerManiana = trabajos.find((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado);
+                        if (primerManiana) setTrabajoWhatsAppModal(primerManiana);
+                      }}
+                      className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-transform active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <FaWhatsapp className="size-3.5 text-slate-950" />
+                      <span>Enviar Recordatorio x WhatsApp</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleMarcarRecordatorioEnviado(
+                          trabajos
+                            .filter((t) => isTomorrow(t.fecha) && !t.recordatorioEnviado)
+                            .map((t) => t.id)
+                        )
+                      }
+                      className="px-3.5 py-2.5 bg-[#172235] hover:bg-[#1e2d45] text-slate-200 hover:text-white border border-sky-500/30 font-bold text-xs rounded-xl transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                      title="Ocultar recordatorio porque ya le avisaste al cliente"
+                    >
+                      <FaCheck className="size-3 text-emerald-400" />
+                      <span>Ya le avisé</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )
             )}
             {/* Barra de acción: Cargar trabajo + Buscador */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -2920,7 +3505,22 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                         {t.recordatorioEnviado && t.estadoTrabajo === "agendado" && (
                           <span className="text-[10px] font-bold text-sky-300 px-2 py-0.5 rounded-md bg-sky-950/80 border border-sky-400/40 flex items-center gap-1">
                             <FaCheck className="size-2 text-sky-400" />
-                            <span>Avisado</span>
+                            <span>
+                              Avisado
+                              {isAm && t.recordatorioEnviadoAt
+                                ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}`
+                                : ""}
+                            </span>
+                            {isAm && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeshacerRecordatorioEnviado(t.id)}
+                                className="ml-1 underline text-slate-400 hover:text-white cursor-pointer"
+                                title="Deshacer marca de avisado"
+                              >
+                                Deshacer
+                              </button>
+                            )}
                           </span>
                         )}
                         {t.senia && t.senia > 0 && (
@@ -4490,17 +5090,17 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
             </div>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              Podés dejar este sistema fijado en la pantalla de inicio de tu tablet en el mostrador del taller para usarlo como una aplicación:
+              Podés instalar este panel en la pantalla de inicio de tu celular (Android o iPhone) o tablet para usarlo como App y recibir <strong>notificaciones automáticas</strong> de los turnos del día siguiente:
             </p>
 
             <div className="space-y-3 text-xs bg-[#090e18] p-4 rounded-2xl border border-white/5">
               <div className="flex items-start gap-2.5">
                 <span className="font-bold text-sky-400">1.</span>
-                <p>Abrí este link desde el navegador de tu tablet (Chrome o Safari).</p>
+                <p>Abrí este link en <strong>Chrome</strong> (Android) o <strong>Safari</strong> (iPhone / iPad).</p>
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-bold text-sky-400">2.</span>
-                <p>Tocá los 3 puntitos de arriba a la derecha (en Chrome) o el botón de compartir (en iPad).</p>
+                <p>Tocá los 3 puntitos arriba a la derecha (Android) o el botón <strong>Compartir</strong> abajo (iPhone).</p>
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-bold text-sky-400">3.</span>
@@ -4508,6 +5108,14 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                   Elegí <strong>&quot;Agregar a la pantalla de inicio&quot;</strong> o <strong>&quot;Instalar aplicación&quot;</strong>.
                 </p>
               </div>
+              {isAm && (
+                <div className="flex items-start gap-2.5 pt-1 border-t border-white/5">
+                  <span className="font-bold text-emerald-400">4.</span>
+                  <p>
+                    Abrí el ícono <strong>Taller AM</strong> desde tu inicio y tocá <strong>&quot;Activar Alertas&quot;</strong> arriba para recibir el aviso un día antes de cada turno.
+                  </p>
+                </div>
+              )}
             </div>
 
             <button

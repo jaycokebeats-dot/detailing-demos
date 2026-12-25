@@ -4,7 +4,7 @@
   "short_name": "Taller AM",
   "description": "Panel de control operativo de taller, recepción y arqueo de caja",
   "start_url": "/panel-caja-1611",
-  "scope": "/panel-caja-1611",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#06090f",
   "theme_color": "#06090f",
