@@ -146,6 +146,17 @@ function getMondayOfWeek(offsetWeeks: number = 0): Date {
   );
 }
 
+function shortenServiceChip(name: string): string {
+  return name
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s*&\s*Tapizados/i, "")
+    .replace(/\s*&\s*Piel/i, "")
+    .replace(/\s*&\s*Cojinería/i, "")
+    .replace(/^Limpieza Profunda de /i, "")
+    .replace(/^Detallado Técnico de /i, "Detallado ")
+    .trim();
+}
+
 function getPizarraLabel(t: Trabajo): string {
   const baseName = (t.cliente || "").trim()
     ? (t.cliente || "").trim().split(/\s+/)[0]
@@ -225,6 +236,36 @@ export default function TallerModule({
   const [gConcepto, setGConcepto] = useState("");
   const [gMonto, setGMonto] = useState("");
   const [gMedio, setGMedio] = useState<"efectivo" | "transferencia" | "tarjeta">("transferencia");
+
+  const quickServices = useMemo(
+    () => (biz.servicios && biz.servicios.length > 0 ? biz.servicios : config.serviciosDemo),
+    [biz.servicios, config.serviciosDemo]
+  );
+
+  const toggleQuickService = (srvNombre: string, srvPrecioRaw?: string) => {
+    const label = shortenServiceChip(srvNombre);
+    const currentParts = fServicio
+      .split("+")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const priceNum = parseInt((srvPrecioRaw || "").replace(/[^\d]/g, ""), 10) || 0;
+    const currentMonto = parseInt((fMonto || "").replace(/[^\d]/g, ""), 10) || 0;
+
+    const exists = currentParts.some((p) => p.toLowerCase() === label.toLowerCase());
+    if (exists) {
+      const nextParts = currentParts.filter((p) => p.toLowerCase() !== label.toLowerCase());
+      setFServicio(nextParts.join(" + "));
+      if (priceNum > 0 && currentMonto >= priceNum) {
+        const nextMonto = currentMonto - priceNum;
+        setFMonto(nextMonto > 0 ? String(nextMonto) : "");
+      }
+    } else {
+      setFServicio([...currentParts, label].join(" + "));
+      if (priceNum > 0) {
+        setFMonto(String(currentMonto + priceNum));
+      }
+    }
+  };
 
   const todayIso = useMemo(() => toIsoDate(new Date()), []);
   const tomorrowIso = useMemo(() => getTomorrowIso(), []);
@@ -1774,10 +1815,10 @@ export default function TallerModule({
 
       {/* MODAL NUEVO TURNO / TRABAJO */}
       {modalNuevoTrabajo && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleGuardarTrabajo}
-            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-5 sm:p-6 w-full max-w-lg space-y-3.5 shadow-2xl my-auto"
           >
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
               <h3 className="font-semibold text-white text-base">
@@ -1864,14 +1905,40 @@ export default function TallerModule({
                 />
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block font-medium text-zinc-400 mb-1">Servicio / tratamiento</label>
+              <div className="sm:col-span-2 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-medium text-zinc-400">Servicio / tratamiento</label>
+                  <span className="text-[10px] text-zinc-500">Tocá para elegir o sumar</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {quickServices.map((srv) => {
+                    const chipLabel = shortenServiceChip(srv.nombre);
+                    const isSelected = fServicio
+                      .split("+")
+                      .map((s) => s.trim().toLowerCase())
+                      .includes(chipLabel.toLowerCase());
+                    return (
+                      <button
+                        key={srv.nombre}
+                        type="button"
+                        onClick={() => toggleQuickService(srv.nombre, srv.precio)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer border ${
+                          isSelected
+                            ? "bg-white text-zinc-950 border-white font-semibold"
+                            : "bg-[#09090b] text-zinc-300 border-white/[0.08] hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {isSelected ? `✓ ${chipLabel}` : `+ ${chipLabel}`}
+                      </button>
+                    );
+                  })}
+                </div>
                 <input
                   type="text"
                   value={fServicio}
                   onChange={(e) => setFServicio(e.target.value)}
-                  placeholder="Ej: Tratamiento Cerámico 9H + Interior"
-                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
+                  placeholder="O escribí otro tratamiento personalizado..."
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2 text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/40"
                 />
               </div>
 

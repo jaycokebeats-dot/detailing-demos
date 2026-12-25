@@ -122,6 +122,17 @@ function getMondayOfWeek(offsetWeeks: number = 0): Date {
   );
 }
 
+function shortenServiceChip(name: string): string {
+  return name
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s*&\s*Tapizados/i, "")
+    .replace(/\s*&\s*Piel/i, "")
+    .replace(/\s*&\s*Cojinería/i, "")
+    .replace(/^Limpieza Profunda de /i, "")
+    .replace(/^Detallado Técnico de /i, "Detallado ")
+    .trim();
+}
+
 function getPizarraLabel(t: Trabajo): string {
   const baseName = (t.cliente || "").trim()
     ? (t.cliente || "").trim().split(/\s+/)[0]
@@ -215,6 +226,37 @@ export default function AutopilotBoardModule({
   const [gCategoria, setGCategoria] = useState<GastoCategoria>("insumos");
   const [gConcepto, setGConcepto] = useState("");
   const [gMonto, setGMonto] = useState("");
+
+  const quickServices = useMemo(
+    () => (biz.servicios && biz.servicios.length > 0 ? biz.servicios : config.serviciosDemo),
+    [biz.servicios, config.serviciosDemo]
+  );
+
+  const toggleQuickService = (srvNombre: string, srvPrecioRaw?: string) => {
+    const label = shortenServiceChip(srvNombre);
+    const currentParts = fServicio
+      .split("+")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const priceNum = parseInt((srvPrecioRaw || "").replace(/[^\d]/g, ""), 10) || 0;
+    const currentMonto = parseInt((fMonto || "").replace(/[^\d]/g, ""), 10) || 0;
+
+    const exists = currentParts.some((p) => p.toLowerCase() === label.toLowerCase());
+    if (exists) {
+      setFServicio(
+        currentParts.filter((p) => p.toLowerCase() !== label.toLowerCase()).join(" + ")
+      );
+      if (priceNum > 0 && currentMonto >= priceNum) {
+        const nextMonto = currentMonto - priceNum;
+        setFMonto(nextMonto > 0 ? String(nextMonto) : "");
+      }
+    } else {
+      setFServicio([...currentParts, label].join(" + "));
+      if (priceNum > 0) {
+        setFMonto(String(currentMonto + priceNum));
+      }
+    }
+  };
 
   const todayIso = useMemo(() => toIsoDate(new Date()), []);
   const tomorrowIso = useMemo(() => getTomorrowIso(), []);
@@ -1420,14 +1462,40 @@ export default function AutopilotBoardModule({
                 </div>
               </div>
 
-              <div>
-                <label className="text-zinc-400 block mb-1">Servicio</label>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-zinc-400 block">Servicio</label>
+                  <span className="text-[10px] text-zinc-500">Tocá para elegir</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {quickServices.map((srv) => {
+                    const chipLabel = shortenServiceChip(srv.nombre);
+                    const isSelected = fServicio
+                      .split("+")
+                      .map((s) => s.trim().toLowerCase())
+                      .includes(chipLabel.toLowerCase());
+                    return (
+                      <button
+                        key={srv.nombre}
+                        type="button"
+                        onClick={() => toggleQuickService(srv.nombre, srv.precio)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer border ${
+                          isSelected
+                            ? "bg-white text-zinc-950 border-white font-semibold"
+                            : "bg-[#09090b] text-zinc-300 border-white/[0.08] hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {isSelected ? `✓ ${chipLabel}` : `+ ${chipLabel}`}
+                      </button>
+                    );
+                  })}
+                </div>
                 <input
                   type="text"
                   value={fServicio}
                   onChange={(e) => setFServicio(e.target.value)}
-                  placeholder="Ej: Cerámico 9H + Interior"
-                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-white outline-none"
+                  placeholder="O escribí otro tratamiento..."
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2 text-white placeholder:text-zinc-600 outline-none"
                 />
               </div>
 

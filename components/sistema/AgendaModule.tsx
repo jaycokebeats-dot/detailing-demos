@@ -106,6 +106,17 @@ function getMondayOfWeek(offsetWeeks: number = 0): Date {
   );
 }
 
+function shortenServiceChip(name: string): string {
+  return name
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s*&\s*Tapizados/i, "")
+    .replace(/\s*&\s*Piel/i, "")
+    .replace(/\s*&\s*Cojinería/i, "")
+    .replace(/^Limpieza Profunda de /i, "")
+    .replace(/^Detallado Técnico de /i, "Detallado ")
+    .trim();
+}
+
 function getPizarraLabel(t: Trabajo): string {
   const baseName = (t.cliente || "").trim()
     ? (t.cliente || "").trim().split(/\s+/)[0]
@@ -145,6 +156,27 @@ export default function AgendaModule({
   const [fHora, setFHora] = useState("09:30");
   const [fEstado, setFEstado] = useState<EstadoTrabajo>("agendado");
   const [fNotas, setFNotas] = useState("");
+
+  const quickServices = useMemo(
+    () => (biz.servicios && biz.servicios.length > 0 ? biz.servicios : config.serviciosDemo),
+    [biz.servicios, config.serviciosDemo]
+  );
+
+  const toggleQuickService = (srvNombre: string) => {
+    const label = shortenServiceChip(srvNombre);
+    const currentParts = fServicio
+      .split("+")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const exists = currentParts.some((p) => p.toLowerCase() === label.toLowerCase());
+    if (exists) {
+      setFServicio(
+        currentParts.filter((p) => p.toLowerCase() !== label.toLowerCase()).join(" + ")
+      );
+    } else {
+      setFServicio([...currentParts, label].join(" + "));
+    }
+  };
 
   const todayIso = useMemo(() => toIsoDate(new Date()), []);
   const tomorrowIso = useMemo(() => getTomorrowIso(), []);
@@ -972,10 +1004,10 @@ export default function AgendaModule({
 
       {/* MODAL AGENDAR CITA (CERO PLATA) */}
       {modalCitaOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleGuardarCita}
-            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl"
+            className="bg-[#111113] border border-white/[0.12] rounded-2xl p-5 sm:p-6 w-full max-w-md space-y-3.5 shadow-2xl my-auto"
           >
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
               <h3 className="font-semibold text-white text-base">
@@ -1050,14 +1082,40 @@ export default function AgendaModule({
                 </div>
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block font-medium text-zinc-400 mb-1">Trabajo a realizar</label>
+              <div className="sm:col-span-2 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-medium text-zinc-400">Trabajo a realizar</label>
+                  <span className="text-[10px] text-zinc-500">Tocá para elegir</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {quickServices.map((srv) => {
+                    const chipLabel = shortenServiceChip(srv.nombre);
+                    const isSelected = fServicio
+                      .split("+")
+                      .map((s) => s.trim().toLowerCase())
+                      .includes(chipLabel.toLowerCase());
+                    return (
+                      <button
+                        key={srv.nombre}
+                        type="button"
+                        onClick={() => toggleQuickService(srv.nombre)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer border ${
+                          isSelected
+                            ? "bg-white text-zinc-950 border-white font-semibold"
+                            : "bg-[#09090b] text-zinc-300 border-white/[0.08] hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {isSelected ? `✓ ${chipLabel}` : `+ ${chipLabel}`}
+                      </button>
+                    );
+                  })}
+                </div>
                 <input
                   type="text"
                   value={fServicio}
                   onChange={(e) => setFServicio(e.target.value)}
-                  placeholder="Ej: Tratamiento Cerámico 9H + Interior"
-                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
+                  placeholder="O escribí otro servicio..."
+                  className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2 text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/40"
                 />
               </div>
 
