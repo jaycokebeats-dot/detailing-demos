@@ -344,16 +344,14 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
   const now = new Date();
   const today = toIsoDate(now);
 
-  const tomorrowDate = new Date(now);
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const tomorrow = toIsoDate(tomorrowDate);
-
-  const yesterdayDate = new Date(now);
-  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yesterday = toIsoDate(yesterdayDate);
+  // Si hoy es lunes (1), ponemos el 2do auto el miércoles de esta misma semana
+  // para que ambos ejemplos se vean en la pizarra semanal dejando MAÑANA libre para grabar el video.
+  const secondDayDate = new Date(now);
+  secondDayDate.setDate(now.getDate() + (now.getDay() === 1 ? 2 : -1));
+  const secondDay = toIsoDate(secondDayDate);
 
   const twoDaysAgoDate = new Date(now);
-  twoDaysAgoDate.setDate(twoDaysAgoDate.getDate() - 2);
+  twoDaysAgoDate.setDate(now.getDate() - 2);
   const twoDaysAgo = toIsoDate(twoDaysAgoDate);
 
   // Multiplicadores realistas por moneda (AR vs MX vs CO)
@@ -388,13 +386,6 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
           luz: 48000,
         };
 
-  const vehiculoManiana =
-    country === "MX"
-      ? "Toyota Tacoma TRD Pro"
-      : country === "CO"
-      ? "Toyota Fortuner SW4"
-      : "Toyota Hilux SRX";
-
   const telDemo1 =
     country === "MX" ? "8123456789" : country === "CO" ? "3104567890" : "1154829104";
   const telDemo2 =
@@ -403,25 +394,6 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
   return {
     version: 1,
     trabajos: [
-      {
-        id: "suite-turno-maniana",
-        fecha: tomorrow,
-        horaTurno: "09:30",
-        vehiculo: vehiculoManiana,
-        cliente: "Martín Gómez",
-        telefono: telDemo1,
-        servicios: ["Tratamiento Cerámico 9H (3 Años)"],
-        serviciosDetalle: [
-          { nombre: "Tratamiento Cerámico 9H (3 Años)", precio: prices.ceramico },
-        ],
-        monto: prices.ceramico,
-        senia: prices.seniaCeramico,
-        medioPago: "transferencia",
-        estadoPago: "pendiente",
-        estadoTrabajo: "agendado",
-        notas: "Ingresa 9:30 puntual.",
-        recordatorioEnviado: false,
-      },
       {
         id: "suite-en-taller-1",
         fecha: today,
@@ -437,11 +409,12 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         medioPago: "transferencia",
         estadoPago: "cobrado",
         estadoTrabajo: "en_taller",
-        notas: "Entregar mañana por la tarde.",
+        notas: "En cabina de aplicación.",
       },
       {
         id: "suite-en-taller-2",
-        fecha: yesterday,
+        fecha: secondDay,
+        horaTurno: now.getDay() === 1 ? "10:00" : undefined,
         vehiculo: country === "CO" ? "Mazda CX-30 Grand Touring" : "VW Amarok V6 Extreme",
         cliente: "Andrés Morales",
         telefono: telDemo1,
@@ -452,13 +425,13 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         monto: prices.pulido,
         medioPago: "efectivo",
         estadoPago: "cobrado",
-        estadoTrabajo: "en_taller",
+        estadoTrabajo: now.getDay() === 1 ? "agendado" : "en_taller",
       },
     ],
     gastos: [
       {
         id: "suite-gasto-alquiler",
-        fecha: yesterday,
+        fecha: today,
         categoria: "alquiler",
         concepto: "Alquiler mensual del local",
         monto: country === "MX" ? 14000 : country === "CO" ? 2800000 : 450000,
@@ -473,22 +446,7 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         medioPago: "transferencia",
       },
     ],
-    presupuestos: [
-      {
-        id: "suite-pres-demo-1",
-        fechaCreacion: new Date().toISOString(),
-        cliente: "Diego Herrera",
-        telefono: telDemo2,
-        vehiculo: country === "MX" ? "Ford Lobo Platinum" : "Ford Ranger Limited",
-        servicios: [
-          `Tratamiento Cerámico 9H (${formatSuiteMoney(prices.ceramico, country)})`,
-          `Limpieza de Interior (${formatSuiteMoney(prices.interior, country)})`,
-        ],
-        monto: prices.ceramico + prices.interior,
-        estado: "pendiente",
-        notas: "Pidió cotización por WhatsApp, falta confirmar día de ingreso.",
-      },
-    ],
+    presupuestos: [],
     clientes: [],
   };
 }

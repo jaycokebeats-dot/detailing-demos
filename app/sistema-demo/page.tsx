@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FiCalendar, FiDownload, FiFileText } from "react-icons/fi";
 import PresupuestoModule from "@/components/sistema/PresupuestoModule";
 import TallerModule from "@/components/sistema/TallerModule";
@@ -11,12 +11,124 @@ import {
   getApexDemoBusiness,
   getInitialSuiteTallerData,
 } from "@/components/sistema/sistema-config";
-import type { Gasto, PresupuestoGuardado, Trabajo } from "@/lib/taller-sync";
+import {
+  Gasto,
+  PresupuestoGuardado,
+  Trabajo,
+  fetchTallerCloudData,
+  saveTallerCloudData,
+  subscribeToTallerRealtime,
+} from "@/lib/taller-sync";
 
 type SuiteTabId = "presupuesto" | "taller" | "recepcion";
 
+function sanitizeCuentaSlug(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 32);
+}
+
+function resolveSistemaSession(): {
+  cloudSlug: string;
+  customName: string | null;
+  initialCountry: SuiteCountryCode;
+  startEmpty: boolean;
+  resetSeed: boolean;
+} {
+  if (typeof window === "undefined") {
+    return {
+      cloudSlug: "sistema-demo",
+      customName: null,
+      initialCountry: "AR",
+      startEmpty: false,
+      resetSeed: false,
+    };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const forceDemo = params.get("demo") === "1";
+  const resetSeed = params.get("reset") === "1";
+  const cuentaParam = sanitizeCuentaSlug(params.get("cuenta") || params.get("cliente") || "");
+  const nombreParam = (params.get("nombre") || "").trim();
+  const paisParam = (params.get("pais") || "").toUpperCase();
+  const startEmpty = params.get("vacia") === "1";
+
+  let savedCountry: SuiteCountryCode = "AR";
+  try {
+    if (forceDemo) {
+      localStorage.removeItem("sistema_suite_active_cuenta");
+      localStorage.removeItem("sistema_suite_active_nombre");
+    }
+    if (paisParam === "AR" || paisParam === "MX" || paisParam === "CO") {
+      localStorage.setItem("sistema_suite_active_pais", paisParam);
+      savedCountry = paisParam as SuiteCountryCode;
+    } else {
+      const prevPais = localStorage.getItem("sistema_suite_active_pais");
+      if (prevPais === "AR" || prevPais === "MX" || prevPais === "CO") {
+        savedCountry = prevPais as SuiteCountryCode;
+      }
+    }
+
+    if (cuentaParam.length >= 2) {
+      localStorage.setItem("sistema_suite_active_cuenta", cuentaParam);
+      if (nombreParam) {
+        localStorage.setItem("sistema_suite_active_nombre", nombreParam);
+      }
+      const effectiveName =
+        nombreParam || localStorage.getItem("sistema_suite_active_nombre") || null;
+      return {
+        cloudSlug: `sistema-cuenta-${cuentaParam}`,
+        customName: effectiveName,
+        initialCountry: savedCountry,
+        startEmpty,
+        resetSeed,
+      };
+    }
+
+    const prevCuenta = !forceDemo ? localStorage.getItem("sistema_suite_active_cuenta") : null;
+    if (prevCuenta && prevCuenta.length >= 2) {
+      return {
+        cloudSlug: `sistema-cuenta-${prevCuenta}`,
+        customName: localStorage.getItem("sistema_suite_active_nombre") || null,
+        initialCountry: savedCountry,
+        startEmpty: false,
+        resetSeed,
+      };
+    }
+
+    let visitorId = localStorage.getItem("sistema_suite_visitor_id");
+    if (!visitorId || !/^[a-z0-9]{6,20}$/.test(visitorId)) {
+      visitorId =
+        Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      localStorage.setItem("sistema_suite_visitor_id", visitorId);
+    }
+    return {
+      cloudSlug: `sistema-visitante-${visitorId}`,
+      customName: null,
+      initialCountry: savedCountry,
+      startEmpty,
+      resetSeed,
+    };
+  } catch {
+    return {
+      cloudSlug: "sistema-demo",
+      customName: null,
+      initialCountry: "AR",
+      startEmpty: false,
+      resetSeed: false,
+    };
+  }
+}
+
 export default function SistemaDemoPage() {
   const [activeSuiteTab, setActiveSuiteTab] = useState<SuiteTabId>("presupuesto");
+  const [cloudSlug, setCloudSlug] = useState<string>("sistema-demo");
+  const [customName, setCustomName] = useState<string | null>(null);
   const [country, setCountry] = useState<SuiteCountryCode>("AR");
   const [toast, setToast] = useState<string | null>(null);
   const [reminderTrigger, setReminderTrigger] = useState(0);
@@ -33,8 +145,17 @@ export default function SistemaDemoPage() {
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isStandalone, setIsStandalone] = useState(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const biz = useMemo(() => getApexDemoBusiness(country), [country]);
+  const biz = useMemo(() => {
+    const base = getApexDemoBusiness(country);
+    if (!customName) return base;
+    return {
+      ...base,
+      nombre: customName,
+      logo_url: undefined,
+    };
+  }, [country, customName]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -43,6 +164,7 @@ export default function SistemaDemoPage() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let mounted = true;
 
     setIsStandalone(
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -54,12 +176,13 @@ export default function SistemaDemoPage() {
     };
     window.addEventListener("beforeinstallprompt", handler);
 
+    const session = resolveSistemaSession();
+    setCloudSlug(session.cloudSlug);
+    setCustomName(session.customName);
+    setCountry(session.initialCountry);
+
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get("tab");
-    const paisParam = (params.get("pais") || "").toUpperCase();
-    if (paisParam === "AR" || paisParam === "MX" || paisParam === "CO") {
-      handleChangeCountry(paisParam as SuiteCountryCode, true);
-    }
     if (tabParam === "taller" || tabParam === "presupuesto" || tabParam === "recepcion") {
       setActiveSuiteTab(tabParam);
     }
@@ -68,16 +191,95 @@ export default function SistemaDemoPage() {
       setReminderTrigger((n) => n + 1);
     }
 
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    async function initCloud() {
+      try {
+        const cloud = !session.resetSeed ? await fetchTallerCloudData(session.cloudSlug) : null;
+        if (cloud !== null) {
+          if (mounted) {
+            setTrabajos(cloud.trabajos || []);
+            setGastos(cloud.gastos || []);
+            setPresupuestos(cloud.presupuestos || []);
+          }
+        } else {
+          const seed = session.startEmpty
+            ? { trabajos: [], gastos: [], presupuestos: [], clientes: [], version: 1 }
+            : getInitialSuiteTallerData(session.initialCountry);
+          if (mounted) {
+            setTrabajos(seed.trabajos);
+            setGastos(seed.gastos);
+            setPresupuestos(seed.presupuestos || []);
+          }
+          await saveTallerCloudData(session.cloudSlug, seed);
+        }
+      } catch {
+        const fresh = getInitialSuiteTallerData(session.initialCountry);
+        if (mounted) {
+          setTrabajos(fresh.trabajos);
+          setGastos(fresh.gastos);
+          setPresupuestos(fresh.presupuestos || []);
+        }
+      }
+    }
+
+    initCloud();
+
+    const unsub = subscribeToTallerRealtime(session.cloudSlug, (data) => {
+      if (!mounted) return;
+      setTrabajos(data.trabajos || []);
+      setGastos(data.gastos || []);
+      setPresupuestos(data.presupuestos || []);
+    });
+
+    return () => {
+      mounted = false;
+      if (unsub) unsub();
+      window.removeEventListener("beforeinstallprompt", handler);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const persistToCloud = (
+    nextTrabajos: Trabajo[],
+    nextGastos: Gasto[],
+    nextPresupuestos: PresupuestoGuardado[],
+    targetSlug: string = cloudSlug
+  ) => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      saveTallerCloudData(targetSlug, {
+        trabajos: nextTrabajos,
+        gastos: nextGastos,
+        presupuestos: nextPresupuestos,
+        version: 1,
+      }).catch(() => {});
+    }, 250);
+  };
+
+  const handleTrabajosChange = (next: Trabajo[]) => {
+    setTrabajos(next);
+    persistToCloud(next, gastos, presupuestos);
+  };
+
+  const handleGastosChange = (next: Gasto[]) => {
+    setGastos(next);
+    persistToCloud(trabajos, next, presupuestos);
+  };
+
+  const handlePresupuestosChange = (next: PresupuestoGuardado[]) => {
+    setPresupuestos(next);
+    persistToCloud(trabajos, gastos, next);
+  };
+
   const handleChangeCountry = (nextCountry: SuiteCountryCode, silent: boolean = false) => {
     setCountry(nextCountry);
+    try {
+      localStorage.setItem("sistema_suite_active_pais", nextCountry);
+    } catch {}
     const fresh = getInitialSuiteTallerData(nextCountry);
     setTrabajos(fresh.trabajos);
     setGastos(fresh.gastos);
     setPresupuestos(fresh.presupuestos || []);
+    persistToCloud(fresh.trabajos, fresh.gastos, fresh.presupuestos || []);
     if (!silent) {
       showToast(
         `Moneda y términos adaptados a ${SUITE_COUNTRIES[nextCountry].nombrePais} (${SUITE_COUNTRIES[nextCountry].monedaCodigo})`
@@ -93,12 +295,16 @@ export default function SistemaDemoPage() {
           p.cliente.toLowerCase() === nuevo.cliente.toLowerCase() &&
           p.vehiculo.toLowerCase() === nuevo.vehiculo.toLowerCase()
       );
+      let nextList: PresupuestoGuardado[];
       if (idx >= 0) {
         const copy = [...prev];
         copy[idx] = { ...nuevo, id: prev[idx].id };
-        return copy;
+        nextList = copy;
+      } else {
+        nextList = [nuevo, ...prev];
       }
-      return [nuevo, ...prev];
+      persistToCloud(trabajos, gastos, nextList);
+      return nextList;
     });
     if (goToTaller) {
       setActiveSuiteTab("taller");
@@ -280,11 +486,12 @@ export default function SistemaDemoPage() {
             trabajos={trabajos}
             gastos={gastos}
             presupuestos={presupuestos}
-            onChangeTrabajos={setTrabajos}
-            onChangeGastos={setGastos}
-            onChangePresupuestos={setPresupuestos}
+            onChangeTrabajos={handleTrabajosChange}
+            onChangeGastos={handleGastosChange}
+            onChangePresupuestos={handlePresupuestosChange}
             onShowToast={showToast}
             externalOpenReminderTrigger={reminderTrigger}
+            pushSlug={cloudSlug}
           />
         )}
 
