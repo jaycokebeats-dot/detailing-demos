@@ -34,6 +34,7 @@ interface PresupuestoModuleProps {
   country: SuiteCountryCode;
   onSavePresupuesto: (presupuesto: PresupuestoGuardado, goToTaller?: boolean) => void;
   onShowToast: (msg: string) => void;
+  showCondicionesForm?: boolean;
 }
 
 function parseNumericPrice(str: string): number {
@@ -47,6 +48,7 @@ export default function PresupuestoModule({
   country,
   onSavePresupuesto,
   onShowToast,
+  showCondicionesForm = false,
 }: PresupuestoModuleProps) {
   const config = SUITE_COUNTRIES[country];
 
@@ -264,7 +266,7 @@ export default function PresupuestoModule({
       setCopied(true);
       const obj = buildPresupuestoObj();
       if (obj) onSavePresupuesto(obj, false);
-      onShowToast("Mensaje copiado y guardado en Taller & Caja");
+      onShowToast("Mensaje copiado y guardado en Agenda y Caja");
       setTimeout(() => setCopied(false), 3000);
     }
   };
@@ -516,95 +518,97 @@ export default function PresupuestoModule({
               </div>
             </div>
 
-            {/* PASO 3: CONDICIONES OPCIONALES */}
-            <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
-              <div className="flex items-center gap-2.5 border-b border-white/[0.06] pb-3">
-                <span className="w-5 h-5 rounded-full bg-white/[0.12] text-white text-[11px] font-semibold flex items-center justify-center">
-                  3
-                </span>
-                <span className="font-semibold text-sm text-white tracking-tight">
-                  Plazo, garantía y condiciones (opcional)
-                </span>
-              </div>
+            {/* PASO 3: CONDICIONES OPCIONALES (oculto por defecto para mantener UX directa en el video) */}
+            {showCondicionesForm && (
+              <div className="bg-[#111113] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="flex items-center gap-2.5 border-b border-white/[0.06] pb-3">
+                  <span className="w-5 h-5 rounded-full bg-white/[0.12] text-white text-[11px] font-semibold flex items-center justify-center">
+                    3
+                  </span>
+                  <span className="font-semibold text-sm text-white tracking-tight">
+                    Plazo, garantía y condiciones (opcional)
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Tiempo estimado
-                  </label>
-                  <input
-                    type="text"
-                    value={tiempoEstimado}
-                    onChange={(e) => setTiempoEstimado(e.target.value)}
-                    placeholder="Ej: 24 a 48 hs"
-                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
-                  />
-                  <div className="flex flex-wrap gap-1 mt-1.5">
-                    {config.tiemposSugeridos.map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setTiempoEstimado(t)}
-                        className="text-[10px] bg-[#09090b] hover:bg-white/[0.06] text-zinc-400 hover:text-white px-2 py-0.5 rounded-md border border-white/[0.07] cursor-pointer transition-colors"
-                      >
-                        {t}
-                      </button>
-                    ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                      Tiempo estimado
+                    </label>
+                    <input
+                      type="text"
+                      value={tiempoEstimado}
+                      onChange={(e) => setTiempoEstimado(e.target.value)}
+                      placeholder="Ej: 24 a 48 hs"
+                      className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
+                    />
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {config.tiemposSugeridos.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setTiempoEstimado(t)}
+                          className="text-[10px] bg-[#09090b] hover:bg-white/[0.06] text-zinc-400 hover:text-white px-2 py-0.5 rounded-md border border-white/[0.07] cursor-pointer transition-colors"
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                      Garantía
+                    </label>
+                    <input
+                      type="text"
+                      value={garantia}
+                      onChange={(e) => setGarantia(e.target.value)}
+                      placeholder="Ej: Garantía escrita por 3 años"
+                      className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                      Medios de pago / beneficio
+                    </label>
+                    <input
+                      type="text"
+                      value={formaPago}
+                      onChange={(e) => setFormaPago(e.target.value)}
+                      placeholder="Ej: Efectivo, Transferencia o Tarjeta"
+                      className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
+                    />
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {config.formasPagoSugeridas.map((fp) => (
+                        <button
+                          key={fp}
+                          type="button"
+                          onClick={() => setFormaPago(fp)}
+                          className="text-[10px] bg-[#09090b] hover:bg-white/[0.06] text-zinc-400 hover:text-white px-2 py-0.5 rounded-md border border-white/[0.07] cursor-pointer transition-colors"
+                        >
+                          {fp}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                      Nota adicional
+                    </label>
+                    <input
+                      type="text"
+                      value={notasExtras}
+                      onChange={(e) => setNotasExtras(e.target.value)}
+                      placeholder="Ej: Incluye lavado de cortesía exterior al entregar."
+                      className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
+                    />
                   </div>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Garantía
-                  </label>
-                  <input
-                    type="text"
-                    value={garantia}
-                    onChange={(e) => setGarantia(e.target.value)}
-                    placeholder="Ej: Garantía escrita por 3 años"
-                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Medios de pago / beneficio
-                  </label>
-                  <input
-                    type="text"
-                    value={formaPago}
-                    onChange={(e) => setFormaPago(e.target.value)}
-                    placeholder="Ej: Efectivo, Transferencia o Tarjeta"
-                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
-                  />
-                  <div className="flex flex-wrap gap-1 mt-1.5">
-                    {config.formasPagoSugeridas.map((fp) => (
-                      <button
-                        key={fp}
-                        type="button"
-                        onClick={() => setFormaPago(fp)}
-                        className="text-[10px] bg-[#09090b] hover:bg-white/[0.06] text-zinc-400 hover:text-white px-2 py-0.5 rounded-md border border-white/[0.07] cursor-pointer transition-colors"
-                      >
-                        {fp}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Nota adicional
-                  </label>
-                  <input
-                    type="text"
-                    value={notasExtras}
-                    onChange={(e) => setNotasExtras(e.target.value)}
-                    placeholder="Ej: Incluye lavado de cortesía exterior al entregar."
-                    className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
-                  />
-                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* COLUMNA DERECHA: TOTAL, PDF Y WHATSAPP (5 cols) */}
@@ -615,7 +619,9 @@ export default function PresupuestoModule({
                   Total {config.terminoCotizacion.toLowerCase()} ({config.monedaCodigo})
                 </span>
                 <span className="text-[11px] font-mono bg-white/[0.06] text-zinc-300 border border-white/[0.08] px-2.5 py-0.5 rounded-full">
-                  {serviciosActivos.length} servicio(s)
+                  {serviciosActivos.length === 1
+                    ? "1 servicio"
+                    : `${serviciosActivos.length} servicios`}
                 </span>
               </div>
 

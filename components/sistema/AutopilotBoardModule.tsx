@@ -419,13 +419,17 @@ export default function AutopilotBoardModule({
   const buildMensajeRecordatorio = (t: Trabajo) => {
     const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
     const termino = config.terminoTurno.toLowerCase();
+    const cierre =
+      country === "AR"
+        ? "Confirmame por favor tu asistencia."
+        : "Confírmanos por favor tu asistencia.";
     return `${saludo} te recordamos tu ${termino} de mañana ${formatFechaVisual(
       t.fecha
     )} a las *${t.horaTurno || "09:00"} hs* para tu *${t.vehiculo}* en *${
       biz.nombre
     }*.\n\n• Servicio: ${t.servicios.join(" + ")}\n• Ubicación: ${
       biz.direccion || biz.ciudad
-    }\n\nConfirmame por favor tu asistencia.`;
+    }\n\n${cierre}`;
   };
 
   const buildMensajeListo = (t: Trabajo) => {
@@ -458,7 +462,11 @@ export default function AutopilotBoardModule({
           : item
       )
     );
-    onShowToast(`${config.terminoSenia} confirmada e ingresada en Caja`);
+    onShowToast(
+      `${config.terminoSenia} ${
+        config.esSeniaFemenino ? "confirmada e ingresada" : "confirmado e ingresado"
+      } en Caja`
+    );
   };
 
   const handleReleaseUnpaidSlot = (id: string) => {
@@ -553,7 +561,9 @@ export default function AutopilotBoardModule({
     setModalTrabajo(false);
     onShowToast(
       fEstadoTrabajo === "agendado"
-        ? `${config.terminoTurno} bloqueado en la agenda`
+        ? `${config.terminoTurno} ${
+            config.terminoTurno === "Cita" ? "bloqueada" : "bloqueado"
+          } en la agenda`
         : "Vehículo ingresado al taller"
     );
   };
@@ -598,7 +608,7 @@ export default function AutopilotBoardModule({
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-lg font-semibold text-white tracking-tight">
-            Operación & Caja
+            Agenda y Caja
           </h2>
           <p className="text-xs text-zinc-500">
             Sincronizado en vivo con tu link público de reservas
@@ -669,7 +679,8 @@ export default function AutopilotBoardModule({
             {formatSuiteMoney(metricas.ingresosReales, country, ocultarMontos)}
           </p>
           <span className="text-[11px] text-zinc-500 block">
-            Incluye {config.terminoSenia.toLowerCase()}s recibidas
+            Incluye {config.terminoSeniaPlural.toLowerCase()}{" "}
+            {config.esSeniaFemenino ? "recibidas" : "recibidos"}
           </span>
         </div>
 
@@ -681,7 +692,7 @@ export default function AutopilotBoardModule({
             {formatSuiteMoney(metricas.totalGastos, country, ocultarMontos)}
           </p>
           <span className="text-[11px] text-zinc-500 block">
-            {gastosMes.length} movimiento(s)
+            {gastosMes.length === 1 ? "1 movimiento" : `${gastosMes.length} movimientos`}
           </span>
         </div>
 
@@ -705,7 +716,9 @@ export default function AutopilotBoardModule({
             {formatSuiteMoney(metricas.totalPendiente, country, ocultarMontos)}
           </p>
           <span className="text-[11px] text-zinc-500 block">
-            {metricas.cantPendientes} pendiente(s) al entregar
+            {metricas.cantPendientes === 1
+              ? "1 pendiente al entregar"
+              : `${metricas.cantPendientes} pendientes al entregar`}
           </span>
         </div>
       </section>
@@ -742,7 +755,7 @@ export default function AutopilotBoardModule({
                       <span className="text-zinc-400">· {t.vehiculo}</span>
                     </div>
                     <span className="text-zinc-500 block">
-                      {config.terminoSenia} esperada:{" "}
+                      {config.terminoSenia} {config.esSeniaFemenino ? "esperada" : "esperado"}:{" "}
                       <strong className="text-amber-300 font-mono">
                         {formatSuiteMoney(montoTransf, country)}
                       </strong>{" "}
@@ -895,7 +908,7 @@ export default function AutopilotBoardModule({
                     {day.numeroDia}
                   </span>
                   {day.isToday && (
-                    <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-white text-zinc-950">
+                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white text-zinc-950 leading-none">
                       HOY
                     </span>
                   )}
@@ -966,7 +979,7 @@ export default function AutopilotBoardModule({
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            Vehículos & {config.terminoTurno}s ({trabajosMes.length})
+            Vehículos y {config.terminoTurnoPlural} ({trabajosMes.length})
           </button>
           <button
             type="button"
@@ -1010,7 +1023,7 @@ export default function AutopilotBoardModule({
               {(
                 [
                   { id: "todos", label: "Todos" },
-                  { id: "agendado", label: `${config.terminoTurno}s` },
+                  { id: "agendado", label: config.terminoTurnoPlural },
                   { id: "en_taller", label: "En taller" },
                   { id: "entregado", label: "Entregados" },
                   { id: "pendiente_pago", label: "Por cobrar" },
@@ -1120,7 +1133,10 @@ export default function AutopilotBoardModule({
                         }
                         className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#09090b] text-zinc-200 border border-white/[0.1] cursor-pointer outline-none"
                       >
-                        <option value="agendado">{config.terminoTurno} agendado</option>
+                        <option value="agendado">
+                          {config.terminoTurno}{" "}
+                          {config.terminoTurno === "Cita" ? "agendada" : "agendado"}
+                        </option>
                         <option value="en_taller">En taller</option>
                         <option value="entregado">Entregado</option>
                       </select>
@@ -1329,7 +1345,7 @@ export default function AutopilotBoardModule({
                       : "text-zinc-400"
                   }`}
                 >
-                  {config.terminoTurno} agendado
+                  {config.terminoTurno} {config.terminoTurno === "Cita" ? "agendada" : "agendado"}
                 </button>
                 <button
                   type="button"
@@ -1430,7 +1446,7 @@ export default function AutopilotBoardModule({
                 </div>
                 <div>
                   <label className="text-zinc-400 block mb-1">
-                    {config.terminoSenia} recibida
+                    {config.terminoSenia} {config.esSeniaFemenino ? "recibida" : "recibido"}
                   </label>
                   <input
                     type="number"

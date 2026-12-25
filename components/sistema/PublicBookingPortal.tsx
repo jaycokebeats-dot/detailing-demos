@@ -576,7 +576,9 @@ export default function PublicBookingPortal({
                   <div className="flex items-center justify-between text-emerald-400">
                     <span>
                       {metodoPago === "tarjeta"
-                        ? `${countryMeta.terminoSenia} pagado`
+                        ? `${countryMeta.terminoSenia} ${
+                            countryMeta.esSeniaFemenino ? "pagada" : "pagado"
+                          }`
                         : `${countryMeta.terminoSenia} a transferir`}
                     </span>
                     <span className="font-medium font-mono">
@@ -872,7 +874,9 @@ export default function PublicBookingPortal({
                 </h3>
                 {selectedAddonIds.length > 0 && (
                   <span className="text-[11px] text-zinc-400">
-                    {selectedAddonIds.length} agregado(s)
+                    {selectedAddonIds.length === 1
+                      ? "1 agregado"
+                      : `${selectedAddonIds.length} agregados`}
                   </span>
                 )}
               </div>
@@ -1093,7 +1097,11 @@ export default function PublicBookingPortal({
             <div className="space-y-0.5 min-w-0">
               <span className="text-xs font-medium text-white block truncate">
                 {selectedPkg?.nombre}
-                {selectedAddons.length > 0 ? ` + ${selectedAddons.length} extra(s)` : ""}
+                {selectedAddons.length > 0
+                  ? ` + ${selectedAddons.length} ${
+                      selectedAddons.length === 1 ? "extra" : "extras"
+                    }`
+                  : ""}
               </span>
               <span className="text-xs text-zinc-500 block font-mono">
                 {selectedSize?.label.split("/")[0].trim()} ·{" "}

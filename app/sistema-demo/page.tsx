@@ -102,7 +102,7 @@ export default function SistemaDemoPage() {
     });
     if (goToTaller) {
       setActiveSuiteTab("taller");
-      showToast("Presupuesto enviado a Taller & Caja listo para agendar");
+      showToast("Presupuesto enviado a Agenda y Caja listo para agendar");
     }
   };
 
@@ -232,31 +232,29 @@ export default function SistemaDemoPage() {
             <button
               type="button"
               onClick={() => setActiveSuiteTab("presupuesto")}
-              className={`py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              className={`py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeSuiteTab === "presupuesto"
                   ? "bg-white text-zinc-950 font-semibold shadow-sm"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
               <FiFileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">
-                1. {SUITE_COUNTRIES[country].terminoCotizacion} PDF
-              </span>
+              <span className="truncate">Presupuestador</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSuiteTab("taller")}
-              className={`py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 relative ${
+              className={`py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 relative ${
                 activeSuiteTab === "taller"
                   ? "bg-white text-zinc-950 font-semibold shadow-sm"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
               <FiCalendar className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">2. Taller & Caja</span>
+              <span className="truncate">Agenda y Caja</span>
               {pendingQuotesCount > 0 && activeSuiteTab !== "taller" && (
-                <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-white/[0.12] text-zinc-200">
+                <span className="inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none bg-white/[0.14] text-zinc-100">
                   {pendingQuotesCount}
                 </span>
               )}

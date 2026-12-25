@@ -530,11 +530,19 @@ export default function TallerModule({
   const buildMensajeRecordatorio = (t: Trabajo) => {
     const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
     const termino = config.terminoTurno.toLowerCase();
+    const fraseAgendado =
+      termino === "cita"
+        ? `tenemos agendada la cita`
+        : `tenemos agendado el ${termino}`;
+    const cierre =
+      country === "AR"
+        ? `Por favor confirmame si venís en horario. Te esperamos!`
+        : `Por favor confírmanos tu asistencia en horario. ¡Te esperamos!`;
     return `${saludo} te recordamos que mañana ${formatFechaVisual(t.fecha)} a las *${
       t.horaTurno || "09:30"
-    } hs* tenemos agendado el ${termino} para tu *${t.vehiculo}* en *${biz.nombre}*.\n\n• *Servicio:* ${t.servicios.join(
+    } hs* ${fraseAgendado} para tu *${t.vehiculo}* en *${biz.nombre}*.\n\n• *Servicio:* ${t.servicios.join(
       " + "
-    )}\n• *Dirección:* ${biz.direccion || biz.ciudad}\n\nPor favor confirmame si venís en horario. Te esperamos!`;
+    )}\n• *Dirección:* ${biz.direccion || biz.ciudad}\n\n${cierre}`;
   };
 
   const buildMensajeListo = (t: Trabajo) => {
@@ -688,7 +696,11 @@ export default function TallerModule({
     setModalAgendarPres(null);
     setAgSenia("");
     setActiveTab("trabajos");
-    onShowToast(`${config.terminoTurno} agendado desde el presupuesto`);
+    onShowToast(
+      `${config.terminoTurno} ${
+        config.terminoTurno === "Cita" ? "agendada" : "agendado"
+      } desde ${config.terminoCotizacion === "Cotización" ? "la cotización" : "el presupuesto"}`
+    );
   };
 
   const handleAbrirNuevoGasto = () => {
@@ -801,7 +813,11 @@ export default function TallerModule({
       onChangePresupuestos([nuevo, ...presupuestos]);
       setModalEditarPres(null);
       setIsCreatingPres(false);
-      onShowToast(`${config.terminoCotizacion} anotado`);
+      onShowToast(
+        `${config.terminoCotizacion} ${
+          config.terminoCotizacion === "Cotización" ? "anotada" : "anotado"
+        }`
+      );
       return;
     }
 
@@ -820,7 +836,11 @@ export default function TallerModule({
       )
     );
     setModalEditarPres(null);
-    onShowToast("Presupuesto actualizado");
+    onShowToast(
+      `${config.terminoCotizacion} ${
+        config.terminoCotizacion === "Cotización" ? "actualizada" : "actualizado"
+      }`
+    );
   };
 
   const togglePago = (id: string) => {
@@ -867,7 +887,7 @@ export default function TallerModule({
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
-            Agenda de {config.terminoTurno}s & Caja Real
+            Agenda de {config.terminoTurnoPlural} y Caja Real
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
             Pizarra semanal, alertas Push 24 hs antes y ganancia limpia del mes en{" "}
@@ -960,7 +980,7 @@ export default function TallerModule({
             {formatSuiteMoney(metricas.totalGastos, country, ocultarMontos)}
           </p>
           <span className="text-[11px] text-zinc-500 block">
-            {gastosMes.length} movimiento(s)
+            {gastosMes.length === 1 ? "1 movimiento" : `${gastosMes.length} movimientos`}
           </span>
         </div>
 
@@ -985,7 +1005,9 @@ export default function TallerModule({
             {formatSuiteMoney(metricas.totalPendiente, country, ocultarMontos)}
           </p>
           <span className="text-[11px] text-zinc-500 block">
-            {metricas.cantPendientes} pendiente(s)
+            {metricas.cantPendientes === 1
+              ? "1 pendiente"
+              : `${metricas.cantPendientes} pendientes`}
           </span>
         </div>
       </section>
@@ -1002,8 +1024,12 @@ export default function TallerModule({
                 <div className="flex items-center gap-2 flex-wrap">
                   <h4 className="font-semibold text-white text-sm">
                     {turnosManianaPendientes.length === 1
-                      ? `1 ${config.terminoTurno.toLowerCase()} agendado para mañana`
-                      : `${turnosManianaPendientes.length} ${config.terminoTurno.toLowerCase()}s agendados para mañana`}
+                      ? `1 ${config.terminoTurno.toLowerCase()} ${
+                          config.terminoTurno === "Cita" ? "agendada" : "agendado"
+                        } para mañana`
+                      : `${turnosManianaPendientes.length} ${config.terminoTurnoPlural.toLowerCase()} ${
+                          config.terminoTurno === "Cita" ? "agendadas" : "agendados"
+                        } para mañana`}
                   </h4>
                   <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
                     Recordatorio 24 hs
@@ -1115,8 +1141,9 @@ export default function TallerModule({
         <div className="bg-[#111113] border border-white/[0.12] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="text-xs font-semibold text-white block">
-              {presupuestosPendientes.length} {config.terminoCotizacion.toLowerCase()} pendiente de
-              asignar fecha
+              {presupuestosPendientes.length === 1
+                ? `1 ${config.terminoCotizacion.toLowerCase()} pendiente de asignar fecha`
+                : `${presupuestosPendientes.length} ${config.terminoCotizacionPlural.toLowerCase()} pendientes de asignar fecha`}
             </span>
             <p className="text-xs text-zinc-400 mt-0.5">
               {presupuestosPendientes[0].cliente} ·{" "}
@@ -1200,7 +1227,7 @@ export default function TallerModule({
                     {day.numeroDia}
                   </span>
                   {day.isToday && (
-                    <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-white text-zinc-950">
+                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white text-zinc-950 leading-none">
                       HOY
                     </span>
                   )}
@@ -1276,7 +1303,7 @@ export default function TallerModule({
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            Vehículos & {config.terminoTurno}s ({trabajosMes.length})
+            Vehículos y {config.terminoTurnoPlural} ({trabajosMes.length})
           </button>
 
           <button
@@ -1288,10 +1315,10 @@ export default function TallerModule({
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <span>{config.terminoCotizacion}es</span>
+            <span>{config.terminoCotizacionPlural}</span>
             {presupuestosPendientes.length > 0 && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none ${
                   activeTab === "presupuestos"
                     ? "bg-zinc-950/15 text-zinc-950"
                     : "bg-white/[0.09] text-zinc-200"
@@ -1357,7 +1384,7 @@ export default function TallerModule({
               {(
                 [
                   { id: "todos", label: `Todos (${trabajosMes.length})` },
-                  { id: "agendado", label: `${config.terminoTurno}s` },
+                  { id: "agendado", label: config.terminoTurnoPlural },
                   { id: "en_taller", label: "En taller" },
                   { id: "entregado", label: "Entregados" },
                   { id: "pendiente_pago", label: "Falta cobrar" },
@@ -1394,8 +1421,14 @@ export default function TallerModule({
             <div className="bg-[#111113] border border-white/[0.1] rounded-xl p-3.5 flex items-center justify-between gap-3 flex-wrap text-xs">
               <span className="text-zinc-300">
                 Tenés <strong>{turnosOtrosMeses.length}</strong>{" "}
-                {config.terminoTurno.toLowerCase()}(s) agendado(s) en{" "}
-                <strong>{formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))}</strong>.
+                {turnosOtrosMeses.length === 1
+                  ? `${config.terminoTurno.toLowerCase()} ${
+                      config.terminoTurno === "Cita" ? "agendada" : "agendado"
+                    }`
+                  : `${config.terminoTurnoPlural.toLowerCase()} ${
+                      config.terminoTurno === "Cita" ? "agendadas" : "agendados"
+                    }`}{" "}
+                en <strong>{formatMesNombre(turnosOtrosMeses[0].fecha.slice(0, 7))}</strong>.
               </span>
               <button
                 type="button"
@@ -1410,7 +1443,7 @@ export default function TallerModule({
           <div className="space-y-2.5">
             {trabajosFiltrados.length === 0 ? (
               <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
-                Sin vehículos ni {config.terminoTurno.toLowerCase()}s en{" "}
+                Sin vehículos ni {config.terminoTurnoPlural.toLowerCase()} en{" "}
                 <strong className="text-zinc-300">{formatMesNombre(mesFiltro)}</strong>.
               </div>
             ) : (
@@ -1459,7 +1492,10 @@ export default function TallerModule({
                         }
                         className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#09090b] text-zinc-200 border border-white/[0.1] cursor-pointer focus:outline-none"
                       >
-                        <option value="agendado">{config.terminoTurno} agendado</option>
+                        <option value="agendado">
+                          {config.terminoTurno}{" "}
+                          {config.terminoTurno === "Cita" ? "agendada" : "agendado"}
+                        </option>
                         <option value="en_taller">En taller</option>
                         <option value="entregado">Entregado</option>
                       </select>
@@ -1609,7 +1645,8 @@ export default function TallerModule({
         <div className="space-y-2.5">
           {presupuestos.length === 0 ? (
             <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
-              No hay {config.terminoCotizacion.toLowerCase()}es anotados todavía.
+              No hay {config.terminoCotizacionPlural.toLowerCase()}{" "}
+              {config.terminoCotizacion === "Cotización" ? "anotadas" : "anotados"} todavía.
             </div>
           ) : (
             presupuestos.map((p) => (
@@ -1629,7 +1666,11 @@ export default function TallerModule({
                           : "bg-white/[0.05] text-zinc-300 border-white/[0.08]"
                       }`}
                     >
-                      {p.estado === "agendado" ? "Agendado" : "Pendiente"}
+                      {p.estado === "agendado"
+                        ? config.terminoCotizacion === "Cotización"
+                          ? "Agendada"
+                          : "Agendado"
+                        : "Pendiente"}
                     </span>
                   </div>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -1662,7 +1703,11 @@ export default function TallerModule({
                     type="button"
                     onClick={() => {
                       onChangePresupuestos(presupuestos.filter((item) => item.id !== p.id));
-                      onShowToast("Presupuesto eliminado");
+                      onShowToast(
+                        `${config.terminoCotizacion} ${
+                          config.terminoCotizacion === "Cotización" ? "eliminada" : "eliminado"
+                        }`
+                      );
                     }}
                     className="p-2 rounded-lg bg-white/[0.03] hover:bg-red-500/15 text-zinc-500 hover:text-red-300 cursor-pointer"
                   >
@@ -1890,7 +1935,7 @@ export default function TallerModule({
 
               <div>
                 <label className="block font-medium text-zinc-400 mb-1">
-                  {config.terminoSenia} entregada
+                  {config.terminoSenia} {config.esSeniaFemenino ? "entregada" : "entregado"}
                 </label>
                 <input
                   type="text"
@@ -1988,7 +2033,8 @@ export default function TallerModule({
               </div>
               <div className="col-span-2">
                 <label className="block font-medium text-zinc-400 mb-1">
-                  {config.terminoSenia} recibida (opcional)
+                  {config.terminoSenia}{" "}
+                  {config.esSeniaFemenino ? "recibida (opcional)" : "recibido (opcional)"}
                 </label>
                 <input
                   type="text"
@@ -2207,7 +2253,7 @@ export default function TallerModule({
           <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
               <h3 className="font-semibold text-white text-base">
-                {config.terminoTurno}s de mañana
+                {config.terminoTurnoPlural} de mañana
               </h3>
               <button
                 type="button"

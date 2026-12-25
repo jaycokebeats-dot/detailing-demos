@@ -16,9 +16,13 @@ export interface SuiteCountryConfig {
   direccionDemo: string;
   telefonoDemo: string;
   terminoCotizacion: string; // "Presupuesto" / "Cotización"
+  terminoCotizacionPlural: string; // "Presupuestos" / "Cotizaciones"
   terminoVehiculo: string; // "Auto" / "Vehículo"
   terminoTurno: string; // "Turno" / "Cita"
+  terminoTurnoPlural: string; // "Turnos" / "Citas"
   terminoSenia: string; // "Seña" / "Anticipo" / "Abono"
+  terminoSeniaPlural: string; // "Señas" / "Anticipos" / "Abonos"
+  esSeniaFemenino: boolean; // true para "Seña" ("recibidas"), false para "Anticipo"/"Abono" ("recibidos")
   terminoPatente: string; // "Patente" / "Placas" / "Placa"
   placeholderPatente: string;
   terminoCombustible: string;
@@ -49,9 +53,13 @@ export const SUITE_COUNTRIES: Record<SuiteCountryCode, SuiteCountryConfig> = {
     direccionDemo: "Av. del Libertador 4850, Palermo",
     telefonoDemo: "+54 9 11 5584-9200",
     terminoCotizacion: "Presupuesto",
+    terminoCotizacionPlural: "Presupuestos",
     terminoVehiculo: "Auto",
     terminoTurno: "Turno",
+    terminoTurnoPlural: "Turnos",
     terminoSenia: "Seña",
+    terminoSeniaPlural: "Señas",
+    esSeniaFemenino: true,
     terminoPatente: "Patente",
     placeholderPatente: "AF 482 CD",
     terminoCombustible: "Nafta",
@@ -124,9 +132,13 @@ export const SUITE_COUNTRIES: Record<SuiteCountryCode, SuiteCountryConfig> = {
     direccionDemo: "Av. Vasconcelos 420, San Pedro Garza García",
     telefonoDemo: "+52 81 2490 8810",
     terminoCotizacion: "Cotización",
+    terminoCotizacionPlural: "Cotizaciones",
     terminoVehiculo: "Vehículo",
     terminoTurno: "Cita",
+    terminoTurnoPlural: "Citas",
     terminoSenia: "Anticipo",
+    terminoSeniaPlural: "Anticipos",
+    esSeniaFemenino: false,
     terminoPatente: "Placas",
     placeholderPatente: "SRX-48-21",
     terminoCombustible: "Gasolina",
@@ -199,9 +211,13 @@ export const SUITE_COUNTRIES: Record<SuiteCountryCode, SuiteCountryConfig> = {
     direccionDemo: "Cra. 43A #11-85, El Poblado",
     telefonoDemo: "+57 310 584 9200",
     terminoCotizacion: "Cotización",
+    terminoCotizacionPlural: "Cotizaciones",
     terminoVehiculo: "Vehículo",
     terminoTurno: "Cita",
+    terminoTurnoPlural: "Citas",
     terminoSenia: "Abono",
+    terminoSeniaPlural: "Abonos",
+    esSeniaFemenino: false,
     terminoPatente: "Placa",
     placeholderPatente: "KMV 482",
     terminoCombustible: "Gasolina",
@@ -393,7 +409,7 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         horaTurno: "09:30",
         vehiculo: vehiculoManiana,
         cliente: "Martín Gómez",
-        telefono: "1162080784",
+        telefono: telDemo1,
         servicios: ["Tratamiento Cerámico 9H (3 Años)"],
         serviciosDetalle: [
           { nombre: "Tratamiento Cerámico 9H (3 Años)", precio: prices.ceramico },
@@ -411,7 +427,7 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         fecha: today,
         vehiculo: "BMW 330i M Sport",
         cliente: "Lucas Fernández",
-        telefono: "1162080784",
+        telefono: telDemo2,
         servicios: ["PPF Frontal Completo", "Detallado Interior"],
         serviciosDetalle: [
           { nombre: "PPF Frontal Completo", precio: prices.ppf },
@@ -428,7 +444,7 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         fecha: yesterday,
         vehiculo: country === "CO" ? "Mazda CX-30 Grand Touring" : "VW Amarok V6 Extreme",
         cliente: "Andrés Morales",
-        telefono: "1162080784",
+        telefono: telDemo1,
         servicios: ["Abrillantado + Sellador Acrílico"],
         serviciosDetalle: [
           { nombre: "Abrillantado + Sellador Acrílico", precio: prices.pulido },
@@ -462,7 +478,7 @@ export function getInitialSuiteTallerData(country: SuiteCountryCode): TallerStor
         id: "suite-pres-demo-1",
         fechaCreacion: new Date().toISOString(),
         cliente: "Diego Herrera",
-        telefono: "1162080784",
+        telefono: telDemo2,
         vehiculo: country === "MX" ? "Ford Lobo Platinum" : "Ford Ranger Limited",
         servicios: [
           `Tratamiento Cerámico 9H (${formatSuiteMoney(prices.ceramico, country)})`,

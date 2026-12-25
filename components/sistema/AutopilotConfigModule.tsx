@@ -171,8 +171,10 @@ export default function AutopilotConfigModule({
               Link de autogestión para Instagram, Google Maps y WhatsApp
             </h2>
             <p className="text-xs text-zinc-400">
-              Tus clientes cotizan por tamaño de auto, ven solo huecos libres y dejan la{" "}
-              {countryMeta.terminoSenia.toLowerCase()} pagada.
+              Tus clientes cotizan por tamaño de auto, ven solo huecos libres y dejan{" "}
+              {countryMeta.esSeniaFemenino
+                ? `la ${countryMeta.terminoSenia.toLowerCase()} pagada.`
+                : `el ${countryMeta.terminoSenia.toLowerCase()} pagado.`}
             </p>
           </div>
 

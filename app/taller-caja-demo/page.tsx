@@ -326,7 +326,7 @@ export default function TallerCajaDemoPage() {
                 />
                 <div className="hidden sm:block border-l border-white/[0.08] pl-3.5">
                   <span className="text-xs font-medium text-white tracking-tight block">
-                    Control de Taller & Caja
+                    Agenda y Caja
                   </span>
                   <span className="text-[11px] text-zinc-500 flex items-center gap-1.5">
                     <span

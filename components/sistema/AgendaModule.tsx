@@ -337,13 +337,19 @@ export default function AgendaModule({
   const buildMensajeRecordatorio = (t: Trabajo) => {
     const saludo = t.cliente ? `Hola ${t.cliente},` : "Hola,";
     const termino = config.terminoTurno.toLowerCase();
+    const fraseAgendado =
+      termino === "cita"
+        ? "tenemos agendada la cita"
+        : `tenemos agendado el ${termino}`;
+    const cierre =
+      country === "AR"
+        ? "Por favor confirmame si venís en horario. Te esperamos!"
+        : "Por favor confírmanos tu asistencia en horario. ¡Te esperamos!";
     return `${saludo} te recordamos que mañana ${formatFechaVisual(t.fecha)} a las *${
       t.horaTurno || "09:30"
-    } hs* tenemos agendada la ${termino === "cita" ? "cita" : "fecha de tu turno"} para tu *${
-      t.vehiculo
-    }* en *${biz.nombre}*.\n\n• *Servicio:* ${t.servicios.join(" + ")}\n• *Dirección:* ${
-      biz.direccion || biz.ciudad
-    }\n\nPor favor confirmame si venís en horario. Te esperamos!`;
+    } hs* ${fraseAgendado} para tu *${t.vehiculo}* en *${biz.nombre}*.\n\n• *Servicio:* ${t.servicios.join(
+      " + "
+    )}\n• *Dirección:* ${biz.direccion || biz.ciudad}\n\n${cierre}`;
   };
 
   const buildMensajeListo = (t: Trabajo) => {
@@ -401,7 +407,11 @@ export default function AgendaModule({
       );
       setModalCitaOpen(false);
       setEditingId(null);
-      onShowToast(`${config.terminoTurno} actualizado`);
+      onShowToast(
+        `${config.terminoTurno} ${
+          config.terminoTurno === "Cita" ? "actualizada" : "actualizado"
+        }`
+      );
       return;
     }
 
@@ -423,7 +433,11 @@ export default function AgendaModule({
 
     onChangeTrabajos([nuevo, ...trabajos]);
     setModalCitaOpen(false);
-    onShowToast(`${config.terminoTurno} agendado para ${nuevo.vehiculo}`);
+    onShowToast(
+      `${config.terminoTurno} ${
+        config.terminoTurno === "Cita" ? "agendada" : "agendado"
+      } para ${nuevo.vehiculo}`
+    );
   };
 
   const cambiarEstado = (id: string, estado: EstadoTrabajo) => {
@@ -475,7 +489,7 @@ export default function AgendaModule({
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
-            Agenda de {config.terminoTurno}s del Taller
+            Agenda de {config.terminoTurnoPlural} del Taller
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
             Tocá cualquier día libre para agendar y recibí alertas en el celular un día antes.
@@ -517,8 +531,12 @@ export default function AgendaModule({
               <div>
                 <h4 className="font-semibold text-white text-sm">
                   {turnosManianaPendientes.length === 1
-                    ? `1 ${config.terminoTurno.toLowerCase()} agendado para mañana`
-                    : `${turnosManianaPendientes.length} ${config.terminoTurno.toLowerCase()}s agendados para mañana`}
+                    ? `1 ${config.terminoTurno.toLowerCase()} ${
+                        config.terminoTurno === "Cita" ? "agendada" : "agendado"
+                      } para mañana`
+                    : `${turnosManianaPendientes.length} ${config.terminoTurnoPlural.toLowerCase()} ${
+                        config.terminoTurno === "Cita" ? "agendadas" : "agendados"
+                      } para mañana`}
                 </h4>
                 {turnosManianaPendientes.length === 1 && (
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -679,7 +697,7 @@ export default function AgendaModule({
                     {day.numeroDia}
                   </span>
                   {day.isToday && (
-                    <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-white text-zinc-950">
+                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white text-zinc-950 leading-none">
                       HOY
                     </span>
                   )}
@@ -745,7 +763,7 @@ export default function AgendaModule({
           {(
             [
               { id: "todos", label: `Todos (${trabajos.length})` },
-              { id: "agendado", label: `${config.terminoTurno}s (${conteoAgendados})` },
+              { id: "agendado", label: `${config.terminoTurnoPlural} (${conteoAgendados})` },
               { id: "en_taller", label: `En taller (${conteoEnTaller})` },
               { id: "entregado", label: "Entregados" },
             ] as const
@@ -792,7 +810,7 @@ export default function AgendaModule({
       <div className="space-y-2.5">
         {trabajosFiltrados.length === 0 ? (
           <div className="bg-[#111113] border border-white/[0.06] rounded-2xl p-10 text-center text-xs text-zinc-500">
-            Sin {config.terminoTurno.toLowerCase()}s en esta vista. Tocá &ldquo;Disponible&rdquo; en
+            Sin {config.terminoTurnoPlural.toLowerCase()} en esta vista. Tocá &ldquo;Disponible&rdquo; en
             la pizarra para agendar.
           </div>
         ) : (
@@ -824,7 +842,9 @@ export default function AgendaModule({
                   onChange={(e) => cambiarEstado(t.id, e.target.value as EstadoTrabajo)}
                   className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#09090b] text-zinc-200 border border-white/[0.1] cursor-pointer focus:outline-none"
                 >
-                  <option value="agendado">{config.terminoTurno} agendado</option>
+                  <option value="agendado">
+                    {config.terminoTurno} {config.terminoTurno === "Cita" ? "agendada" : "agendado"}
+                  </option>
                   <option value="en_taller">En taller</option>
                   <option value="entregado">Entregado</option>
                 </select>
@@ -1049,7 +1069,9 @@ export default function AgendaModule({
                     onChange={(e) => setFEstado(e.target.value as EstadoTrabajo)}
                     className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   >
-                    <option value="agendado">{config.terminoTurno} agendado</option>
+                    <option value="agendado">
+                    {config.terminoTurno} {config.terminoTurno === "Cita" ? "agendada" : "agendado"}
+                  </option>
                     <option value="en_taller">En taller</option>
                     <option value="entregado">Entregado</option>
                   </select>
@@ -1093,7 +1115,7 @@ export default function AgendaModule({
           <div className="bg-[#111113] border border-white/[0.14] rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
               <h3 className="font-semibold text-white text-base">
-                {config.terminoTurno}s de mañana
+                {config.terminoTurnoPlural} de mañana
               </h3>
               <button
                 type="button"

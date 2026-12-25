@@ -505,10 +505,10 @@ export default function AutopilotDemoPage() {
               }`}
             >
               <FiCalendar className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Agenda & Caja</span>
+              <span className="truncate">Agenda y Caja</span>
               {onlineBookingsCount > 0 && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none ${
                     activeTab === "pizarra"
                       ? "bg-zinc-950/15 text-zinc-950"
                       : "bg-white/[0.08] text-zinc-200"
@@ -530,7 +530,7 @@ export default function AutopilotDemoPage() {
             >
               <FiSliders className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">
-                Servicios & {SUITE_COUNTRIES[country].terminoSenia}
+                Servicios y {SUITE_COUNTRIES[country].terminoSenia}
               </span>
             </button>
 
@@ -588,7 +588,7 @@ export default function AutopilotDemoPage() {
                 <div className="bg-[#111113] border border-white/[0.08] rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap text-xs">
                   <span className="text-zinc-400">
                     Simulador en vivo: cualquier reserva que confirmes aquí impacta al instante en{" "}
-                    <strong className="text-zinc-200">Agenda & Caja</strong>.
+                    <strong className="text-zinc-200">Agenda y Caja</strong>.
                   </span>
                   <a
                     href={publicUrl}
@@ -611,7 +611,7 @@ export default function AutopilotDemoPage() {
                   setTrabajos((prev) =>
                     prev.some((t) => t.id === nuevo.id) ? prev : [nuevo, ...prev]
                   );
-                  showToast("Reserva registrada en Agenda & Caja");
+                  showToast("Reserva registrada en Agenda y Caja");
                 }}
               />
             </div>
