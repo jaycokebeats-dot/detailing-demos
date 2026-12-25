@@ -887,11 +887,12 @@ export default function TallerModule({
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
-            Agenda de {config.terminoTurnoPlural} y Caja Real
+            Agenda y Caja
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
-            Pizarra semanal, alertas Push 24 hs antes y ganancia limpia del mes en{" "}
-            {config.monedaCodigo}.
+            {country === "AR"
+              ? "Agendá tus turnos y llevá el control de tu taller al día."
+              : "Agenda tus citas y lleva el control de tu taller al día."}
           </p>
         </div>
 

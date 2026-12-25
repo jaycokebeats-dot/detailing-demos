@@ -304,14 +304,16 @@ export default function PresupuestoModule({
           <div>
             <div className="flex items-center gap-2.5">
               <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
-                Generador de {config.terminoCotizacion} PDF & WhatsApp
+                Generador de {config.terminoCotizacionPlural}
               </h2>
               <span className="text-[11px] font-mono text-zinc-500 px-2 py-0.5 rounded-md bg-[#111113] border border-white/[0.07]">
                 {folio}
               </span>
             </div>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Tildá tratamientos, ajustá valores en vivo y descargá el PDF con tu logo en segundos.
+              {country === "AR"
+                ? "Tildá tratamientos, ajustá valores y descargá el PDF o mandalo por WhatsApp."
+                : "Selecciona tratamientos, ajusta valores y descarga el PDF o envíalo por WhatsApp."}
             </p>
           </div>
 
