@@ -5,6 +5,7 @@ import { FiCalendar, FiDownload, FiFileText } from "react-icons/fi";
 import PresupuestoModule from "@/components/sistema/PresupuestoModule";
 import TallerModule from "@/components/sistema/TallerModule";
 import RecepcionModule from "@/components/sistema/RecepcionModule";
+import type { Business } from "@/data/business-helpers";
 import {
   SUITE_COUNTRIES,
   SuiteCountryCode,
@@ -126,7 +127,7 @@ function resolveSistemaSession(): {
 }
 
 export default function SistemaDemoPage() {
-  const [activeSuiteTab, setActiveSuiteTab] = useState<SuiteTabId>("presupuesto");
+  const [activeSuiteTab, setActiveSuiteTab] = useState<SuiteTabId>("taller");
   const [cloudSlug, setCloudSlug] = useState<string>("sistema-demo");
   const [customName, setCustomName] = useState<string | null>(null);
   const [country, setCountry] = useState<SuiteCountryCode>("AR");
@@ -147,15 +148,30 @@ export default function SistemaDemoPage() {
   const [isStandalone, setIsStandalone] = useState(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const biz = useMemo(() => {
+  const biz = useMemo((): Business => {
     const base = getApexDemoBusiness(country);
     if (!customName) return base;
     return {
       ...base,
       nombre: customName,
       logo_url: undefined,
+      direccion: "",
+      telefono: "",
+      whatsapp: "",
+      instagram: null,
+      ciudad: SUITE_COUNTRIES[country].nombrePais,
     };
   }, [country, customName]);
+
+  const initials = useMemo(() => {
+    if (!customName) return "AD";
+    return customName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("");
+  }, [customName]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -381,20 +397,38 @@ export default function SistemaDemoPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 pb-3 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo/apex-detail-logo.svg"
-                alt={biz.nombre}
-                className="h-9 sm:h-10 w-auto object-contain shrink-0"
-              />
-              <div className="hidden md:block border-l border-white/[0.08] pl-3.5">
-                <span className="text-xs font-medium text-white tracking-tight block">
-                  Sistema Integral de Estudio
-                </span>
-                <span className="text-[11px] text-zinc-500">
-                  {biz.ciudad} · Personalizado con tu marca
-                </span>
-              </div>
+              {customName ? (
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-wider">
+                    {initials}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-semibold text-sm sm:text-base text-white block truncate tracking-tight">
+                      {customName}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 block">
+                      Sistema Integral · Prueba sincronizada
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/logo/apex-detail-logo.svg"
+                    alt={biz.nombre}
+                    className="h-9 sm:h-10 w-auto object-contain shrink-0"
+                  />
+                  <div className="hidden md:block border-l border-white/[0.08] pl-3.5">
+                    <span className="text-xs font-medium text-white tracking-tight block">
+                      Sistema Integral de Estudio
+                    </span>
+                    <span className="text-[11px] text-zinc-500">
+                      {biz.ciudad} · Personalizado con tu marca
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -433,21 +467,8 @@ export default function SistemaDemoPage() {
             </div>
           </div>
 
-          {/* BARRA DE 2 MÓDULOS DARK LUXURY */}
+          {/* BARRA DE 2 MÓDULOS DARK LUXURY (1. Agenda y Caja / 2. Presupuestador) */}
           <nav className="grid grid-cols-2 gap-1 bg-[#111113] p-1 rounded-xl border border-white/[0.07]">
-            <button
-              type="button"
-              onClick={() => setActiveSuiteTab("presupuesto")}
-              className={`py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                activeSuiteTab === "presupuesto"
-                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              <FiFileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Presupuestador</span>
-            </button>
-
             <button
               type="button"
               onClick={() => setActiveSuiteTab("taller")}
@@ -464,6 +485,19 @@ export default function SistemaDemoPage() {
                   {pendingQuotesCount}
                 </span>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveSuiteTab("presupuesto")}
+              className={`py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                activeSuiteTab === "presupuesto"
+                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <FiFileText className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Presupuestador</span>
             </button>
           </nav>
         </div>

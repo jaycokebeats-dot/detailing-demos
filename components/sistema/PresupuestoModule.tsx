@@ -869,7 +869,7 @@ export default function PresupuestoModule({
         <div className="print-page-break-avoid pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <span>
             Gracias por confiar en <strong className="text-slate-800">{biz.nombre}</strong>. Para reservar tu{" "}
-            {config.terminoTurno.toLowerCase()}, respondé por WhatsApp al {biz.telefono}.
+            {config.terminoTurno.toLowerCase()}, respondé por WhatsApp{biz.telefono ? ` al ${biz.telefono}` : ""}.
           </span>
           <span className="font-mono text-[10px] text-slate-400">{folio}</span>
         </div>
