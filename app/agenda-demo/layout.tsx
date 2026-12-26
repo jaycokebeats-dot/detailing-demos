@@ -8,10 +8,19 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Apex Detail Studio — Agenda de Turnos & Recordatorios",
+  title: {
+    absolute: "Apex Detail - Demo Agenda",
+  },
   description:
     "Pizarra semanal de turnos y citas para talleres con notificaciones al celular y recordatorios de WhatsApp en 1 clic.",
   manifest: "/manifest-agenda.json",
+  icons: {
+    icon: [
+      { url: "/favicon-apex-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-apex-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon-apex.png", sizes: "180x180", type: "image/png" }],
+  },
   robots: {
     index: false,
     follow: false,

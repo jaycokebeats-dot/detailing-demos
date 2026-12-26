@@ -1,23 +1,25 @@
 {
-  "name": "Apex Detail — Agenda de Turnos & Citas",
-  "short_name": "Agenda Taller",
+  "name": "Apex Detail - Demo Agenda",
+  "short_name": "Apex Agenda",
   "description": "Pizarra semanal de turnos y citas con alertas al celular y recordatorios por WhatsApp.",
   "start_url": "/agenda-demo",
-  "scope": "/",
+  "scope": "/agenda-demo",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#0ea5e9",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icon-taller.png",
+      "src": "/icon-apex-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "/icon-taller.png",
+      "src": "/icon-apex-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

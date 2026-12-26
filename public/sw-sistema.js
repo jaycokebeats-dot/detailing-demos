@@ -1,4 +1,4 @@
-const CACHE_NAME = "sistema-taller-suite-v2";
+const CACHE_NAME = "sistema-taller-suite-v3";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -34,8 +34,8 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "Recordatorio de turno";
   const options = {
     body: payload.body || "Tenés un turno agendado para mañana.",
-    icon: payload.icon || "/icon-taller.png",
-    badge: "/icon-taller.png",
+    icon: payload.icon || "/icon-apex-192.png",
+    badge: "/icon-apex-192.png",
     tag: payload.tag || "turno-recordatorio",
     renotify: true,
     data: {

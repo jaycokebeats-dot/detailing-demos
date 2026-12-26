@@ -472,8 +472,8 @@ export default function TallerModule({
         if (activeReg && typeof activeReg.showNotification === "function") {
           await activeReg.showNotification(title, {
             body,
-            icon: "/icon-taller.png",
-            badge: "/icon-taller.png",
+            icon: "/icon-apex-192.png",
+            badge: "/icon-apex-192.png",
             tag: isManualTest ? `turno-test-${Date.now()}` : `turno-${target.id}`,
             data: {
               url: `${window.location.pathname}?tab=taller&recordatorio=1`,
@@ -486,7 +486,7 @@ export default function TallerModule({
       }
     } catch {}
 
-    const n = new Notification(title, { body, icon: "/icon-taller.png" });
+    const n = new Notification(title, { body, icon: "/icon-apex-192.png" });
     n.onclick = () => {
       window.focus();
       setActiveTab("trabajos");
