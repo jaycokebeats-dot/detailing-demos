@@ -154,6 +154,7 @@ function shortenServiceChip(name: string): string {
     .replace(/\s*&\s*Cojinería/i, "")
     .replace(/^Limpieza Profunda de /i, "")
     .replace(/^Detallado Técnico de /i, "Detallado ")
+    .replace(/\s*\+\s*/g, " y ")
     .trim();
 }
 
