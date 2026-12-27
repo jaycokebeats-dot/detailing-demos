@@ -468,28 +468,6 @@ export default function AutopilotDemoPage() {
                 <span>Abrir portal</span>
                 <FiExternalLink className="w-3 h-3" />
               </a>
-
-              {/* Selector de Mercado Minimalista (Sin banderas emoji gritonas, código ISO limpio) */}
-              <div className="flex items-center bg-[#111113] p-0.5 rounded-lg border border-white/[0.08]">
-                {(["MX", "AR", "CO"] as SuiteCountryCode[]).map((code) => {
-                  const active = country === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => handleChangeCountry(code)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium transition-colors cursor-pointer ${
-                        active
-                          ? "bg-white text-zinc-950 font-semibold"
-                          : "text-zinc-500 hover:text-zinc-200"
-                      }`}
-                      title={SUITE_COUNTRIES[code].nombrePais}
-                    >
-                      {code}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
 

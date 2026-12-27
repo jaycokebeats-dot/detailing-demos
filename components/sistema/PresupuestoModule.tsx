@@ -491,6 +491,7 @@ export default function PresupuestoModule({
                         </span>
                         <input
                           type="text"
+                          inputMode="numeric"
                           value={srv.precioManual}
                           onChange={(e) => handlePriceChange(idx, e.target.value)}
                           placeholder="0"

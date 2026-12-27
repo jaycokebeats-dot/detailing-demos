@@ -432,28 +432,6 @@ export default function SistemaDemoPage() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center bg-[#111113] p-0.5 rounded-lg border border-white/[0.08]">
-                {(["AR", "MX", "CO"] as SuiteCountryCode[]).map((code) => {
-                  const item = SUITE_COUNTRIES[code];
-                  const active = country === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => handleChangeCountry(code)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium transition-colors cursor-pointer ${
-                        active
-                          ? "bg-white text-zinc-950 font-semibold"
-                          : "text-zinc-500 hover:text-zinc-200"
-                      }`}
-                      title={`Ver demo adaptada a ${item.nombrePais}`}
-                    >
-                      {code}
-                    </button>
-                  );
-                })}
-              </div>
-
               {!isStandalone && (
                 <button
                   type="button"

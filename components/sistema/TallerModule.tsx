@@ -1995,6 +1995,7 @@ export default function TallerModule({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={fMonto}
                   onChange={(e) => setFMonto(e.target.value)}
                   placeholder="0"
@@ -2008,6 +2009,7 @@ export default function TallerModule({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={fSenia}
                   onChange={(e) => setFSenia(e.target.value)}
                   placeholder="0"
@@ -2107,6 +2109,7 @@ export default function TallerModule({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={agSenia}
                   onChange={(e) => setAgSenia(e.target.value)}
                   placeholder="0"
@@ -2177,6 +2180,7 @@ export default function TallerModule({
                   </label>
                   <input
                     type="text"
+                    inputMode="numeric"
                     required
                     value={gMonto}
                     onChange={(e) => setGMonto(e.target.value)}
@@ -2291,6 +2295,7 @@ export default function TallerModule({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={pMonto}
                   onChange={(e) => setPMonto(e.target.value)}
                   className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white font-mono outline-none"
