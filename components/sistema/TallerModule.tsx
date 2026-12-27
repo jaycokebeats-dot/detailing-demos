@@ -2039,7 +2039,6 @@ export default function TallerModule({
                   <div className="flex flex-wrap gap-1.5">
                     {quickServices.map((srv) => {
                       const chipLabel = shortenServiceChip(srv.nombre);
-                      const priceNum = parseInt((srv.precio || "").replace(/[^\d]/g, ""), 10) || 0;
                       const isSelected = fServicio
                         .split("+")
                         .map((s) => s.trim().toLowerCase())
@@ -2056,15 +2055,6 @@ export default function TallerModule({
                           }`}
                         >
                           {isSelected ? `✓ ${chipLabel}` : `+ ${chipLabel}`}
-                          {priceNum > 0 && (
-                            <span
-                              className={`ml-1 font-mono text-[10px] ${
-                                isSelected ? "text-zinc-700" : "text-zinc-500"
-                              }`}
-                            >
-                              ({formatSuiteMoney(priceNum, country)})
-                            </span>
-                          )}
                         </button>
                       );
                     })}
