@@ -8,6 +8,8 @@ import {
   FiFileText,
   FiPlus,
   FiRotateCcw,
+  FiTrash2,
+  FiX,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import type { Business, ServiceItem } from "@/data/business-helpers";
@@ -32,6 +34,8 @@ interface SelectedServiceState {
 interface PresupuestoModuleProps {
   biz: Business;
   country: SuiteCountryCode;
+  serviciosCatalogo?: ServiceItem[];
+  onChangeServiciosCatalogo?: (next: ServiceItem[]) => void;
   onSavePresupuesto: (presupuesto: PresupuestoGuardado, goToTaller?: boolean) => void;
   onShowToast: (msg: string) => void;
   showCondicionesForm?: boolean;
@@ -46,6 +50,8 @@ function parseNumericPrice(str: string): number {
 export default function PresupuestoModule({
   biz,
   country,
+  serviciosCatalogo,
+  onChangeServiciosCatalogo,
   onSavePresupuesto,
   onShowToast,
   showCondicionesForm = false,
@@ -62,29 +68,44 @@ export default function PresupuestoModule({
   const [notasExtras, setNotasExtras] = useState("");
   const [serviciosState, setServiciosState] = useState<SelectedServiceState[]>([]);
   const [copied, setCopied] = useState(false);
+  const [addingService, setAddingService] = useState(false);
+  const [newSrvNombre, setNewSrvNombre] = useState("");
+  const [newSrvPrecio, setNewSrvPrecio] = useState("");
 
   const [folio, setFolio] = useState<string>("PRE-264810");
   const [fechaEmision, setFechaEmision] = useState<string>("");
 
-  const initServices = (servicios: ServiceItem[]) => {
-    const list: SelectedServiceState[] = servicios.map((s, idx) => {
-      const num = parseNumericPrice(s.precio || "");
-      return {
-        nombre: s.nombre,
-        precioNum: num,
-        precioManual: num > 0 ? num.toString() : "",
-        detalle: "",
-        descripcion: s.descripcion || "",
-        proteccion: s.proteccion || "",
-        activo: idx === 0,
-      };
+  const effectiveCatalog = useMemo(
+    () =>
+      serviciosCatalogo && serviciosCatalogo.length > 0
+        ? serviciosCatalogo
+        : biz.servicios || config.serviciosDemo,
+    [serviciosCatalogo, biz.servicios, config.serviciosDemo]
+  );
+
+  const initServices = (servicios: ServiceItem[], preserveSelection: boolean = false) => {
+    setServiciosState((prev) => {
+      const prevByName = new Map(prev.map((p) => [p.nombre.toLowerCase(), p]));
+      return servicios.map((s, idx) => {
+        const num = parseNumericPrice(s.precio || "");
+        const prevItem = preserveSelection ? prevByName.get(s.nombre.toLowerCase()) : undefined;
+        return {
+          nombre: s.nombre,
+          precioNum: num,
+          precioManual: num > 0 ? num.toString() : "",
+          detalle: prevItem ? prevItem.detalle : "",
+          descripcion: s.descripcion || "",
+          proteccion: s.proteccion || "",
+          activo: prevItem ? prevItem.activo : idx === 0,
+        };
+      });
     });
-    setServiciosState(list);
   };
 
   useEffect(() => {
-    initServices(biz.servicios || config.serviciosDemo);
-  }, [country, biz.servicios, config.serviciosDemo]);
+    initServices(effectiveCatalog, serviciosState.length > 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country, effectiveCatalog]);
 
   useEffect(() => {
     const prefix = config.terminoCotizacion === "Cotización" ? "COT" : "PRE";
@@ -211,6 +232,17 @@ export default function PresupuestoModule({
     });
   };
 
+  const syncCatalogFromList = (list: SelectedServiceState[]) => {
+    if (!onChangeServiciosCatalogo) return;
+    const mapped: ServiceItem[] = list.map((s) => ({
+      nombre: s.nombre,
+      precio: s.precioManual || (s.precioNum > 0 ? String(s.precioNum) : "0"),
+      descripcion: s.descripcion || "",
+      proteccion: s.proteccion || "",
+    }));
+    onChangeServiciosCatalogo(mapped);
+  };
+
   const handlePriceChange = (index: number, val: string) => {
     const cleanNum = val.replace(/[^\d]/g, "");
     const parsed = cleanNum ? parseInt(cleanNum, 10) : 0;
@@ -221,6 +253,7 @@ export default function PresupuestoModule({
         precioManual: cleanNum,
         precioNum: parsed,
       };
+      syncCatalogFromList(next);
       return next;
     });
   };
@@ -233,23 +266,41 @@ export default function PresupuestoModule({
     });
   };
 
-  const handleAddCustomService = () => {
-    const customNombre = prompt(
-      "Nombre del servicio extra (Ej: Pulido de Ópticas, Sellado de Llantas):"
-    );
-    if (!customNombre || !customNombre.trim()) return;
-    setServiciosState((prev) => [
-      ...prev,
-      {
-        nombre: customNombre.trim(),
-        precioNum: 0,
-        precioManual: "",
-        detalle: "",
-        descripcion: "Servicio personalizado según estado y requerimiento de la unidad.",
-        proteccion: "",
-        activo: true,
-      },
-    ]);
+  const handleConfirmAddService = () => {
+    const cleanNombre = newSrvNombre.trim();
+    if (!cleanNombre) return;
+    const cleanPrecio = newSrvPrecio.replace(/[^\d]/g, "");
+    const parsedPrecio = cleanPrecio ? parseInt(cleanPrecio, 10) : 0;
+    setServiciosState((prev) => {
+      const next = [
+        ...prev,
+        {
+          nombre: cleanNombre,
+          precioNum: parsedPrecio,
+          precioManual: cleanPrecio,
+          detalle: "",
+          descripcion: "Tratamiento personalizado según estado y requerimiento de la unidad.",
+          proteccion: "",
+          activo: true,
+        },
+      ];
+      syncCatalogFromList(next);
+      return next;
+    });
+    setNewSrvNombre("");
+    setNewSrvPrecio("");
+    setAddingService(false);
+    onShowToast("Tratamiento guardado en tu lista");
+  };
+
+  const handleDeleteService = (index: number) => {
+    setServiciosState((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = prev.filter((_, i) => i !== index);
+      syncCatalogFromList(next);
+      return next;
+    });
+    onShowToast("Tratamiento quitado de tu lista");
   };
 
   const handlePrintPdf = () => {
@@ -289,7 +340,7 @@ export default function PresupuestoModule({
     setGarantia("");
     setFormaPago("");
     setNotasExtras("");
-    initServices(biz.servicios || config.serviciosDemo);
+    initServices(effectiveCatalog, false);
     onShowToast("Formulario limpio para un nuevo presupuesto");
   };
 
@@ -451,13 +502,47 @@ export default function PresupuestoModule({
 
                 <button
                   type="button"
-                  onClick={handleAddCustomService}
+                  onClick={() => setAddingService((v) => !v)}
                   className="text-xs font-medium text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
                 >
-                  <FiPlus className="w-3.5 h-3.5" />
-                  <span>Servicio extra</span>
+                  {addingService ? <FiX className="w-3.5 h-3.5" /> : <FiPlus className="w-3.5 h-3.5" />}
+                  <span>{addingService ? "Cerrar" : "Agregar servicio"}</span>
                 </button>
               </div>
+
+              {addingService && (
+                <div className="bg-[#09090b] border border-white/[0.12] rounded-xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <input
+                    type="text"
+                    value={newSrvNombre}
+                    onChange={(e) => setNewSrvNombre(e.target.value)}
+                    placeholder="Nombre del tratamiento (ej: Pulido de ópticas)"
+                    className="flex-1 bg-[#111113] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/40"
+                  />
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1 sm:w-36">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500 font-mono">
+                        {config.monedaSimbolo}
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={newSrvPrecio}
+                        onChange={(e) => setNewSrvPrecio(e.target.value)}
+                        placeholder="Precio"
+                        className="w-full bg-[#111113] border border-white/[0.1] rounded-lg pl-7 pr-3 py-2 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/40"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleConfirmAddService}
+                      className="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs cursor-pointer shrink-0 transition-colors"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 {serviciosState.map((srv, idx) => (
@@ -495,13 +580,22 @@ export default function PresupuestoModule({
                           value={srv.precioManual}
                           onChange={(e) => handlePriceChange(idx, e.target.value)}
                           placeholder="0"
-                          disabled={!srv.activo}
                           className={`w-28 sm:w-32 bg-[#09090b] border rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono font-semibold text-right outline-none ${
                             srv.activo
                               ? "border-white/20 text-white focus:border-white/50"
-                              : "border-white/[0.05] text-zinc-600"
+                              : "border-white/[0.08] text-zinc-300 focus:border-white/40"
                           }`}
                         />
+                        {serviciosState.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteService(idx)}
+                            title="Quitar tratamiento de tu lista"
+                            className="p-1.5 rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          >
+                            <FiTrash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
 

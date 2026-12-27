@@ -83,11 +83,19 @@ export type ClienteFrecuente = {
   fechaUltima?: string;
 };
 
+export type ServicioCatalogoItem = {
+  nombre: string;
+  precio: string;
+  descripcion: string;
+  proteccion?: string;
+};
+
 export type TallerStoreData = {
   trabajos: Trabajo[];
   gastos: Gasto[];
   presupuestos?: PresupuestoGuardado[];
   clientes?: ClienteFrecuente[];
+  serviciosCatalogo?: ServicioCatalogoItem[];
   version?: number;
 };
 
@@ -178,7 +186,10 @@ export function getTallerDbKey(slug: string): string {
   return `taller_${cleanSlug}`;
 }
 
-export function getTallerLocalKey(slug: string, type: "trabajos" | "gastos" | "presupuestos" | "clientes"): string {
+export function getTallerLocalKey(
+  slug: string,
+  type: "trabajos" | "gastos" | "presupuestos" | "clientes" | "servicios"
+): string {
   const cleanSlug = (slug || "am-centro-de-estetica-vehicular").toLowerCase().trim();
   return `taller_${type}_${cleanSlug}`;
 }
@@ -202,6 +213,9 @@ export async function fetchTallerCloudData(slug: string): Promise<TallerStoreDat
         if (Array.isArray(payload.trabajos) && Array.isArray(payload.gastos)) {
           const presupuestos = Array.isArray(payload.presupuestos) ? payload.presupuestos : [];
           const clientes = Array.isArray(payload.clientes) ? payload.clientes : [];
+          const serviciosCatalogo = Array.isArray(payload.serviciosCatalogo)
+            ? payload.serviciosCatalogo
+            : undefined;
           // Guardar en caché local para próximas cargas ultra rápidas
           if (typeof window !== "undefined") {
             try {
@@ -209,6 +223,12 @@ export async function fetchTallerCloudData(slug: string): Promise<TallerStoreDat
               localStorage.setItem(getTallerLocalKey(slug, "gastos"), JSON.stringify(payload.gastos));
               localStorage.setItem(getTallerLocalKey(slug, "presupuestos"), JSON.stringify(presupuestos));
               localStorage.setItem(getTallerLocalKey(slug, "clientes"), JSON.stringify(clientes));
+              if (serviciosCatalogo) {
+                localStorage.setItem(
+                  getTallerLocalKey(slug, "servicios"),
+                  JSON.stringify(serviciosCatalogo)
+                );
+              }
             } catch (err) {
               console.warn("[TallerSync] Error actualizando cache local:", err);
             }
@@ -217,6 +237,7 @@ export async function fetchTallerCloudData(slug: string): Promise<TallerStoreDat
             ...payload,
             presupuestos,
             clientes,
+            ...(serviciosCatalogo ? { serviciosCatalogo } : {}),
           };
         }
       }
@@ -232,12 +253,14 @@ export async function fetchTallerCloudData(slug: string): Promise<TallerStoreDat
       const localGastos = localStorage.getItem(getTallerLocalKey(slug, "gastos"));
       const localPresupuestos = localStorage.getItem(getTallerLocalKey(slug, "presupuestos"));
       const localClientes = localStorage.getItem(getTallerLocalKey(slug, "clientes"));
+      const localServicios = localStorage.getItem(getTallerLocalKey(slug, "servicios"));
       if (localTrabajos !== null || localGastos !== null || localPresupuestos !== null || localClientes !== null) {
         return {
           trabajos: localTrabajos ? JSON.parse(localTrabajos) : [],
           gastos: localGastos ? JSON.parse(localGastos) : [],
           presupuestos: localPresupuestos ? JSON.parse(localPresupuestos) : [],
           clientes: localClientes ? JSON.parse(localClientes) : [],
+          ...(localServicios ? { serviciosCatalogo: JSON.parse(localServicios) } : {}),
         };
       }
     } catch (err) {
@@ -266,6 +289,12 @@ export async function saveTallerCloudData(
       localStorage.setItem(getTallerLocalKey(slug, "gastos"), JSON.stringify(store.gastos));
       localStorage.setItem(getTallerLocalKey(slug, "presupuestos"), JSON.stringify(presupuestos));
       localStorage.setItem(getTallerLocalKey(slug, "clientes"), JSON.stringify(clientes));
+      if (Array.isArray(store.serviciosCatalogo)) {
+        localStorage.setItem(
+          getTallerLocalKey(slug, "servicios"),
+          JSON.stringify(store.serviciosCatalogo)
+        );
+      }
       window.dispatchEvent(new CustomEvent("taller_data_local_updated", { detail: { slug } }));
     } catch (err) {
       console.warn("[TallerSync] Error escribiendo en localStorage:", err);
@@ -368,6 +397,12 @@ export function subscribeToTallerRealtime(
                   localStorage.setItem(getTallerLocalKey(slug, "trabajos"), JSON.stringify(fresh.trabajos));
                   localStorage.setItem(getTallerLocalKey(slug, "gastos"), JSON.stringify(fresh.gastos));
                   localStorage.setItem(getTallerLocalKey(slug, "presupuestos"), JSON.stringify(freshPresupuestos));
+                  if (Array.isArray(fresh.serviciosCatalogo)) {
+                    localStorage.setItem(
+                      getTallerLocalKey(slug, "servicios"),
+                      JSON.stringify(fresh.serviciosCatalogo)
+                    );
+                  }
                 } catch (e) {
                   // ignore
                 }

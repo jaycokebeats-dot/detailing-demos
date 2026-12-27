@@ -17,7 +17,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import type { Business } from "@/data/business-helpers";
+import type { Business, ServiceItem } from "@/data/business-helpers";
 import type {
   EstadoTrabajo,
   Gasto,
@@ -41,6 +41,8 @@ export interface TallerModuleProps {
   trabajos: Trabajo[];
   gastos: Gasto[];
   presupuestos: PresupuestoGuardado[];
+  serviciosCatalogo?: ServiceItem[];
+  onChangeServiciosCatalogo?: (next: ServiceItem[]) => void;
   onChangeTrabajos: (next: Trabajo[]) => void;
   onChangeGastos: (next: Gasto[]) => void;
   onChangePresupuestos: (next: PresupuestoGuardado[]) => void;
@@ -171,6 +173,8 @@ export default function TallerModule({
   trabajos,
   gastos,
   presupuestos,
+  serviciosCatalogo,
+  onChangeServiciosCatalogo,
   onChangeTrabajos,
   onChangeGastos,
   onChangePresupuestos,
@@ -238,10 +242,54 @@ export default function TallerModule({
   const [gMonto, setGMonto] = useState("");
   const [gMedio, setGMedio] = useState<"efectivo" | "transferencia" | "tarjeta">("transferencia");
 
+  // Edición de catálogo propio de tratamientos y precios
+  const [editingCatalog, setEditingCatalog] = useState(false);
+  const [newCatNombre, setNewCatNombre] = useState("");
+  const [newCatPrecio, setNewCatPrecio] = useState("");
+
   const quickServices = useMemo(
-    () => (biz.servicios && biz.servicios.length > 0 ? biz.servicios : config.serviciosDemo),
-    [biz.servicios, config.serviciosDemo]
+    () =>
+      serviciosCatalogo && serviciosCatalogo.length > 0
+        ? serviciosCatalogo
+        : biz.servicios && biz.servicios.length > 0
+        ? biz.servicios
+        : config.serviciosDemo,
+    [serviciosCatalogo, biz.servicios, config.serviciosDemo]
   );
+
+  const handleCatalogPriceChange = (idx: number, rawVal: string) => {
+    if (!onChangeServiciosCatalogo) return;
+    const cleanNum = rawVal.replace(/[^\d]/g, "");
+    const next = quickServices.map((s, i) =>
+      i === idx ? { ...s, precio: cleanNum || "0" } : s
+    );
+    onChangeServiciosCatalogo(next);
+  };
+
+  const handleCatalogDelete = (idx: number) => {
+    if (!onChangeServiciosCatalogo || quickServices.length <= 1) return;
+    const next = quickServices.filter((_, i) => i !== idx);
+    onChangeServiciosCatalogo(next);
+  };
+
+  const handleCatalogAdd = () => {
+    if (!onChangeServiciosCatalogo) return;
+    const cleanNombre = newCatNombre.trim();
+    if (!cleanNombre) return;
+    const cleanPrecio = newCatPrecio.replace(/[^\d]/g, "") || "0";
+    onChangeServiciosCatalogo([
+      ...quickServices,
+      {
+        nombre: cleanNombre,
+        precio: cleanPrecio,
+        descripcion: "Tratamiento personalizado según estado y requerimiento de la unidad.",
+        proteccion: "",
+      },
+    ]);
+    setNewCatNombre("");
+    setNewCatPrecio("");
+    onShowToast("Tratamiento agregado a tu lista");
+  };
 
   const toggleQuickService = (srvNombre: string, srvPrecioRaw?: string) => {
     const label = shortenServiceChip(srvNombre);
@@ -1907,33 +1955,121 @@ export default function TallerModule({
               </div>
 
               <div className="sm:col-span-2 space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <label className="block font-medium text-zinc-400">Servicio / tratamiento</label>
-                  <span className="text-[10px] text-zinc-500">Tocá para elegir o sumar</span>
+                  {onChangeServiciosCatalogo ? (
+                    <button
+                      type="button"
+                      onClick={() => setEditingCatalog((v) => !v)}
+                      className="text-[11px] font-medium text-zinc-300 hover:text-white underline underline-offset-2 cursor-pointer"
+                    >
+                      {editingCatalog ? "Listo" : "Editar mis tratamientos y precios"}
+                    </button>
+                  ) : (
+                    <span className="text-[10px] text-zinc-500">Tocá para elegir o sumar</span>
+                  )}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {quickServices.map((srv) => {
-                    const chipLabel = shortenServiceChip(srv.nombre);
-                    const isSelected = fServicio
-                      .split("+")
-                      .map((s) => s.trim().toLowerCase())
-                      .includes(chipLabel.toLowerCase());
-                    return (
-                      <button
-                        key={srv.nombre}
-                        type="button"
-                        onClick={() => toggleQuickService(srv.nombre, srv.precio)}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer border ${
-                          isSelected
-                            ? "bg-white text-zinc-950 border-white font-semibold"
-                            : "bg-[#09090b] text-zinc-300 border-white/[0.08] hover:border-white/25 hover:text-white"
-                        }`}
-                      >
-                        {isSelected ? `✓ ${chipLabel}` : `+ ${chipLabel}`}
-                      </button>
-                    );
-                  })}
-                </div>
+
+                {editingCatalog && onChangeServiciosCatalogo ? (
+                  <div className="bg-[#09090b] border border-white/[0.12] rounded-xl p-3 space-y-2">
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                      {quickServices.map((srv, idx) => (
+                        <div
+                          key={`${srv.nombre}-${idx}`}
+                          className="flex items-center justify-between gap-2 bg-[#111113] border border-white/[0.07] rounded-lg px-2.5 py-1.5"
+                        >
+                          <span className="text-[11px] text-zinc-200 truncate flex-1">
+                            {srv.nombre}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[11px] text-zinc-500 font-mono">
+                              {config.monedaSimbolo}
+                            </span>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={(srv.precio || "").replace(/[^\d]/g, "")}
+                              onChange={(e) => handleCatalogPriceChange(idx, e.target.value)}
+                              placeholder="0"
+                              className="w-24 bg-[#09090b] border border-white/[0.12] rounded-md px-2 py-1 text-[11px] font-mono text-white text-right outline-none focus:border-white/40"
+                            />
+                            {quickServices.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleCatalogDelete(idx)}
+                                className="p-1 text-zinc-500 hover:text-red-300 cursor-pointer"
+                                title="Eliminar"
+                              >
+                                <FiTrash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-1.5 pt-1.5 border-t border-white/[0.07]">
+                      <input
+                        type="text"
+                        value={newCatNombre}
+                        onChange={(e) => setNewCatNombre(e.target.value)}
+                        placeholder="Nuevo tratamiento (ej: Pulido de ópticas)"
+                        className="flex-1 bg-[#111113] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder:text-zinc-500 outline-none focus:border-white/40"
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={newCatPrecio}
+                          onChange={(e) => setNewCatPrecio(e.target.value)}
+                          placeholder="Precio"
+                          className="w-28 bg-[#111113] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white placeholder:text-zinc-500 outline-none focus:border-white/40"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleCatalogAdd}
+                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-[11px] cursor-pointer shrink-0"
+                        >
+                          + Sumar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickServices.map((srv) => {
+                      const chipLabel = shortenServiceChip(srv.nombre);
+                      const priceNum = parseInt((srv.precio || "").replace(/[^\d]/g, ""), 10) || 0;
+                      const isSelected = fServicio
+                        .split("+")
+                        .map((s) => s.trim().toLowerCase())
+                        .includes(chipLabel.toLowerCase());
+                      return (
+                        <button
+                          key={srv.nombre}
+                          type="button"
+                          onClick={() => toggleQuickService(srv.nombre, srv.precio)}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer border ${
+                            isSelected
+                              ? "bg-white text-zinc-950 border-white font-semibold"
+                              : "bg-[#09090b] text-zinc-300 border-white/[0.08] hover:border-white/25 hover:text-white"
+                          }`}
+                        >
+                          {isSelected ? `✓ ${chipLabel}` : `+ ${chipLabel}`}
+                          {priceNum > 0 && (
+                            <span
+                              className={`ml-1 font-mono text-[10px] ${
+                                isSelected ? "text-zinc-700" : "text-zinc-500"
+                              }`}
+                            >
+                              ({formatSuiteMoney(priceNum, country)})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <input
                   type="text"
                   value={fServicio}

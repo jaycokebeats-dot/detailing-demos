@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import TallerModule from "@/components/sistema/TallerModule";
+import type { ServiceItem } from "@/data/business-helpers";
 import {
   SUITE_COUNTRIES,
   SuiteCountryCode,
@@ -125,6 +126,9 @@ export default function TallerCajaDemoPage() {
   const [trabajos, setTrabajos] = useState<Trabajo[]>([]);
   const [gastos, setGastos] = useState<Gasto[]>([]);
   const [presupuestos, setPresupuestos] = useState<PresupuestoGuardado[]>([]);
+  const [serviciosCatalogo, setServiciosCatalogo] = useState<ServiceItem[] | undefined>(
+    undefined
+  );
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -174,6 +178,9 @@ export default function TallerCajaDemoPage() {
             setTrabajos(cloud.trabajos || []);
             setGastos(cloud.gastos || []);
             setPresupuestos(cloud.presupuestos || []);
+            if (Array.isArray(cloud.serviciosCatalogo) && cloud.serviciosCatalogo.length > 0) {
+              setServiciosCatalogo(cloud.serviciosCatalogo);
+            }
             setSyncStatus("synced");
           }
         } else {
@@ -208,6 +215,9 @@ export default function TallerCajaDemoPage() {
       setTrabajos(data.trabajos || []);
       setGastos(data.gastos || []);
       setPresupuestos(data.presupuestos || []);
+      if (Array.isArray(data.serviciosCatalogo) && data.serviciosCatalogo.length > 0) {
+        setServiciosCatalogo(data.serviciosCatalogo);
+      }
       setSyncStatus("synced");
     });
 
@@ -218,6 +228,9 @@ export default function TallerCajaDemoPage() {
           setTrabajos(latest.trabajos || []);
           setGastos(latest.gastos || []);
           setPresupuestos(latest.presupuestos || []);
+          if (Array.isArray(latest.serviciosCatalogo) && latest.serviciosCatalogo.length > 0) {
+            setServiciosCatalogo(latest.serviciosCatalogo);
+          }
           setSyncStatus("synced");
         }
       }
@@ -234,7 +247,8 @@ export default function TallerCajaDemoPage() {
   const persistToCloud = (
     nextTrabajos: Trabajo[],
     nextGastos: Gasto[],
-    nextPresupuestos: PresupuestoGuardado[]
+    nextPresupuestos: PresupuestoGuardado[],
+    nextServicios: ServiceItem[] | undefined = serviciosCatalogo
   ) => {
     setSyncStatus("saving");
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
@@ -243,6 +257,7 @@ export default function TallerCajaDemoPage() {
         trabajos: nextTrabajos,
         gastos: nextGastos,
         presupuestos: nextPresupuestos,
+        ...(nextServicios && nextServicios.length > 0 ? { serviciosCatalogo: nextServicios } : {}),
         version: 1,
       });
       setSyncStatus(res.success ? "synced" : "offline");
@@ -251,17 +266,22 @@ export default function TallerCajaDemoPage() {
 
   const handleTrabajosChange = (next: Trabajo[]) => {
     setTrabajos(next);
-    persistToCloud(next, gastos, presupuestos);
+    persistToCloud(next, gastos, presupuestos, serviciosCatalogo);
   };
 
   const handleGastosChange = (next: Gasto[]) => {
     setGastos(next);
-    persistToCloud(trabajos, next, presupuestos);
+    persistToCloud(trabajos, next, presupuestos, serviciosCatalogo);
   };
 
   const handlePresupuestosChange = (next: PresupuestoGuardado[]) => {
     setPresupuestos(next);
-    persistToCloud(trabajos, gastos, next);
+    persistToCloud(trabajos, gastos, next, serviciosCatalogo);
+  };
+
+  const handleServiciosCatalogoChange = (next: ServiceItem[]) => {
+    setServiciosCatalogo(next);
+    persistToCloud(trabajos, gastos, presupuestos, next);
   };
 
   const handleChangeCountry = (nextCountry: SuiteCountryCode) => {
@@ -366,6 +386,8 @@ export default function TallerCajaDemoPage() {
             trabajos={trabajos}
             gastos={gastos}
             presupuestos={presupuestos}
+            serviciosCatalogo={serviciosCatalogo}
+            onChangeServiciosCatalogo={handleServiciosCatalogoChange}
             onChangeTrabajos={handleTrabajosChange}
             onChangeGastos={handleGastosChange}
             onChangePresupuestos={handlePresupuestosChange}

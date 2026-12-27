@@ -5,7 +5,7 @@ import { FiCalendar, FiDownload, FiFileText } from "react-icons/fi";
 import PresupuestoModule from "@/components/sistema/PresupuestoModule";
 import TallerModule from "@/components/sistema/TallerModule";
 import RecepcionModule from "@/components/sistema/RecepcionModule";
-import type { Business } from "@/data/business-helpers";
+import type { Business, ServiceItem } from "@/data/business-helpers";
 import {
   SUITE_COUNTRIES,
   SuiteCountryCode,
@@ -143,6 +143,9 @@ export default function SistemaDemoPage() {
   const [presupuestos, setPresupuestos] = useState<PresupuestoGuardado[]>(
     () => getInitialSuiteTallerData("AR").presupuestos || []
   );
+  const [serviciosCatalogo, setServiciosCatalogo] = useState<ServiceItem[] | undefined>(
+    undefined
+  );
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isStandalone, setIsStandalone] = useState(false);
@@ -215,6 +218,9 @@ export default function SistemaDemoPage() {
             setTrabajos(cloud.trabajos || []);
             setGastos(cloud.gastos || []);
             setPresupuestos(cloud.presupuestos || []);
+            if (Array.isArray(cloud.serviciosCatalogo) && cloud.serviciosCatalogo.length > 0) {
+              setServiciosCatalogo(cloud.serviciosCatalogo);
+            }
           }
         } else {
           const seed = session.startEmpty
@@ -244,6 +250,9 @@ export default function SistemaDemoPage() {
       setTrabajos(data.trabajos || []);
       setGastos(data.gastos || []);
       setPresupuestos(data.presupuestos || []);
+      if (Array.isArray(data.serviciosCatalogo) && data.serviciosCatalogo.length > 0) {
+        setServiciosCatalogo(data.serviciosCatalogo);
+      }
     });
 
     return () => {
@@ -258,6 +267,7 @@ export default function SistemaDemoPage() {
     nextTrabajos: Trabajo[],
     nextGastos: Gasto[],
     nextPresupuestos: PresupuestoGuardado[],
+    nextServicios: ServiceItem[] | undefined = serviciosCatalogo,
     targetSlug: string = cloudSlug
   ) => {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
@@ -266,6 +276,7 @@ export default function SistemaDemoPage() {
         trabajos: nextTrabajos,
         gastos: nextGastos,
         presupuestos: nextPresupuestos,
+        ...(nextServicios && nextServicios.length > 0 ? { serviciosCatalogo: nextServicios } : {}),
         version: 1,
       }).catch(() => {});
     }, 250);
@@ -273,17 +284,22 @@ export default function SistemaDemoPage() {
 
   const handleTrabajosChange = (next: Trabajo[]) => {
     setTrabajos(next);
-    persistToCloud(next, gastos, presupuestos);
+    persistToCloud(next, gastos, presupuestos, serviciosCatalogo);
   };
 
   const handleGastosChange = (next: Gasto[]) => {
     setGastos(next);
-    persistToCloud(trabajos, next, presupuestos);
+    persistToCloud(trabajos, next, presupuestos, serviciosCatalogo);
   };
 
   const handlePresupuestosChange = (next: PresupuestoGuardado[]) => {
     setPresupuestos(next);
-    persistToCloud(trabajos, gastos, next);
+    persistToCloud(trabajos, gastos, next, serviciosCatalogo);
+  };
+
+  const handleServiciosCatalogoChange = (next: ServiceItem[]) => {
+    setServiciosCatalogo(next);
+    persistToCloud(trabajos, gastos, presupuestos, next);
   };
 
   const handleChangeCountry = (nextCountry: SuiteCountryCode, silent: boolean = false) => {
@@ -486,6 +502,8 @@ export default function SistemaDemoPage() {
           <PresupuestoModule
             biz={biz}
             country={country}
+            serviciosCatalogo={serviciosCatalogo}
+            onChangeServiciosCatalogo={handleServiciosCatalogoChange}
             onSavePresupuesto={handleSavePresupuesto}
             onShowToast={showToast}
           />
@@ -498,6 +516,8 @@ export default function SistemaDemoPage() {
             trabajos={trabajos}
             gastos={gastos}
             presupuestos={presupuestos}
+            serviciosCatalogo={serviciosCatalogo}
+            onChangeServiciosCatalogo={handleServiciosCatalogoChange}
             onChangeTrabajos={handleTrabajosChange}
             onChangeGastos={handleGastosChange}
             onChangePresupuestos={handlePresupuestosChange}
