@@ -7,7 +7,7 @@ const webpush: typeof webpushNs =
   (webpushNs as unknown as { default?: typeof webpushNs }).default || webpushNs;
 
 export function isPushSlugAllowed(slug: string): boolean {
-  return /^(am-centro-de-estetica-vehicular|sistema-demo|taller-caja-demo|agenda-demo|autopilot-demo|(?:sistema-|agenda-|autopilot-)?cuenta-[a-z0-9-]{2,40}|(?:sistema-|agenda-|autopilot-)?visitante-[a-z0-9-]{4,36})$/.test(
+  return /^(am-centro-de-estetica-vehicular|mc-detail-detailing|sistema-demo|taller-caja-demo|agenda-demo|autopilot-demo|(?:sistema-|agenda-|autopilot-)?cuenta-[a-z0-9-]{2,40}|(?:sistema-|agenda-|autopilot-)?visitante-[a-z0-9-]{4,36})$/.test(
     slug
   );
 }
@@ -113,6 +113,8 @@ export type PushPayload = {
   title: string;
   body: string;
   url: string;
+  icon?: string;
+  badge?: string;
   tag?: string;
   trabajoId?: string | null;
 };
@@ -134,19 +136,29 @@ export async function sendPush(sub: StoredSub, payload: PushPayload): Promise<bo
   }
 }
 
+export function getPushIconForSlug(slug?: string): string | undefined {
+  if (slug === "mc-detail-detailing") return "/favicon-mcdetail-192.png";
+  if (slug === "am-centro-de-estetica-vehicular") return "/favicon-am-192.png";
+  return undefined;
+}
+
 export function buildReminderPayload(
   turnos: Trabajo[],
   sub: StoredSub,
-  fallbackBizName: string = "Apex Detail Studio"
+  fallbackBizName: string = "Apex Detail Studio",
+  slug?: string
 ): PushPayload {
   const bizName = (sub.bizName || "").trim() || fallbackBizName;
   const url = `${sub.path || "/taller-caja-demo"}?tab=taller&recordatorio=1`;
+  const customIcon = getPushIconForSlug(slug);
+  const iconFields = customIcon ? { icon: customIcon, badge: customIcon } : {};
   if (turnos.length === 1) {
     const t = turnos[0];
     return {
       title: `⏰ Turno mañana ${t.horaTurno || ""} hs — ${bizName}`.replace("  ", " "),
       body: `${t.cliente || "Cliente"} · ${t.vehiculo}. Tocá para enviarle el recordatorio por WhatsApp.`,
       url,
+      ...iconFields,
       tag: `turno-${t.id}`,
       trabajoId: t.id,
     };
@@ -157,6 +169,7 @@ export function buildReminderPayload(
       .map((t) => `${t.horaTurno || ""} ${t.cliente || t.vehiculo}`.trim())
       .join(" · ")}. Tocá para avisarles por WhatsApp.`,
     url,
+    ...iconFields,
     tag: "turnos-manana",
     trabajoId: turnos[0].id,
   };

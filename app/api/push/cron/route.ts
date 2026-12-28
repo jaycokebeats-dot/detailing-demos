@@ -46,7 +46,7 @@ export async function GET(req: Request) {
         keep.push(sub);
         continue;
       }
-      const alive = await sendPush(sub, buildReminderPayload(turnos, sub, "Apex Detail Studio"));
+      const alive = await sendPush(sub, buildReminderPayload(turnos, sub, "Apex Detail Studio", slug));
       if (alive) {
         keep.push(sub);
         sent++;

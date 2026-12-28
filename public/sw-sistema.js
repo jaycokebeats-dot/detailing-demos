@@ -35,7 +35,7 @@ self.addEventListener("push", (event) => {
   const options = {
     body: payload.body || "Tenés un turno agendado para mañana.",
     icon: payload.icon || "/icon-apex-192.png",
-    badge: "/icon-apex-192.png",
+    badge: payload.badge || payload.icon || "/icon-apex-192.png",
     tag: payload.tag || "turno-recordatorio",
     renotify: true,
     data: {

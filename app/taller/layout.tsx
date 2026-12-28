@@ -17,6 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const isAm =
     host.includes("amesteticavehicular") ||
     activeSlug.includes("am-centro");
+  const isMcDetail =
+    host.includes("mcdetail.com.ar") ||
+    activeSlug.includes("mc-detail");
 
   if (isPlatinum) {
     return {
@@ -81,6 +84,30 @@ export async function generateMetadata(): Promise<Metadata> {
         capable: true,
         statusBarStyle: "black-translucent",
         title: "Taller AM",
+      },
+    };
+  }
+
+  if (isMcDetail) {
+    return {
+      title: "Panel de Taller & Caja — Mc Detail",
+      description: "Panel de control operativo, gestión de vehículos en taller y arqueo de caja para Mc Detail",
+      manifest: "/manifest-taller-mcdetail.json",
+      robots: { index: false, follow: false },
+      icons: {
+        icon: [
+          { url: "/favicon-mcdetail-32.png", sizes: "32x32", type: "image/png" },
+          { url: "/favicon-mcdetail-192.png", sizes: "192x192", type: "image/png" },
+          { url: "/favicon-mcdetail-512.png", sizes: "512x512", type: "image/png" },
+        ],
+        apple: [
+          { url: "/apple-touch-icon-mcdetail.png", sizes: "180x180", type: "image/png" },
+        ],
+      },
+      appleWebApp: {
+        capable: true,
+        statusBarStyle: "black-translucent",
+        title: "Mc Detail",
       },
     };
   }

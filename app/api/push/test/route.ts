@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   ensureWebPush,
+  getPushIconForSlug,
   isPushSlugAllowed,
   loadSubs,
   saveSubs,
@@ -28,10 +29,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "suscripción no encontrada" }, { status: 404 });
     }
 
+    const customIcon = getPushIconForSlug(slug);
     const alive = await sendPush(sub, {
       title: `🔔 Notificaciones activadas${sub.bizName ? ` — ${sub.bizName}` : ""}`,
       body: "Listo. Cada día te avisamos los turnos de mañana para que les mandes el recordatorio por WhatsApp.",
       url: `${sub.path}?tab=taller`,
+      ...(customIcon ? { icon: customIcon, badge: customIcon } : {}),
       tag: "push-test",
     });
 

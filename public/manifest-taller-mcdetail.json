@@ -1,0 +1,29 @@
+{
+  "id": "/taller-mcdetail",
+  "name": "Panel de Taller & Caja — Mc Detail",
+  "short_name": "Taller Mc Detail",
+  "description": "Panel de control operativo de citas, vehículos en taller y caja para Mc Detail",
+  "start_url": "/taller",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "icons": [
+    {
+      "src": "/apple-touch-icon-mcdetail.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-mcdetail-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-mcdetail-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

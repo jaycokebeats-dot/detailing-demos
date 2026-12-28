@@ -526,6 +526,25 @@ export default function TallerGestionPage() {
     [currentSlug, biz.slug]
   );
 
+  const isMcDetail = useMemo(
+    () =>
+      currentSlug === "mc-detail-detailing" ||
+      currentSlug === "mc-detail" ||
+      biz.slug === "mc-detail-detailing",
+    [currentSlug, biz.slug]
+  );
+
+  const pushTargetSlug = useMemo(
+    () =>
+      isAm
+        ? "am-centro-de-estetica-vehicular"
+        : isMcDetail
+        ? "mc-detail-detailing"
+        : null,
+    [isAm, isMcDetail]
+  );
+  const hasPushSupport = Boolean(pushTargetSlug);
+
   const [weekOffset, setWeekOffset] = useState<number>(0);
   const [notifSupported, setNotifSupported] = useState<boolean>(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>("default");
@@ -1318,19 +1337,22 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     [trabajos, tomorrowIso]
   );
 
-  const postAmPushSubscription = async (sub: PushSubscription) => {
-    if (!isAm) return;
+  const postTallerPushSubscription = async (sub: PushSubscription) => {
+    if (!pushTargetSlug) return;
+    const cleanBizName = isMcDetail
+      ? "Mc Detail"
+      : biz.nombre || "AM Estética Vehicular";
     try {
       await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: "am-centro-de-estetica-vehicular",
+          slug: pushTargetSlug,
           subscription: sub.toJSON(),
-          tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Argentina/Cordoba",
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Argentina/Buenos_Aires",
           country: "AR",
-          path: typeof window !== "undefined" ? window.location.pathname : "/panel-caja-1611",
-          bizName: biz.nombre || "AM Estética Vehicular",
+          path: typeof window !== "undefined" ? window.location.pathname : isMcDetail ? "/taller" : "/panel-caja-1611",
+          bizName: cleanBizName,
         }),
       });
     } catch {
@@ -1339,7 +1361,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
   };
 
   useEffect(() => {
-    if (!isAm) return;
+    if (!pushTargetSlug) return;
     if (typeof window === "undefined") return;
     if ("Notification" in window) {
       setNotifSupported(true);
@@ -1364,15 +1386,15 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
         const sub = await reg.pushManager.getSubscription();
         if (sub) {
           setPushActive(true);
-          await postAmPushSubscription(sub);
+          await postTallerPushSubscription(sub);
         }
       })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAm, biz.nombre]);
+  }, [pushTargetSlug, biz.nombre]);
 
-  const enableAmPush = async () => {
-    if (typeof window === "undefined") return;
+  const enableTallerPush = async () => {
+    if (typeof window === "undefined" || !pushTargetSlug) return;
     if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
       setModalInstallOpen(true);
       showToast("📱 En iPhone primero agregá el panel a Pantalla de Inicio (Compartir → Agregar a inicio) y abrilo desde ahí.");
@@ -1394,13 +1416,13 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
         });
       }
-      await postAmPushSubscription(sub);
+      await postTallerPushSubscription(sub);
       setPushActive(true);
       const res = await fetch("/api/push/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: "am-centro-de-estetica-vehicular",
+          slug: pushTargetSlug,
           endpoint: sub.endpoint,
         }),
       });
@@ -1417,7 +1439,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
   // Si abre el panel tocando una notificación Push (?recordatorio=1 o postMessage del Service Worker)
   const openedFromPushRef = useRef(false);
   useEffect(() => {
-    if (!isAm || typeof window === "undefined") return;
+    if (!hasPushSupport || typeof window === "undefined") return;
     if (!openedFromPushRef.current && trabajos.length > 0) {
       const params = new URLSearchParams(window.location.search);
       if (params.get("recordatorio") === "1") {
@@ -1425,19 +1447,21 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
         setActiveTab("trabajos");
         if (turnosManianaPendientesAm.length === 1) {
           setTrabajoWhatsAppModal(turnosManianaPendientesAm[0]);
+        } else if (turnosManianaPendientesAm.length > 1 && !isAm) {
+          setTrabajoWhatsAppModal(turnosManianaPendientesAm[0]);
         }
         const cleanUrl = window.location.pathname;
         window.history.replaceState({}, "", cleanUrl);
       }
     }
-  }, [isAm, trabajos, turnosManianaPendientesAm]);
+  }, [hasPushSupport, isAm, trabajos, turnosManianaPendientesAm]);
 
   useEffect(() => {
-    if (!isAm || typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    if (!hasPushSupport || typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     const handler = (event: MessageEvent) => {
       if (event.data && event.data.type === "OPEN_REMINDER_MODAL") {
         setActiveTab("trabajos");
-        if (turnosManianaPendientesAm.length > 1) return;
+        if (isAm && turnosManianaPendientesAm.length > 1) return;
         const target =
           trabajos.find((t) => t.id === event.data.trabajoId) || turnosManianaPendientesAm[0];
         if (target) setTrabajoWhatsAppModal(target);
@@ -1445,7 +1469,7 @@ ${t.notas ? `• Nota: ${t.notas}\n` : ""}${biz.direccion ? `• Taller: ${biz.d
     };
     navigator.serviceWorker.addEventListener("message", handler);
     return () => navigator.serviceWorker.removeEventListener("message", handler);
-  }, [isAm, trabajos, turnosManianaPendientesAm]);
+  }, [hasPushSupport, isAm, trabajos, turnosManianaPendientesAm]);
 
   // Lista de servicios sugeridos (usa los servicios reales del taller si existen)
   const serviciosOpciones = useMemo(() => {
@@ -2703,11 +2727,11 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
             />
           </div>
 
-          {/* Botón Alertas Push al Celular (AM Estética Vehicular) */}
-          {isAm && notifSupported && (
+          {/* Botón Alertas Push al Celular (AM Estética Vehicular & Mc Detail) */}
+          {hasPushSupport && notifSupported && (
             <button
               type="button"
-              onClick={enableAmPush}
+              onClick={enableTallerPush}
               className={`p-2 px-2.5 rounded-xl border text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                 notifPermission === "granted" && pushActive
                   ? "bg-emerald-950/50 border-emerald-500/40 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
@@ -3507,11 +3531,11 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                             <FaCheck className="size-2 text-sky-400" />
                             <span>
                               Avisado
-                              {isAm && t.recordatorioEnviadoAt
+                              {hasPushSupport && t.recordatorioEnviadoAt
                                 ? ` ${formatHoraAviso(t.recordatorioEnviadoAt)}`
                                 : ""}
                             </span>
-                            {isAm && (
+                            {hasPushSupport && (
                               <button
                                 type="button"
                                 onClick={() => handleDeshacerRecordatorioEnviado(t.id)}
@@ -5108,11 +5132,11 @@ _Generado automáticamente desde tu Control de Caja & Servicios._`;
                   Elegí <strong>&quot;Agregar a la pantalla de inicio&quot;</strong> o <strong>&quot;Instalar aplicación&quot;</strong>.
                 </p>
               </div>
-              {isAm && (
+              {hasPushSupport && (
                 <div className="flex items-start gap-2.5 pt-1 border-t border-white/5">
                   <span className="font-bold text-emerald-400">4.</span>
                   <p>
-                    Abrí el ícono <strong>Taller AM</strong> desde tu inicio y tocá <strong>&quot;Activar Alertas&quot;</strong> arriba para recibir el aviso un día antes de cada turno.
+                    Abrí el ícono <strong>{isMcDetail ? "Mc Detail" : "Taller AM"}</strong> desde tu inicio y tocá <strong>&quot;Activar Alertas&quot;</strong> arriba para recibir el aviso un día antes de cada turno.
                   </p>
                 </div>
               )}
