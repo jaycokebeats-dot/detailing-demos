@@ -35,6 +35,9 @@ export function middleware(request: NextRequest) {
     const referer = (request.headers.get("referer") || "").toLowerCase();
     const activeSlug = (request.cookies.get("black_line_active_slug")?.value || "").toLowerCase();
 
+    if (referer.includes("fechi") || activeSlug.includes("fechi")) {
+      return NextResponse.rewrite(new URL("/favicon-fechi-32.png", request.url));
+    }
     if (cleanHost === "mcdetail.com.ar" || cleanHost === "www.mcdetail.com.ar" || referer.includes("mc-detail") || activeSlug.includes("mc-detail")) {
       return NextResponse.rewrite(new URL("/favicon-mcdetail.ico", request.url));
     }
@@ -467,6 +470,30 @@ export function middleware(request: NextRequest) {
     const res = NextResponse.next();
     res.cookies.set("black_line_active_slug", "the-zone-car-autospa-detailing", { path: "/" });
     return withNoIndex(res);
+  }
+
+  // Persistir cuenta personalizada en cookie para que generateMetadata sirva manifest e ícono PWA real desde SSR
+  if (
+    pathname === "/sistema-demo" ||
+    pathname === "/taller-caja-demo" ||
+    pathname === "/agenda-demo"
+  ) {
+    const cuentaQuery = (
+      request.nextUrl.searchParams.get("cuenta") ||
+      request.nextUrl.searchParams.get("cliente") ||
+      ""
+    ).toLowerCase();
+    const forceDemo = request.nextUrl.searchParams.get("demo") === "1";
+    if (forceDemo) {
+      const res = NextResponse.next();
+      res.cookies.delete("sistema_suite_cuenta");
+      return cleanHost.endsWith(".vercel.app") ? withNoIndex(res) : res;
+    }
+    if (cuentaQuery) {
+      const res = NextResponse.next();
+      res.cookies.set("sistema_suite_cuenta", cuentaQuery, { path: "/" });
+      return cleanHost.endsWith(".vercel.app") ? withNoIndex(res) : res;
+    }
   }
 
   // Bloquear indexación en Google únicamente cuando se accede por el dominio demo (*.vercel.app).
