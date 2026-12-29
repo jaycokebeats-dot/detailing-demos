@@ -1048,16 +1048,16 @@ export default function RecepcionModule({
         {/* ENCABEZADO CON LOGO */}
         <div className="flex items-center justify-between gap-6 pb-4 mb-5 border-b-2 border-slate-200">
           <div className="flex items-center gap-4">
-            {biz.logo_url && (
+            {(biz.logo_pdf_url || biz.logo_url) && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={biz.logo_url}
+                src={biz.logo_pdf_url || biz.logo_url}
                 alt={biz.nombre}
                 className="h-16 w-auto max-w-[240px] object-contain"
               />
             )}
             <div>
-              {!biz.logo_url && (
+              {!(biz.logo_pdf_url || biz.logo_url) && (
                 <h1 className="text-2xl font-black text-slate-900">{biz.nombre}</h1>
               )}
               <p className="text-xs font-bold text-sky-700 uppercase tracking-wider">

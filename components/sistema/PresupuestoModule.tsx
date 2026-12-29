@@ -806,16 +806,16 @@ export default function PresupuestoModule({
       <div className="print-document hidden print:block bg-white text-slate-900 font-sans">
         <div className="flex items-center justify-between gap-6 pb-5 mb-6 border-b-2 border-slate-200">
           <div className="flex items-center gap-4">
-            {biz.logo_url && (
+            {(biz.logo_pdf_url || biz.logo_url) && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={biz.logo_url}
+                src={biz.logo_pdf_url || biz.logo_url}
                 alt={biz.nombre}
                 className="h-16 w-auto max-w-[240px] object-contain"
               />
             )}
             <div>
-              {!biz.logo_url && (
+              {!(biz.logo_pdf_url || biz.logo_url) && (
                 <h1 className="text-2xl font-black text-slate-900 tracking-tight">
                   {biz.nombre}
                 </h1>

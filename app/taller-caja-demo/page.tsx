@@ -8,6 +8,7 @@ import {
   SuiteCountryCode,
   getApexDemoBusiness,
   getInitialSuiteTallerData,
+  resolveSuiteCustomAccount,
 } from "@/components/sistema/sistema-config";
 import {
   Gasto,
@@ -132,15 +133,33 @@ export default function TallerCajaDemoPage() {
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const customBrand = useMemo(
+    () => resolveSuiteCustomAccount(cloudSlug, customName),
+    [cloudSlug, customName]
+  );
+
   const biz = useMemo(() => {
     const base = getApexDemoBusiness(country);
+    if (customBrand) {
+      return {
+        ...base,
+        nombre: customBrand.nombre,
+        logo_url: customBrand.logo_url,
+        logo_pdf_url: customBrand.logo_pdf_url || customBrand.logo_url,
+        direccion: customBrand.direccion,
+        ciudad: customBrand.ciudad,
+        telefono: customBrand.telefono,
+        whatsapp: customBrand.whatsapp,
+        instagram: customBrand.instagram ?? null,
+      };
+    }
     if (!customName) return base;
     return {
       ...base,
       nombre: customName,
       logo_url: undefined,
     };
-  }, [country, customName]);
+  }, [country, customName, customBrand]);
 
   const initials = useMemo(() => {
     if (!customName) return "AD";
@@ -307,7 +326,33 @@ export default function TallerCajaDemoPage() {
       <header className="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-white/[0.07]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3.5 min-w-0">
-            {customName ? (
+            {customBrand ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={customBrand.logo_url}
+                  alt={customBrand.nombre}
+                  className="h-9 sm:h-10 w-auto max-w-[205px] object-contain shrink-0"
+                />
+                <div className="hidden sm:block border-l border-white/[0.08] pl-3.5">
+                  <span className="text-xs font-medium text-white tracking-tight block">
+                    {customBrand.nombre}
+                  </span>
+                  <span className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        syncStatus === "synced"
+                          ? "bg-emerald-400"
+                          : syncStatus === "saving"
+                          ? "bg-amber-400"
+                          : "bg-zinc-500"
+                      }`}
+                    />
+                    <span>{customBrand.direccion}</span>
+                  </span>
+                </div>
+              </>
+            ) : customName ? (
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-wider">
                   {initials}

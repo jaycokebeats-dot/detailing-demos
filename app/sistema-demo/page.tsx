@@ -11,6 +11,7 @@ import {
   SuiteCountryCode,
   getApexDemoBusiness,
   getInitialSuiteTallerData,
+  resolveSuiteCustomAccount,
 } from "@/components/sistema/sistema-config";
 import {
   Gasto,
@@ -81,7 +82,10 @@ function resolveSistemaSession(): {
         localStorage.setItem("sistema_suite_active_nombre", nombreParam);
       }
       const effectiveName =
-        nombreParam || localStorage.getItem("sistema_suite_active_nombre") || null;
+        nombreParam ||
+        localStorage.getItem("sistema_suite_active_nombre") ||
+        resolveSuiteCustomAccount(cuentaParam, null)?.nombre ||
+        null;
       return {
         cloudSlug: `sistema-cuenta-${cuentaParam}`,
         customName: effectiveName,
@@ -151,8 +155,26 @@ export default function SistemaDemoPage() {
   const [isStandalone, setIsStandalone] = useState(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const customBrand = useMemo(
+    () => resolveSuiteCustomAccount(cloudSlug, customName),
+    [cloudSlug, customName]
+  );
+
   const biz = useMemo((): Business => {
     const base = getApexDemoBusiness(country);
+    if (customBrand) {
+      return {
+        ...base,
+        nombre: customBrand.nombre,
+        logo_url: customBrand.logo_url,
+        logo_pdf_url: customBrand.logo_pdf_url || customBrand.logo_url,
+        direccion: customBrand.direccion,
+        ciudad: customBrand.ciudad,
+        telefono: customBrand.telefono,
+        whatsapp: customBrand.whatsapp,
+        instagram: customBrand.instagram ?? null,
+      };
+    }
     if (!customName) return base;
     return {
       ...base,
@@ -164,7 +186,7 @@ export default function SistemaDemoPage() {
       instagram: null,
       ciudad: SUITE_COUNTRIES[country].nombrePais,
     };
-  }, [country, customName]);
+  }, [country, customName, customBrand]);
 
   const initials = useMemo(() => {
     if (!customName) return "AD";
@@ -175,6 +197,24 @@ export default function SistemaDemoPage() {
       .map((w) => w[0]?.toUpperCase() || "")
       .join("");
   }, [customName]);
+
+  useEffect(() => {
+    if (typeof document === "undefined" || !customBrand) return;
+    document.title = `${customBrand.nombre} — Sistema Integral`;
+    if (customBrand.manifest) {
+      const mLink = document.querySelector('link[rel="manifest"]') as HTMLLinkElement | null;
+      if (mLink) mLink.href = customBrand.manifest;
+    }
+    if (customBrand.favicon) {
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => {
+        (el as HTMLLinkElement).href = customBrand.favicon!;
+      });
+    }
+    if (customBrand.appleTouchIcon) {
+      const aLink = document.querySelector('link[rel="apple-touch-icon"]') as HTMLLinkElement | null;
+      if (aLink) aLink.href = customBrand.appleTouchIcon;
+    }
+  }, [customBrand]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -413,7 +453,24 @@ export default function SistemaDemoPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 pb-3 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
-              {customName ? (
+              {customBrand ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={customBrand.logo_url}
+                    alt={customBrand.nombre}
+                    className="h-9 sm:h-10 w-auto max-w-[205px] object-contain shrink-0"
+                  />
+                  <div className="hidden md:block border-l border-white/[0.08] pl-3.5">
+                    <span className="text-xs font-medium text-white tracking-tight block">
+                      {customBrand.nombre}
+                    </span>
+                    <span className="text-[11px] text-zinc-500">
+                      {customBrand.direccion}
+                    </span>
+                  </div>
+                </>
+              ) : customName ? (
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-wider">
                     {initials}

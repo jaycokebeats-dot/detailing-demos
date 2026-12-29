@@ -1,0 +1,31 @@
+{
+  "id": "/sistema-demo-fechi",
+  "name": "Fechi Detailing & Paint — Sistema Integral",
+  "short_name": "Fechi Detail",
+  "description": "Agenda de turnos, recordatorios al celular, control de caja y presupuestos PDF de Fechi Detailing & Paint.",
+  "start_url": "/sistema-demo?cuenta=fechi-car-detail-paint&nombre=Fechi+Detailing+%26+Paint",
+  "scope": "/sistema-demo",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/apple-touch-icon-fechi.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-fechi-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-fechi-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

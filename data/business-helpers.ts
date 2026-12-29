@@ -107,6 +107,7 @@ export type Business = {
   // campos opcionales que no vienen del scraper
   place_id?: string;
   logo_url?: string;
+  logo_pdf_url?: string;
   nombreCorto?: string;
   horario?: string;
   servicios?: ServiceItem[];

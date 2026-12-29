@@ -279,6 +279,67 @@ export const SUITE_COUNTRIES: Record<SuiteCountryCode, SuiteCountryConfig> = {
   },
 };
 
+export interface SuiteCustomBranding {
+  nombre: string;
+  logo_url: string;
+  logo_pdf_url?: string;
+  direccion: string;
+  ciudad: string;
+  telefono: string;
+  whatsapp: string;
+  instagram?: string | null;
+  manifest?: string;
+  favicon?: string;
+  appleTouchIcon?: string;
+}
+
+export const SUITE_CUSTOM_ACCOUNTS: Record<string, SuiteCustomBranding> = {
+  "fechi-car-detail-paint": {
+    nombre: "Fechi Detailing & Paint",
+    logo_url: "/logo/fechi-logo.png",
+    logo_pdf_url: "/logo/fechi-logo-pdf.png",
+    direccion: "Av. Dardo Rocha 1012, Berazategui",
+    ciudad: "Berazategui, Buenos Aires",
+    telefono: "11 3062-8079",
+    whatsapp: "5491130628079",
+    instagram: null,
+    manifest: "/manifest-sistema-fechi.json",
+    favicon: "/favicon-fechi-32.png",
+    appleTouchIcon: "/apple-touch-icon-fechi.png",
+  },
+  fechi: {
+    nombre: "Fechi Detailing & Paint",
+    logo_url: "/logo/fechi-logo.png",
+    logo_pdf_url: "/logo/fechi-logo-pdf.png",
+    direccion: "Av. Dardo Rocha 1012, Berazategui",
+    ciudad: "Berazategui, Buenos Aires",
+    telefono: "11 3062-8079",
+    whatsapp: "5491130628079",
+    instagram: null,
+    manifest: "/manifest-sistema-fechi.json",
+    favicon: "/favicon-fechi-32.png",
+    appleTouchIcon: "/apple-touch-icon-fechi.png",
+  },
+};
+
+export function resolveSuiteCustomAccount(
+  rawCuentaOrSlug?: string | null,
+  rawName?: string | null
+): SuiteCustomBranding | null {
+  const key = (rawCuentaOrSlug || "")
+    .toLowerCase()
+    .replace(/^(sistema-cuenta-|cuenta-|agenda-cuenta-)/, "")
+    .trim();
+  if (key && SUITE_CUSTOM_ACCOUNTS[key]) {
+    return SUITE_CUSTOM_ACCOUNTS[key];
+  }
+  const normName = (rawName || "").toLowerCase();
+  if (normName.includes("fechi")) {
+    return SUITE_CUSTOM_ACCOUNTS["fechi-car-detail-paint"];
+  }
+  return null;
+}
+
 export function getApexDemoBusiness(country: SuiteCountryCode): Business {
   const c = SUITE_COUNTRIES[country];
   return {
