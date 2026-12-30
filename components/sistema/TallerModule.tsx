@@ -25,7 +25,11 @@ import type {
   PresupuestoGuardado,
   Trabajo,
 } from "@/lib/taller-sync";
-import { autoCapitalizarTexto } from "@/lib/taller-sync";
+import {
+  autoCapitalizarTexto,
+  derivarClientesSugeridos,
+  filtrarClientesSugeridos,
+} from "@/lib/taller-sync";
 import {
   SUITE_COUNTRIES,
   SuiteCountryCode,
@@ -222,6 +226,8 @@ export default function TallerModule({
   const [fVehiculo, setFVehiculo] = useState("");
   const [fCliente, setFCliente] = useState("");
   const [fTelefono, setFTelefono] = useState("");
+  const [showFClienteSug, setShowFClienteSug] = useState(false);
+  const [showPClienteSug, setShowPClienteSug] = useState(false);
   const [fServicio, setFServicio] = useState("");
   const [fMonto, setFMonto] = useState("");
   const [fSenia, setFSenia] = useState("");
@@ -646,6 +652,21 @@ export default function TallerModule({
         : ""
     }\nTe esperamos!`;
   };
+
+  const clientesSugeridos = useMemo(
+    () => derivarClientesSugeridos(trabajos, presupuestos),
+    [trabajos, presupuestos]
+  );
+
+  const fClienteMatches = useMemo(
+    () => (showFClienteSug ? filtrarClientesSugeridos(clientesSugeridos, fCliente) : []),
+    [showFClienteSug, clientesSugeridos, fCliente]
+  );
+
+  const pClienteMatches = useMemo(
+    () => (showPClienteSug ? filtrarClientesSugeridos(clientesSugeridos, pCliente) : []),
+    [showPClienteSug, clientesSugeridos, pCliente]
+  );
 
   const handleAbrirNuevoTrabajo = (
     fechaPreseleccionada?: string,
@@ -1932,15 +1953,47 @@ export default function TallerModule({
                 />
               </div>
 
-              <div>
+              <div className="relative">
                 <label className="block font-medium text-zinc-400 mb-1">Cliente</label>
                 <input
                   type="text"
+                  autoComplete="off"
                   value={fCliente}
-                  onChange={(e) => setFCliente(e.target.value)}
+                  onFocus={() => setShowFClienteSug(true)}
+                  onBlur={() => setTimeout(() => setShowFClienteSug(false), 120)}
+                  onChange={(e) => {
+                    setFCliente(e.target.value);
+                    setShowFClienteSug(true);
+                  }}
                   placeholder="Juan Pérez"
                   className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-white/40"
                 />
+                {fClienteMatches.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-[#141417] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden">
+                    <div className="px-3 py-1.5 text-[10px] font-medium text-zinc-500 border-b border-white/[0.06] uppercase tracking-wider">
+                      Clientes guardados
+                    </div>
+                    {fClienteMatches.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setFCliente(c.nombre);
+                          if (c.telefono) setFTelefono(c.telefono);
+                          if (c.vehiculo) setFVehiculo(c.vehiculo);
+                          setShowFClienteSug(false);
+                        }}
+                        className="w-full text-left px-3 py-2 hover:bg-white/[0.07] transition-colors border-b border-white/[0.04] last:border-b-0 cursor-pointer"
+                      >
+                        <div className="text-xs font-medium text-white truncate">{c.nombre}</div>
+                        <div className="text-[11px] text-zinc-400 truncate">
+                          {[c.vehiculo, c.telefono].filter(Boolean).join(" · ") || "Sin más datos"}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -2385,14 +2438,46 @@ export default function TallerModule({
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div>
+                <div className="relative">
                   <label className="block font-medium text-zinc-400 mb-1">Cliente</label>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={pCliente}
-                    onChange={(e) => setPCliente(e.target.value)}
+                    onFocus={() => setShowPClienteSug(true)}
+                    onBlur={() => setTimeout(() => setShowPClienteSug(false), 120)}
+                    onChange={(e) => {
+                      setPCliente(e.target.value);
+                      setShowPClienteSug(true);
+                    }}
                     className="w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3 py-2.5 text-white outline-none"
                   />
+                  {pClienteMatches.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-[#141417] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden">
+                      <div className="px-3 py-1.5 text-[10px] font-medium text-zinc-500 border-b border-white/[0.06] uppercase tracking-wider">
+                        Clientes guardados
+                      </div>
+                      {pClienteMatches.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setPCliente(c.nombre);
+                            if (c.telefono) setPTelefono(c.telefono);
+                            if (c.vehiculo) setPVehiculo(c.vehiculo);
+                            setShowPClienteSug(false);
+                          }}
+                          className="w-full text-left px-3 py-2 hover:bg-white/[0.07] transition-colors border-b border-white/[0.04] last:border-b-0 cursor-pointer"
+                        >
+                          <div className="text-xs font-medium text-white truncate">{c.nombre}</div>
+                          <div className="text-[11px] text-zinc-400 truncate">
+                            {[c.vehiculo, c.telefono].filter(Boolean).join(" · ") || "Sin más datos"}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block font-medium text-zinc-400 mb-1">WhatsApp</label>

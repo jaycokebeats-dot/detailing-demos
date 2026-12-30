@@ -13,7 +13,8 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import type { Business, ServiceItem } from "@/data/business-helpers";
-import type { PresupuestoGuardado } from "@/lib/taller-sync";
+import type { ClienteFrecuente, PresupuestoGuardado } from "@/lib/taller-sync";
+import { filtrarClientesSugeridos } from "@/lib/taller-sync";
 import {
   SUITE_COUNTRIES,
   SuiteCountryCode,
@@ -35,6 +36,7 @@ interface PresupuestoModuleProps {
   biz: Business;
   country: SuiteCountryCode;
   serviciosCatalogo?: ServiceItem[];
+  clientesSugeridos?: ClienteFrecuente[];
   onChangeServiciosCatalogo?: (next: ServiceItem[]) => void;
   onSavePresupuesto: (presupuesto: PresupuestoGuardado, goToTaller?: boolean) => void;
   onShowToast: (msg: string) => void;
@@ -51,6 +53,7 @@ export default function PresupuestoModule({
   biz,
   country,
   serviciosCatalogo,
+  clientesSugeridos = [],
   onChangeServiciosCatalogo,
   onSavePresupuesto,
   onShowToast,
@@ -59,6 +62,7 @@ export default function PresupuestoModule({
   const config = SUITE_COUNTRIES[country];
 
   const [clienteNombre, setClienteNombre] = useState("");
+  const [showClienteSug, setShowClienteSug] = useState(false);
   const [clienteTelefono, setClienteTelefono] = useState("");
   const [vehiculoModelo, setVehiculoModelo] = useState("");
   const [vehiculoTamanio, setVehiculoTamanio] = useState("mediano");
@@ -409,17 +413,57 @@ export default function PresupuestoModule({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
+                <div className="relative">
                   <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                     Nombre del cliente
                   </label>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={clienteNombre}
-                    onChange={(e) => setClienteNombre(e.target.value)}
+                    onFocus={() => setShowClienteSug(true)}
+                    onBlur={() => setTimeout(() => setShowClienteSug(false), 120)}
+                    onChange={(e) => {
+                      setClienteNombre(e.target.value);
+                      setShowClienteSug(true);
+                    }}
                     placeholder="Martín Gómez"
                     className="w-full bg-[#09090b] border border-white/[0.1] focus:border-white/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
                   />
+                  {showClienteSug &&
+                    (() => {
+                      const matches = filtrarClientesSugeridos(clientesSugeridos, clienteNombre);
+                      if (matches.length === 0) return null;
+                      return (
+                        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-[#141417] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden">
+                          <div className="px-3 py-1.5 text-[10px] font-medium text-zinc-500 border-b border-white/[0.06] uppercase tracking-wider">
+                            Clientes guardados
+                          </div>
+                          {matches.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setClienteNombre(c.nombre);
+                                if (c.telefono) setClienteTelefono(c.telefono);
+                                if (c.vehiculo) setVehiculoModelo(c.vehiculo);
+                                setShowClienteSug(false);
+                              }}
+                              className="w-full text-left px-3 py-2 hover:bg-white/[0.07] transition-colors border-b border-white/[0.04] last:border-b-0 cursor-pointer"
+                            >
+                              <div className="text-xs font-medium text-white truncate">
+                                {c.nombre}
+                              </div>
+                              <div className="text-[11px] text-zinc-400 truncate">
+                                {[c.vehiculo, c.telefono].filter(Boolean).join(" · ") ||
+                                  "Sin más datos"}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
                 </div>
 
                 <div>

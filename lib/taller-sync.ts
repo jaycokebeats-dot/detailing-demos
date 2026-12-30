@@ -425,3 +425,114 @@ export function subscribeToTallerRealtime(
     return null;
   }
 }
+
+const GENERIC_CLIENT_NAMES = new Set([
+  "cliente",
+  "cliente nuevo",
+  "sin nombre",
+  "consumidor final",
+  "particular",
+]);
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+/**
+ * Deriva en vivo la lista única de clientes frecuentes a partir de todos los
+ * turnos (trabajos) y presupuestos guardados. Cada cliente nuevo agendado o
+ * presupuestado queda disponible automáticamente para autocompletar en el futuro.
+ */
+export function derivarClientesSugeridos(
+  trabajos: Trabajo[],
+  presupuestos: PresupuestoGuardado[]
+): ClienteFrecuente[] {
+  const byKey = new Map<string, ClienteFrecuente>();
+
+  const register = (
+    rawNombre?: string,
+    rawTelefono?: string,
+    rawVehiculo?: string,
+    rawFecha?: string
+  ) => {
+    const nombre = (rawNombre || "").trim();
+    if (!nombre) return;
+    const normNombre = normalizeText(nombre);
+    if (normNombre.length < 2 || GENERIC_CLIENT_NAMES.has(normNombre)) return;
+
+    const telefono = (rawTelefono || "").trim();
+    const vehiculoRaw = (rawVehiculo || "").trim();
+    const normVehiculo = normalizeText(vehiculoRaw);
+    const vehiculo =
+      vehiculoRaw &&
+      !normVehiculo.startsWith("auto (") &&
+      !normVehiculo.startsWith("vehiculo (") &&
+      !normVehiculo.startsWith("carro (")
+        ? vehiculoRaw
+        : "";
+
+    const digits = telefono.replace(/\D/g, "");
+    const key = digits.length >= 7 ? `${normNombre}::${digits.slice(-8)}` : normNombre;
+    const existing = byKey.get(key);
+    const fecha = rawFecha || "";
+
+    if (!existing) {
+      byKey.set(key, {
+        id: `cli-${key}`,
+        nombre: autoCapitalizarTexto(nombre),
+        telefono: telefono || undefined,
+        vehiculo: vehiculo || undefined,
+        fechaUltima: fecha || undefined,
+      });
+      return;
+    }
+
+    const isNewer = Boolean(fecha && (!existing.fechaUltima || fecha >= existing.fechaUltima));
+    byKey.set(key, {
+      ...existing,
+      nombre: isNewer ? autoCapitalizarTexto(nombre) : existing.nombre,
+      telefono: (isNewer && telefono) || existing.telefono || (telefono || undefined),
+      vehiculo: (isNewer && vehiculo) || existing.vehiculo || (vehiculo || undefined),
+      fechaUltima: isNewer ? fecha : existing.fechaUltima,
+    });
+  };
+
+  for (const t of trabajos) {
+    register(t.cliente, t.telefono, t.vehiculo, t.fecha);
+  }
+  for (const p of presupuestos) {
+    register(p.cliente, p.telefono, p.vehiculo, p.fechaCreacion?.slice(0, 10));
+  }
+
+  return Array.from(byKey.values()).sort((a, b) =>
+    (b.fechaUltima || "").localeCompare(a.fechaUltima || "")
+  );
+}
+
+export function filtrarClientesSugeridos(
+  clientes: ClienteFrecuente[],
+  query: string,
+  limit: number = 6
+): ClienteFrecuente[] {
+  const q = normalizeText(query);
+  if (!q) return [];
+  const exactPrefix: ClienteFrecuente[] = [];
+  const contains: ClienteFrecuente[] = [];
+
+  for (const c of clientes) {
+    const n = normalizeText(c.nombre);
+    const t = (c.telefono || "").replace(/\D/g, "");
+    const v = normalizeText(c.vehiculo || "");
+    if (n.startsWith(q)) {
+      exactPrefix.push(c);
+    } else if (n.includes(q) || (q.length >= 3 && (t.includes(q) || v.includes(q)))) {
+      contains.push(c);
+    }
+  }
+
+  return [...exactPrefix, ...contains].slice(0, limit);
+}

@@ -17,6 +17,7 @@ import {
   Gasto,
   PresupuestoGuardado,
   Trabajo,
+  derivarClientesSugeridos,
   fetchTallerCloudData,
   saveTallerCloudData,
   subscribeToTallerRealtime,
@@ -399,6 +400,11 @@ export default function SistemaDemoPage() {
     [presupuestos]
   );
 
+  const clientesSugeridos = useMemo(
+    () => derivarClientesSugeridos(trabajos, presupuestos),
+    [trabajos, presupuestos]
+  );
+
   return (
     <div className="admin-scope min-h-screen bg-[#09090b] text-zinc-100 font-sans antialiased selection:bg-white selection:text-zinc-950 print:min-h-0 print:bg-white print:text-slate-900">
       <style
@@ -555,6 +561,7 @@ export default function SistemaDemoPage() {
             biz={biz}
             country={country}
             serviciosCatalogo={serviciosCatalogo}
+            clientesSugeridos={clientesSugeridos}
             onChangeServiciosCatalogo={handleServiciosCatalogoChange}
             onSavePresupuesto={handleSavePresupuesto}
             onShowToast={showToast}
