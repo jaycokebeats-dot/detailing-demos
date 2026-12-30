@@ -518,6 +518,10 @@ export default function TallerModule({
 
     const title = `${config.terminoTurno} mañana ${target.horaTurno || "09:30"} hs — ${biz.nombre}`;
     const body = `${target.cliente || "Cliente"} · ${target.vehiculo}. Tocá para enviar recordatorio.`;
+    const isFechi =
+      (pushSlug || biz.slug || "").toLowerCase().includes("fechi") ||
+      (biz.nombre || "").toLowerCase().includes("fechi");
+    const notifIcon = isFechi ? "/icon-fechi-192.png" : "/icon-apex-192.png";
 
     try {
       if ("serviceWorker" in navigator) {
@@ -526,8 +530,8 @@ export default function TallerModule({
         if (activeReg && typeof activeReg.showNotification === "function") {
           await activeReg.showNotification(title, {
             body,
-            icon: "/icon-apex-192.png",
-            badge: "/icon-apex-192.png",
+            icon: notifIcon,
+            badge: notifIcon,
             tag: isManualTest ? `turno-test-${Date.now()}` : `turno-${target.id}`,
             data: {
               url: `${window.location.pathname}?tab=taller&recordatorio=1`,
@@ -540,7 +544,7 @@ export default function TallerModule({
       }
     } catch {}
 
-    const n = new Notification(title, { body, icon: "/icon-apex-192.png" });
+    const n = new Notification(title, { body, icon: notifIcon });
     n.onclick = () => {
       window.focus();
       setActiveTab("trabajos");

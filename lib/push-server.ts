@@ -137,8 +137,16 @@ export async function sendPush(sub: StoredSub, payload: PushPayload): Promise<bo
 }
 
 export function getPushIconForSlug(slug?: string): string | undefined {
-  if (slug === "mc-detail-detailing") return "/favicon-mcdetail-192.png";
-  if (slug === "am-centro-de-estetica-vehicular") return "/favicon-am-192.png";
+  if (!slug) return undefined;
+  if (slug === "mc-detail-detailing" || slug.includes("mc-detail")) {
+    return "/favicon-mcdetail-192.png";
+  }
+  if (slug === "am-centro-de-estetica-vehicular" || slug.includes("am-centro-de-estetica")) {
+    return "/favicon-am-192.png";
+  }
+  if (slug.includes("fechi")) {
+    return "/icon-fechi-192.png";
+  }
   return undefined;
 }
 
