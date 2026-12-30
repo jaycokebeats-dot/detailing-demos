@@ -72,6 +72,7 @@ export default function PresupuestoModule({
   const [newSrvNombre, setNewSrvNombre] = useState("");
   const [newSrvPrecio, setNewSrvPrecio] = useState("");
 
+  const [draftId, setDraftId] = useState<string>(() => `suite-pres-${Date.now()}`);
   const [folio, setFolio] = useState<string>("PRE-264810");
   const [fechaEmision, setFechaEmision] = useState<string>("");
 
@@ -211,7 +212,7 @@ export default function PresupuestoModule({
       return null;
     }
     return {
-      id: `suite-pres-${Date.now()}`,
+      id: draftId,
       fechaCreacion: new Date().toISOString(),
       cliente: clienteNombre.trim() || "Cliente Nuevo",
       telefono: clienteTelefono.trim(),
@@ -340,6 +341,11 @@ export default function PresupuestoModule({
     setGarantia("");
     setFormaPago("");
     setNotasExtras("");
+    setDraftId(`suite-pres-${Date.now()}`);
+    const prefix = config.terminoCotizacion === "Cotización" ? "COT" : "PRE";
+    const year = new Date().getFullYear().toString().slice(-2);
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    setFolio(`${prefix}-${year}${randomNum}`);
     initServices(effectiveCatalog, false);
     onShowToast("Formulario limpio para un nuevo presupuesto");
   };

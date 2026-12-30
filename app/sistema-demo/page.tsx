@@ -361,12 +361,7 @@ export default function SistemaDemoPage() {
 
   const handleSavePresupuesto = (nuevo: PresupuestoGuardado, goToTaller?: boolean) => {
     setPresupuestos((prev) => {
-      const idx = prev.findIndex(
-        (p) =>
-          p.estado === "pendiente" &&
-          p.cliente.toLowerCase() === nuevo.cliente.toLowerCase() &&
-          p.vehiculo.toLowerCase() === nuevo.vehiculo.toLowerCase()
-      );
+      const idx = prev.findIndex((p) => p.id === nuevo.id);
       let nextList: PresupuestoGuardado[];
       if (idx >= 0) {
         const copy = [...prev];
